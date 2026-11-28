@@ -1,0 +1,815 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>SOL · Soluciones oficiales de las prácticas | RoboTest</title>
+  <link rel="stylesheet" href="../assets/robotest.css?v=83d15755">
+  <link rel="stylesheet" href="../assets/resumenes.css?v=cd58c869">
+  <script src="../assets/resumenes.js?v=5ba61f92" defer></script>
+</head>
+<body>
+  <div id="reading-progress" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="RoboTest, volver al inicio"><span class="brand-mark">R<span></span></span> ROBO<span>TEST</span></a>
+    <nav aria-label="Navegación principal"><a href="../../index.html">Inicio</a><a href="index.html#ruta">Mi ruta</a><a href="Resumen_L4_Percepcion_Robot.html">L4</a><a href="Resumen_L5_Localizacion_Robot.html">L5</a><a href="Resumen_General_Parcial2.html">Repaso</a><a href="Soluciones_oficiales_practicas.html" aria-current=page>Soluciones</a><a href="index.html">Test <span aria-hidden="true">↗</span></a></nav>
+  </header>
+  <main>
+    <section class="hero lesson-hero" aria-labelledby="hero-title">
+      <div class="hero-inner">
+        <div class="eyebrow"><span class="status-dot"></span> PARCIAL 2 · SOL · SOLUCIONES OFICIALES</div>
+        <h1 id="hero-title">Soluciones oficiales de las prácticas<span class="hero-period">.</span></h1>
+        <p>Las soluciones del campus de los notebooks 4.1–4.3 y 5.1–5.4, explicadas: resultados esperados, comandos y respuestas a los Thinking about it.</p>
+        <div class="hero-actions"><a class="button primary" href="#apuntes">Empezar a leer <span aria-hidden="true">↘</span></a><a class="button subtle" href="index.html?lesson=SOL#filters">Practicar el tema</a></div>
+        <div class="lesson-facts"><span>8 bloques de lectura</span><span>80 fórmulas renderizadas</span><span>Sin conexión</span></div>
+      </div>
+      <div class="hero-art" aria-hidden="true"><div class="grid-plane"></div><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="robot-icon"><span class="eye"></span><span class="eye"></span></div><div class="beacon beacon-a"></div><div class="beacon beacon-b"></div><span class="art-label label-a">SENSE</span><span class="art-label label-b">PLAN</span><span class="art-label label-c">ACT</span></div>
+    </section>
+    <div class="reading-wrap" id="apuntes">
+      
+      <div class="reading-intro"><div><span class="overline">SOL / LECTURA</span><h2>Todo el contenido, mejor organizado.</h2><p>Índice navegable, secciones cortas y fórmulas legibles. El contenido del apunte original se mantiene íntegro.</p></div><a class="original-link" href="../../Teoria/Parcial-2/Examen/Soluciones_oficiales_practicas.md">Ver Markdown original ↗</a></div>
+      <details class="mobile-toc"><summary>Índice de contenidos <span aria-hidden="true">⌄</span></summary><nav class="toc-items" aria-label="Apartados de la página"><details class="toc-chapter" open><summary><span class="toc-number">·</span><span>Índice</span></summary><div class="toc-links"><a href="#índice">Ir al bloque</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">01</span><span>Práctica 4.1 · Landmark-based models</span></summary><div class="toc-links"><a href="#1-práctica-41--landmark-based-models">Ir al bloque</a><a href="#11-assignments">1.1. Assignments</a><a href="#12-thinking-about-it">1.2. Thinking about it</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">02</span><span>Práctica 4.2 · Laser scanner</span></summary><div class="toc-links"><a href="#2-práctica-42--laser-scanner">Ir al bloque</a><a href="#21-assignments">2.1. Assignments</a><a href="#22-thinking-about-it">2.2. Thinking about it</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">03</span><span>Práctica 4.3 · Playing with ROS2</span></summary><div class="toc-links"><a href="#3-práctica-43--playing-with-ros2">Ir al bloque</a><a href="#31-assignment-1-preparar-el-mundo">3.1. Assignment 1: preparar el mundo</a><a href="#32-assignment-2-inventario-de-sensores">3.2. Assignment 2: inventario de sensores</a><a href="#33-assignment-3-anatomía-de-un-scan">3.3. Assignment 3: anatomía de un scan</a><a href="#34-assignment-4-medir-el-ruido-del-escáner">3.4. Assignment 4: medir el ruido del escáner</a><a href="#35-assignment-5-configurar-el-escáner">3.5. Assignment 5: configurar el escáner</a><a href="#36-assignment-6-el-árbol-tf-del-robot">3.6. Assignment 6: el árbol tf del robot</a><a href="#37-thinking-about-it">3.7. Thinking about it</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">04</span><span>Práctica 5.1 · Least Squares Global Localization</span></summary><div class="toc-links"><a href="#4-práctica-51--least-squares-global-localization">Ir al bloque</a><a href="#41-assignments">4.1. Assignments</a><a href="#42-thinking-about-it">4.2. Thinking about it</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">05</span><span>Práctica 5.2 · EKF Localization</span></summary><div class="toc-links"><a href="#5-práctica-52--ekf-localization">Ir al bloque</a><a href="#51-assignments">5.1. Assignments</a><a href="#52-thinking-about-it">5.2. Thinking about it</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">06</span><span>Práctica 5.3 · Particle Filter for Robot Localization</span></summary><div class="toc-links"><a href="#6-práctica-53--particle-filter-for-robot-localization">Ir al bloque</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">07</span><span>Práctica 5.4 · Trying AMCL in ROS2</span></summary><div class="toc-links"><a href="#7-práctica-54--trying-amcl-in-ros2">Ir al bloque</a><a href="#71-assignment-1-lanzar-la-demo">7.1. Assignment 1: lanzar la demo</a><a href="#72-assignment-2-quién-sabe-dónde-está-el-robot">7.2. Assignment 2: ¿quién sabe dónde está el robot?</a><a href="#73-assignment-3-mirar-las-partículas">7.3. Assignment 3: mirar las partículas</a><a href="#74-assignment-4-leer-la-covarianza">7.4. Assignment 4: leer la covarianza</a><a href="#75-assignment-5-perderse-y-reencontrarse">7.5. Assignment 5: perderse y reencontrarse</a><a href="#76-assignment-6-cuántas-partículas-hacen-falta">7.6. Assignment 6: ¿cuántas partículas hacen falta?</a><a href="#77-thinking-about-it">7.7. Thinking about it</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">08</span><span>Ideas clave para el examen</span></summary><div class="toc-links"><a href="#8-ideas-clave-para-el-examen">Ir al bloque</a></div></details></nav></details>
+      <div class="reading-columns"><aside class="toc-sidebar"><div class="toc-box"><span class="overline">EN ESTA PÁGINA</span><p>SOL · 9 bloques</p><nav class="toc-items" aria-label="Apartados de la página"><details class="toc-chapter" open><summary><span class="toc-number">·</span><span>Índice</span></summary><div class="toc-links"><a href="#índice">Ir al bloque</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">01</span><span>Práctica 4.1 · Landmark-based models</span></summary><div class="toc-links"><a href="#1-práctica-41--landmark-based-models">Ir al bloque</a><a href="#11-assignments">1.1. Assignments</a><a href="#12-thinking-about-it">1.2. Thinking about it</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">02</span><span>Práctica 4.2 · Laser scanner</span></summary><div class="toc-links"><a href="#2-práctica-42--laser-scanner">Ir al bloque</a><a href="#21-assignments">2.1. Assignments</a><a href="#22-thinking-about-it">2.2. Thinking about it</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">03</span><span>Práctica 4.3 · Playing with ROS2</span></summary><div class="toc-links"><a href="#3-práctica-43--playing-with-ros2">Ir al bloque</a><a href="#31-assignment-1-preparar-el-mundo">3.1. Assignment 1: preparar el mundo</a><a href="#32-assignment-2-inventario-de-sensores">3.2. Assignment 2: inventario de sensores</a><a href="#33-assignment-3-anatomía-de-un-scan">3.3. Assignment 3: anatomía de un scan</a><a href="#34-assignment-4-medir-el-ruido-del-escáner">3.4. Assignment 4: medir el ruido del escáner</a><a href="#35-assignment-5-configurar-el-escáner">3.5. Assignment 5: configurar el escáner</a><a href="#36-assignment-6-el-árbol-tf-del-robot">3.6. Assignment 6: el árbol tf del robot</a><a href="#37-thinking-about-it">3.7. Thinking about it</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">04</span><span>Práctica 5.1 · Least Squares Global Localization</span></summary><div class="toc-links"><a href="#4-práctica-51--least-squares-global-localization">Ir al bloque</a><a href="#41-assignments">4.1. Assignments</a><a href="#42-thinking-about-it">4.2. Thinking about it</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">05</span><span>Práctica 5.2 · EKF Localization</span></summary><div class="toc-links"><a href="#5-práctica-52--ekf-localization">Ir al bloque</a><a href="#51-assignments">5.1. Assignments</a><a href="#52-thinking-about-it">5.2. Thinking about it</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">06</span><span>Práctica 5.3 · Particle Filter for Robot Localization</span></summary><div class="toc-links"><a href="#6-práctica-53--particle-filter-for-robot-localization">Ir al bloque</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">07</span><span>Práctica 5.4 · Trying AMCL in ROS2</span></summary><div class="toc-links"><a href="#7-práctica-54--trying-amcl-in-ros2">Ir al bloque</a><a href="#71-assignment-1-lanzar-la-demo">7.1. Assignment 1: lanzar la demo</a><a href="#72-assignment-2-quién-sabe-dónde-está-el-robot">7.2. Assignment 2: ¿quién sabe dónde está el robot?</a><a href="#73-assignment-3-mirar-las-partículas">7.3. Assignment 3: mirar las partículas</a><a href="#74-assignment-4-leer-la-covarianza">7.4. Assignment 4: leer la covarianza</a><a href="#75-assignment-5-perderse-y-reencontrarse">7.5. Assignment 5: perderse y reencontrarse</a><a href="#76-assignment-6-cuántas-partículas-hacen-falta">7.6. Assignment 6: ¿cuántas partículas hacen falta?</a><a href="#77-thinking-about-it">7.7. Thinking about it</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">08</span><span>Ideas clave para el examen</span></summary><div class="toc-links"><a href="#8-ideas-clave-para-el-examen">Ir al bloque</a></div></details></nav><a class="toc-practice" href="index.html?lesson=SOL#filters">Practicar preguntas ↗</a></div></aside><div class="reading-main"><article class="notes-body"><section id="soluciones-oficiales-de-las-prácticas-de-los-capítulos-4-y-5" class="level1">
+<h1>Soluciones oficiales de las prácticas de los capítulos 4 y 5</h1>
+<p>Estas son las <strong>soluciones que el profesor ha publicado en el campus</strong> para los notebooks de los capítulos 4 (<em>Ground truth unleashed</em>) y 5 (<em>Localization</em>). Aquí solo está lo que dicen esas soluciones, traducido y explicado paso a paso: las respuestas a los <em>Thinking about it</em> y los resultados esperados de cada <em>Assignment</em>. Cuando la solución solo dice «Expected output in the notebook», se indica así, sin añadir nada.</p>
+<p>Es muy probable que el examen pregunte por estas respuestas, así que conviene saberse <strong>la idea de cada una y los números</strong> (índices del láser, desviaciones típicas, la composición de poses de tf…). Para practicarlas, usa el <a href="index.html?lesson=SOL#filters">test de las soluciones oficiales</a>.</p>
+<section id="índice" class="level2">
+<h2>Índice</h2>
+<ol type="1">
+<li><a href="#1-práctica-41--landmark-based-models">Práctica 4.1 · Landmark-based models</a></li>
+<li><a href="#2-práctica-42--laser-scanner">Práctica 4.2 · Laser scanner</a></li>
+<li><a href="#3-práctica-43--playing-with-ros2">Práctica 4.3 · Playing with ROS2</a></li>
+<li><a href="#4-práctica-51--least-squares-global-localization">Práctica 5.1 · Least Squares Global Localization</a></li>
+<li><a href="#5-práctica-52--ekf-localization">Práctica 5.2 · EKF Localization</a></li>
+<li><a href="#6-práctica-53--particle-filter-for-robot-localization">Práctica 5.3 · Particle Filter for Robot Localization</a></li>
+<li><a href="#7-práctica-54--trying-amcl-in-ros2">Práctica 5.4 · Trying AMCL in ROS2</a></li>
+<li><a href="#8-ideas-clave-para-el-examen">Ideas clave para el examen</a></li>
+</ol>
+</section>
+<section id="1-práctica-41--landmark-based-models" class="level2">
+<h2>1. Práctica 4.1 · Landmark-based models</h2>
+<section id="11-assignments" class="level3">
+<h3>1.1. Assignments</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Assignment</th>
+<th>Qué pide</th>
+<th>Qué dice la solución</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Expresar un landmark observado en coordenadas del mundo</td>
+<td>Salida esperada en el notebook. Hay que dar el <strong>jacobiano de la conversión polar → cartesiana</strong> (abajo).</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Añadir incertidumbre a la posición del robot</td>
+<td>Salida esperada en el notebook.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Combinar observaciones del mismo landmark</td>
+<td>Salida esperada ya en el notebook, aunque puede variar un poco.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>El jacobiano del Assignment 1.</strong> La observación llega en polares, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>r</mi><mo>,</mo><mi>α</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[r, \alpha]</annotation></semantics></math>, y se pasa a cartesianas con <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mi>r</mi><mrow><mi mathvariant="normal">cos</mi><mo>&#8289;</mo></mrow><mi>α</mi></mrow><annotation encoding="application/x-tex">x = r\cos\alpha</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mi>r</mi><mrow><mi mathvariant="normal">sin</mi><mo>&#8289;</mo></mrow><mi>α</mi></mrow><annotation encoding="application/x-tex">y = r\sin\alpha</annotation></semantics></math>. El jacobiano es la matriz de derivadas parciales de esas dos funciones respecto a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math> (primera columna) y a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math> (segunda columna):</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>J</mi><mrow><mi>p</mi><mi>o</mi><mi>l</mi><mo>→</mo><mi>c</mi><mi>a</mi><mi>r</mi></mrow></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mstyle displaystyle="true"><mfrac><mrow><mi>∂</mi><mspace width="0.167em"></mspace><mi>r</mi><mrow><mi mathvariant="normal">cos</mi><mo>&#8289;</mo></mrow><mi>α</mi></mrow><mrow><mi>∂</mi><mi>r</mi></mrow></mfrac></mstyle></mtd><mtd columnalign="center" style="text-align: center"><mstyle displaystyle="true"><mfrac><mrow><mi>∂</mi><mspace width="0.167em"></mspace><mi>r</mi><mrow><mi mathvariant="normal">cos</mi><mo>&#8289;</mo></mrow><mi>α</mi></mrow><mrow><mi>∂</mi><mi>α</mi></mrow></mfrac></mstyle></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mstyle displaystyle="true"><mfrac><mrow><mi>∂</mi><mspace width="0.167em"></mspace><mi>r</mi><mrow><mi mathvariant="normal">sin</mi><mo>&#8289;</mo></mrow><mi>α</mi></mrow><mrow><mi>∂</mi><mi>r</mi></mrow></mfrac></mstyle></mtd><mtd columnalign="center" style="text-align: center"><mstyle displaystyle="true"><mfrac><mrow><mi>∂</mi><mspace width="0.167em"></mspace><mi>r</mi><mrow><mi mathvariant="normal">sin</mi><mo>&#8289;</mo></mrow><mi>α</mi></mrow><mrow><mi>∂</mi><mi>α</mi></mrow></mfrac></mstyle></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mrow><mi mathvariant="normal">cos</mi><mo>&#8289;</mo></mrow><mi>α</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mi>r</mi><mrow><mi mathvariant="normal">sin</mi><mo>&#8289;</mo></mrow><mi>α</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mrow><mi mathvariant="normal">sin</mi><mo>&#8289;</mo></mrow><mi>α</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>r</mi><mrow><mi mathvariant="normal">cos</mi><mo>&#8289;</mo></mrow><mi>α</mi></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+J_{pol\to car} =
+\begin{bmatrix}
+\dfrac{\partial\, r\cos\alpha}{\partial r} &amp; \dfrac{\partial\, r\cos\alpha}{\partial \alpha} \\[2mm]
+\dfrac{\partial\, r\sin\alpha}{\partial r} &amp; \dfrac{\partial\, r\sin\alpha}{\partial \alpha}
+\end{bmatrix}
+=
+\begin{bmatrix}
+\cos\alpha &amp; -r\sin\alpha \\
+\sin\alpha &amp; r\cos\alpha
+\end{bmatrix}
+</annotation></semantics></math></p>
+<p>Cómo sale cada término:</p>
+<ul>
+<li>Derivar respecto a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math> deja solo el coseno o el seno: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∂</mi><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mrow><mi mathvariant="normal">cos</mi><mo>&#8289;</mo></mrow><mi>α</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>∂</mi><mi>r</mi><mo>=</mo><mrow><mi mathvariant="normal">cos</mi><mo>&#8289;</mo></mrow><mi>α</mi></mrow><annotation encoding="application/x-tex">\partial(r\cos\alpha)/\partial r = \cos\alpha</annotation></semantics></math> y <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∂</mi><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mrow><mi mathvariant="normal">sin</mi><mo>&#8289;</mo></mrow><mi>α</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>∂</mi><mi>r</mi><mo>=</mo><mrow><mi mathvariant="normal">sin</mi><mo>&#8289;</mo></mrow><mi>α</mi></mrow><annotation encoding="application/x-tex">\partial(r\sin\alpha)/\partial r = \sin\alpha</annotation></semantics></math>.</li>
+<li>Derivar respecto a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math> deja la <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math> multiplicando: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∂</mi><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mrow><mi mathvariant="normal">cos</mi><mo>&#8289;</mo></mrow><mi>α</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>∂</mi><mi>α</mi><mo>=</mo><mi>−</mi><mi>r</mi><mrow><mi mathvariant="normal">sin</mi><mo>&#8289;</mo></mrow><mi>α</mi></mrow><annotation encoding="application/x-tex">\partial(r\cos\alpha)/\partial\alpha = -r\sin\alpha</annotation></semantics></math> (la derivada del coseno es menos el seno) y <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∂</mi><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mrow><mi mathvariant="normal">sin</mi><mo>&#8289;</mo></mrow><mi>α</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>∂</mi><mi>α</mi><mo>=</mo><mi>r</mi><mrow><mi mathvariant="normal">cos</mi><mo>&#8289;</mo></mrow><mi>α</mi></mrow><annotation encoding="application/x-tex">\partial(r\sin\alpha)/\partial\alpha = r\cos\alpha</annotation></semantics></math>.</li>
+</ul>
+<p>Lo que más se olvida: el <strong>signo menos</strong> de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>r</mi><mrow><mi mathvariant="normal">sin</mi><mo>&#8289;</mo></mrow><mi>α</mi></mrow><annotation encoding="application/x-tex">-r\sin\alpha</annotation></semantics></math> y el <strong>factor <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></strong> de la segunda columna.</p>
+</section>
+<section id="12-thinking-about-it" class="level3">
+<h3>1.2. Thinking about it</h3>
+<p><strong>¿Por qué ignoramos la orientación cuando trabajamos con landmarks?</strong></p>
+<p>Porque un landmark representa solo un <strong>punto reconocible del espacio</strong>, y un punto no tiene orientación. Pero para cambiar el sistema de referencia en el que está expresado el landmark usamos la <strong>composición de poses</strong>, que opera con poses <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>θ</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[x, y, \theta]</annotation></semantics></math>. Por eso, durante el cálculo, el landmark se trata como si tuviera pose, con una orientación añadida. Esa orientación es un valor <strong>arbitrario</strong>, puesto solo para poder componer una pose con un punto, así que en el resultado se puede ignorar sin problema.</p>
+<p><strong>En los dos primeros assignments se calculó la covarianza <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Σ</mi><msub><mi>m</mi><mn>1</mn></msub></msub><annotation encoding="application/x-tex">\Sigma_{m_1}</annotation></semantics></math> del landmark observado por <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mn>1</mn></msub><annotation encoding="application/x-tex">R_1</annotation></semantics></math> con la pose de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mn>1</mn></msub><annotation encoding="application/x-tex">R_1</annotation></semantics></math> perfectamente conocida y con incertidumbre. ¿Cuál es mayor? ¿Es mayor que la del robot? ¿Por qué?</strong></p>
+<p>La del <strong>segundo caso</strong> (pose con incertidumbre) es la mayor. Es mayor que la incertidumbre de la lectura del sensor (que es todo lo que había en el primer caso) y que la incertidumbre de la pose del robot, porque <strong>combina las dos fuentes de incertidumbre</strong>: la del sensor y la de la pose.</p>
+<p><strong>En el último assignment obtuvimos dos pdfs distintas para el mismo landmark. ¿Es una contradicción? ¿Cómo se combinan?</strong></p>
+<p><strong>No es una contradicción.</strong> Hay dos pdfs porque cada una se basa en una observación distinta:</p>
+<ul>
+<li>La primera es <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo>∣</mo><msub><mi>z</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(m \mid z_1, x_1)</annotation></semantics></math>: la probabilidad de que el landmark esté en <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> sabiendo que la observación <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mn>1</mn></msub><annotation encoding="application/x-tex">z_1</annotation></semantics></math> se tomó desde la posición <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>1</mn></msub><annotation encoding="application/x-tex">x_1</annotation></semantics></math>.</li>
+<li>La segunda es <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo>∣</mo><msub><mi>z</mi><mn>2</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(m \mid z_2, x_2)</annotation></semantics></math>.</li>
+</ul>
+<p>Al combinarlas se obtiene <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo>∣</mo><msub><mi>z</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>z</mi><mn>2</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(m \mid z_1, x_1, z_2, x_2)</annotation></semantics></math>, la distribución de probabilidad dadas <strong>todas</strong> las observaciones. Para combinarlas basta con <strong>multiplicarlas</strong>, con la fórmula vista en la primera lección. Esa multiplicación equivale a aplicar el <strong>teorema de Bayes suponiendo que el prior de la posición del landmark es uniforme</strong>.</p>
+</section>
+</section>
+<section id="2-práctica-42--laser-scanner" class="level2">
+<h2>2. Práctica 4.2 · Laser scanner</h2>
+<section id="21-assignments" class="level3">
+<h3>2.1. Assignments</h3>
+<table>
+<thead>
+<tr>
+<th>Assignment</th>
+<th>Qué pide</th>
+<th>Qué dice la solución</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Tomar una observación</td>
+<td>Salida esperada en el notebook.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Explorar el entorno</td>
+<td>Salida esperada en el notebook.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="22-thinking-about-it" class="level3">
+<h3>2.2. Thinking about it</h3>
+<p><strong>¿Qué afecta más a la fiabilidad de las medidas: la varianza de la distancia o la del ángulo al que se toma la medida? ¿Cuál será mayor en sensores reales y por qué?</strong></p>
+<p>Hay que separar dos cosas: qué error <strong>influye más</strong> y qué error <strong>es más grande</strong>.</p>
+<ul>
+<li><strong>Influye más el error en el ángulo.</strong> Una pequeña imprecisión angular puede hacer que el pulso láser <strong>no toque el borde de un obstáculo</strong> y acabe dando una distancia que se equivoca incluso en <strong>varios metros</strong>.</li>
+<li><strong>En los sensores reales es mayor el error en la distancia.</strong> El ángulo depende solo del <strong>hardware del propio sensor</strong> (el motor que gira y su electrónica de control), que se puede calibrar con cuidado en fábrica. La distancia, en cambio, depende de cómo interactúa el pulso con el <strong>entorno</strong> (reflexiones múltiples, interferencias con otras fuentes de luz, etc.), y eso no se puede controlar.</li>
+</ul>
+<p><strong>Sin implementarlo: ¿cómo calcularíamos la incertidumbre de cada punto medido, en cartesianas? (Pista: ya lo hicimos con los landmarks.)</strong></p>
+<p>Exactamente igual que con los landmarks, en dos pasos:</p>
+<ol type="1">
+<li>Propagar la incertidumbre de la medida de <strong>polares a cartesianas</strong>.</li>
+<li>Pasarla del sistema de referencia <strong>local al global</strong>.</li>
+</ol>
+<p>Los dos pasos (conversión polar → cartesiana y composición de poses) son <strong>no lineales</strong>, así que hay que aproximarlos con el <strong>jacobiano</strong>.</p>
+<p><strong>Suponemos que conocemos la pose del robot. ¿Y si también tuviera incertidumbre? ¿Cómo se combinan las dos fuentes? (Pista: también lo hicimos con los landmarks.)</strong></p>
+<p>El proceso vuelve a ser el mismo: se combina la incertidumbre de la medida con la de la pose del robot, como con los landmarks. La pose del robot interviene en el último paso (la composición de poses que pasa de local a global), así que hay que calcular el jacobiano adecuado: el de las <strong>derivadas de la composición de poses respecto a la pose del robot</strong>.</p>
+</section>
+</section>
+<section id="3-práctica-43--playing-with-ros2" class="level2">
+<h2>3. Práctica 4.3 · Playing with ROS2</h2>
+<section id="31-assignment-1-preparar-el-mundo" class="level3">
+<h3>3.1. Assignment 1: preparar el mundo</h3>
+<p><strong>Encontrar y abrir el fichero del mundo.</strong> <code>ros2 pkg prefix --share mvsim</code> devuelve la carpeta <code>share</code> del paquete:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> pkg prefix <span class="at">--share</span> mvsim</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co"># /opt/ros/jazzy/share/mvsim</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> nano /opt/ros/jazzy/share/mvsim/mvsim_tutorial/demo_turtlebot_world.world.xml</span></code></pre></div>
+<p>Se puede usar <code>nano</code> o cualquier otro editor; hace falta <code>sudo</code> porque el fichero está en <code>/opt</code>.</p>
+<p><strong>El XML modificado.</strong> Se incluye la clase del TurtleBot3 <strong>sin sus sensores por defecto</strong>:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode xml"><code class="sourceCode xml"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>&lt;<span class="kw">include</span> <span class="ot">file=</span><span class="st">&quot;../definitions/turtlebot3_burger.vehicle.xml&quot;</span> <span class="ot">default_sensors=</span><span class="st">&quot;false&quot;</span> /&gt;</span></code></pre></div>
+<p>El bloque <code>&lt;vehicle name="r1" class="turtlebot3_burger"&gt;</code> conserva su <code>&lt;init_pose&gt;</code>, y a continuación van los <code>&lt;include&gt;</code> que da el enunciado: el del escáner láser (<code>laser1</code>) y el de la IMU (<code>imu1</code>). La simulación se lanza como siempre y aparece el robot con los haces del láser, como en la Fig. 1 del notebook. El panel de cámara de RViz2 queda <strong>vacío</strong> (el robot ya no tiene cámara).</p>
+</section>
+<section id="32-assignment-2-inventario-de-sensores" class="level3">
+<h3>3.2. Assignment 2: inventario de sensores</h3>
+<p>Se obtiene con <code>ros2 topic list -t</code> (topics con su tipo), <code>ros2 topic echo &lt;topic&gt; --once --no-arr</code> (un mensaje, sin arrays, para ver el <code>frame_id</code>) y <code>ros2 topic hz &lt;topic&gt;</code> (la frecuencia).</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Sensor</th>
+<th>Topic</th>
+<th>Tipo de mensaje</th>
+<th><code>frame_id</code></th>
+<th>Frecuencia</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Escáner láser 2D</td>
+<td><code>/laser1</code></td>
+<td><code>sensor_msgs/msg/LaserScan</code></td>
+<td><code>laser1</code></td>
+<td>~10 Hz</td>
+</tr>
+<tr>
+<td>IMU</td>
+<td><code>/imu1</code></td>
+<td><code>sensor_msgs/msg/Imu</code></td>
+<td><code>imu1</code></td>
+<td>~200 Hz (menos si la simulación va más lenta que el tiempo real)</td>
+</tr>
+<tr>
+<td>Encoders de rueda (odometría)</td>
+<td><code>/odom</code></td>
+<td><code>nav_msgs/msg/Odometry</code></td>
+<td><code>odom</code></td>
+<td>Unas decenas de Hz (un mensaje por paso de simulación)</td>
+</tr>
+</tbody>
+</table>
+<p>En la odometría, la pose está <strong>expresada en <code>odom</code></strong> (<code>frame_id</code>), y <code>child_frame_id: base_link</code> es el frame <strong>cuya pose se da</strong>.</p>
+<p><strong>¿Coinciden las frecuencias con la configuración de cada sensor en el fichero del mundo?</strong> Sí: el láser tiene <code>sensor_hz="10.0"</code> y la IMU un <code>sensor_period_sec</code> de 1/200 s, es decir, 200 Hz. La IMU es la que más fácilmente baja de su frecuencia nominal cuando la simulación va más lenta que el tiempo real.</p>
+</section>
+<section id="33-assignment-3-anatomía-de-un-scan" class="level3">
+<h3>3.3. Assignment 3: anatomía de un scan</h3>
+<p><strong>Comandos.</strong></p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> interface show sensor_msgs/msg/LaserScan   <span class="co"># definición del tipo de mensaje</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> topic echo /laser1 <span class="at">--once</span> <span class="at">--no-arr</span>          <span class="co"># un solo mensaje, sin sus arrays</span></span></code></pre></div>
+<p><strong>Campos de <code>LaserScan</code> frente a los parámetros de <code>Laser2D</code>.</strong></p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Parámetro</th>
+<th>Cómo se obtiene del mensaje</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Campo de visión</td>
+<td><code>angle_max - angle_min</code> = 3,1416 − (−3,1416)</td>
+<td>6,2832 rad = 360°</td>
+</tr>
+<tr>
+<td>Resolución angular</td>
+<td><code>angle_increment</code></td>
+<td>0,007864 rad = 0,45°</td>
+</tr>
+<tr>
+<td>Distancia máxima</td>
+<td><code>range_max</code></td>
+<td>16 m</td>
+</tr>
+<tr>
+<td>Número de haces</td>
+<td>longitud de <code>ranges</code></td>
+<td>800</td>
+</tr>
+</tbody>
+</table>
+<p><strong>¿Qué índice <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> de <code>ranges</code> apunta justo al frente del robot? ¿Hacia dónde apuntan la primera y la última lectura?</strong></p>
+<p>El ángulo del haz <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> es <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mi>k</mi></msub><mo>=</mo><mtext mathvariant="normal">angle_min</mtext><mo>+</mo><mi>k</mi><mo>⋅</mo><mtext mathvariant="normal">angle_increment</mtext></mrow><annotation encoding="application/x-tex">\alpha_k = \text{angle\_min} + k\cdot\text{angle\_increment}</annotation></semantics></math>. Al frente, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mi>k</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\alpha_k = 0</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mfrac><mrow><mi>−</mi><mtext mathvariant="normal">angle_min</mtext></mrow><mtext mathvariant="normal">angle_increment</mtext></mfrac><mo>=</mo><mfrac><mrow><mn>3</mn><mo>,</mo><mn>1416</mn></mrow><mrow><mn>0</mn><mo>,</mo><mn>007864</mn></mrow></mfrac><mo>≈</mo><mn>399</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">
+k = \frac{-\text{angle\_min}}{\text{angle\_increment}} = \frac{3{,}1416}{0{,}007864} \approx 399{,}5
+</annotation></semantics></math></p>
+<p>No sale entero, así que los haces más cercanos al frente son el <strong>399 y el 400</strong> (el 400 apunta a 0,23°).</p>
+<p>La primera lectura apunta a <strong>−180°</strong> y la última a <strong>+180°</strong>: es la <strong>misma dirección, detrás del robot</strong>. Con un campo de visión de 360°, el primer y el último haz se solapan.</p>
+</section>
+<section id="34-assignment-4-medir-el-ruido-del-escáner" class="level3">
+<h3>3.4. Assignment 4: medir el ruido del escáner</h3>
+<p>Se ejecuta varias veces <code>ros2 topic echo /laser1 --once --field ranges</code> y se mira el mismo haz. Por ejemplo, el haz <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>200</mn></mrow><annotation encoding="application/x-tex">k = 200</annotation></semantics></math> (apunta a la <strong>derecha</strong> del robot) dio 1,605, 1,598, 1,604, 1,606 y 1,591 m. Los valores dependen de dónde esté el robot.</p>
+<p><strong>¿Cuánto varían? ¿Es coherente con el <code>range_std_noise</code> del escáner?</strong> Varían alrededor de <strong>un centímetro</strong>: en el ejemplo, una desviación típica de unos <strong>0,006 m</strong>. Es coherente con el <code>range_std_noise</code> del escáner: su argumento <code>sensor_std_noise</code> no aparece en el fichero del mundo, así que se aplica el <strong>valor por defecto, 0,01 m</strong>.</p>
+</section>
+<section id="35-assignment-5-configurar-el-escáner" class="level3">
+<h3>3.5. Assignment 5: configurar el escáner</h3>
+<p><strong>El bloque <code>&lt;include&gt;</code>.</strong> Es el mismo <code>&lt;include&gt;</code> de <code>rplidar-a2.sensor.xml</code> de antes, con dos argumentos nuevos al final: <code>sensor_std_noise="0.10"</code> y <code>max_range="3.0"</code>.</p>
+<p><strong>Compara el scan nuevo con el original: ¿qué ha cambiado y por qué?</strong></p>
+<ul>
+<li>Los puntos aparecen <strong>dispersos</strong> alrededor de paredes y columnas, que ahora se ven <strong>gruesas</strong>: la desviación típica del ruido en distancia es <strong>diez veces mayor</strong>, 10 cm en lugar de 1 cm.</li>
+<li>Las paredes y columnas a <strong>más de 3 m ya no se ven</strong>.</li>
+</ul>
+<p><strong>¿Qué valor toma ahora <code>range_max</code>? ¿Y los haces que no chocan con nada dentro del alcance máximo?</strong> Con <code>ros2 topic echo /laser1 --once --no-arr</code> y <code>ros2 topic echo /laser1 --once --field ranges</code>: <code>range_max</code> vale ahora <strong>3 m</strong>, y los haces que no encuentran nada a menos de 3 m devuelven <strong>exactamente <code>range_max</code> (3.0)</strong>. Otros drivers devuelven <code>inf</code>, así que un programa que use el scan debe <strong>descartar las lecturas fuera de <code>[range_min, range_max]</code></strong>.</p>
+</section>
+<section id="36-assignment-6-el-árbol-tf-del-robot" class="level3">
+<h3>3.6. Assignment 6: el árbol tf del robot</h3>
+<p><strong>¿Qué frames tiene el árbol? ¿Cuáles son de sensores y cuál es su padre? ¿Qué frame no aparece en la figura?</strong> Se genera con <code>ros2 run tf2_tools view_frames</code>. El árbol es:</p>
+<pre class="text"><code>map → odom → base_link ─┬→ laser1          (sensor)
+                        ├→ imu1            (sensor)
+                        └→ base_footprint  (no aparece en la figura)</code></pre>
+<p>Los frames de los sensores son <code>laser1</code> e <code>imu1</code>, hijos de <code>base_link</code>. Todos los publica el nodo <code>mvsim</code>.</p>
+<p><strong>¿Coincide la transformación de <code>base_link</code> a <code>laser1</code> con el <code>&lt;include&gt;</code> del escáner?</strong> <code>ros2 run tf2_ros tf2_echo base_link laser1</code> da una traslación <strong>[−0,032, 0,000, 0,171]</strong> y ninguna rotación, que son exactamente los <code>sensor_x</code>, <code>sensor_y</code> (0 por defecto), <code>sensor_z</code> y <code>sensor_yaw</code> del <code>&lt;include&gt;</code> de <code>laser1</code>. Es la <strong>pose <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mi>s</mi></msub><annotation encoding="application/x-tex">\mathbf{x}_s</annotation></semantics></math> del escáner sobre el robot</strong>.</p>
+<p><strong>¿Qué representa la transformación de <code>odom</code> a <code>base_link</code>?</strong> Se mira con <code>ros2 run tf2_ros tf2_echo odom base_link</code> mientras se publica en <code>/cmd_vel</code> desde otro terminal. Es la <strong>pose del robot <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐱</mi><annotation encoding="application/x-tex">\mathbf{x}</annotation></semantics></math> estimada por la odometría</strong>, en el frame <code>odom</code>, que empieza en la pose donde arrancó la simulación. Es la misma pose que se publica en el topic <code>/odom</code>.</p>
+<p><strong>¿Coincide la pose del escáner en <code>odom</code> calculada a mano con la transformación de <code>odom</code> a <code>laser1</code>?</strong> Sí. La pose del escáner en <code>odom</code> es la composición <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐱</mi><mo>⊕</mo><msub><mi>𝐱</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{x} \oplus \mathbf{x}_s</annotation></semantics></math>. Con los datos del ejemplo:</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐱</mi><annotation encoding="application/x-tex">\mathbf{x}</annotation></semantics></math> = <code>odom → base_link</code> = <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>−</mi><mn>0</mn><mo>,</mo><mn>720</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>0</mn><mo>,</mo><mn>733</mn><mo>,</mo><mspace width="0.222em"></mspace><mo>−</mo><mn>3</mn><mo>,</mo><mn>095</mn><msup><mo stretchy="false" form="postfix">]</mo><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">[-0{,}720,\ 0{,}733,\ -3{,}095]^T</annotation></semantics></math> (−177,3°), con altura 0.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐱</mi><mi>s</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mi>−</mi><mn>0</mn><mo>,</mo><mn>032</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>0</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>0</mn><msup><mo stretchy="false" form="postfix">]</mo><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf{x}_s = [-0{,}032,\ 0,\ 0]^T</annotation></semantics></math>, con altura 0,171 m.</li>
+</ul>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>x</mi></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mi>−</mi><mn>0</mn><mo>,</mo><mn>720</mn><mo>+</mo><mrow><mi mathvariant="normal">cos</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>3</mn><mo>,</mo><mn>095</mn><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>0</mn><mo>,</mo><mn>032</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mn>0</mn><mo>,</mo><mn>720</mn><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>0</mn><mo>,</mo><mn>9989</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>0</mn><mo>,</mo><mn>032</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mn>0</mn><mo>,</mo><mn>688</mn></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>y</mi></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>0</mn><mo>,</mo><mn>733</mn><mo>+</mo><mrow><mi mathvariant="normal">sin</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>3</mn><mo>,</mo><mn>095</mn><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>0</mn><mo>,</mo><mn>032</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0</mn><mo>,</mo><mn>733</mn><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>0</mn><mo>,</mo><mn>0466</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>0</mn><mo>,</mo><mn>032</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0</mn><mo>,</mo><mn>735</mn></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>θ</mi></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mi>−</mi><mn>3</mn><mo>,</mo><mn>095</mn><mo>+</mo><mn>0</mn><mo>=</mo><mi>−</mi><mn>3</mn><mo>,</mo><mn>095</mn></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>z</mi></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>0</mn><mo>+</mo><mn>0</mn><mo>,</mo><mn>171</mn><mo>=</mo><mn>0</mn><mo>,</mo><mn>171</mn></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+x &amp;= -0{,}720 + \cos(-3{,}095)\cdot(-0{,}032) = -0{,}720 + (-0{,}9989)(-0{,}032) = -0{,}688 \\
+y &amp;= 0{,}733 + \sin(-3{,}095)\cdot(-0{,}032) = 0{,}733 + (-0{,}0466)(-0{,}032) = 0{,}735 \\
+\theta &amp;= -3{,}095 + 0 = -3{,}095 \\
+z &amp;= 0 + 0{,}171 = 0{,}171
+\end{aligned}
+</annotation></semantics></math></p>
+<p>(Los términos con <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>s</mi></msub><annotation encoding="application/x-tex">y_s</annotation></semantics></math> desaparecen porque <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>s</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">y_s = 0</annotation></semantics></math>.) Es exactamente la traslación <strong>[−0,688, 0,735, 0,171]</strong> y el yaw (−177,3°) que imprime <code>ros2 run tf2_ros tf2_echo odom laser1</code>.</p>
+</section>
+<section id="37-thinking-about-it" class="level3">
+<h3>3.7. Thinking about it</h3>
+<p><strong>La clase <code>Laser2D</code> del notebook 4.2 devolvía cada lectura como un par <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><msub><mi>r</mi><mi>k</mi></msub><mo>,</mo><msub><mi>α</mi><mi>k</mi></msub><msup><mo stretchy="false" form="postfix">]</mo><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">[r_k, \alpha_k]^T</annotation></semantics></math>. ¿Qué gana un mensaje <code>LaserScan</code> guardando solo las distancias?</strong></p>
+<p><strong>Tamaño.</strong> Los haces se emiten siempre a los mismos ángulos, equiespaciados, así que guardar el ángulo de cada lectura sería redundante: se calculan con <code>angle_min</code> y <code>angle_increment</code>. Guardar solo las distancias <strong>reduce el mensaje a la mitad</strong>, lo que importa en un sensor que publica cientos de lecturas varias veces por segundo.</p>
+<p><strong>¿Qué problema tendría un algoritmo de mapeo que tratara como obstáculos reales las lecturas iguales a <code>range_max</code>?</strong></p>
+<p>Esas lecturas significan que el haz <strong>no chocó con nada</strong> dentro del alcance máximo. Tratarlas como obstáculos añadiría <strong>obstáculos que no existen</strong>: en zonas abiertas, el mapa mostraría una <strong>pared falsa a distancia <code>range_max</code></strong> alrededor del robot, en sitios que en realidad están libres (o son desconocidos).</p>
+<p><strong>¿Qué ganamos y qué perdemos al aumentar el número de haces de un escáner?</strong></p>
+<ul>
+<li><strong>Ganamos resolución angular:</strong> más detalle, y se detectan objetos pequeños o lejanos que caerían entre dos haces.</li>
+<li><strong>Perdemos en cantidad de datos:</strong> mensajes más grandes, y más memoria y cómputo para procesar cada scan. Además, esos sensores suelen ser más caros o escanear a menor frecuencia.</li>
+</ul>
+</section>
+</section>
+<section id="4-práctica-51--least-squares-global-localization" class="level2">
+<h2>4. Práctica 5.1 · Least Squares Global Localization</h2>
+<p>En el curso, la 5.1 es opcional, pero sus soluciones oficiales también se han publicado y se incluyen aquí.</p>
+<section id="41-assignments" class="level3">
+<h3>4.1. Assignments</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Assignment</th>
+<th>Qué pide</th>
+<th>Qué dice la solución</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Jugar con un robot en un pasillo</td>
+<td>Salida esperada en el notebook.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Añadir incertidumbre creciente</td>
+<td>Salida esperada en el notebook.</td>
+</tr>
+<tr>
+<td>3a</td>
+<td>Calcular las distancias del robot a los landmarks</td>
+<td>Salida esperada en el notebook.</td>
+</tr>
+<tr>
+<td>3b</td>
+<td>Implementar el algoritmo</td>
+<td>Salida ya en el notebook, aunque saldrá distinta porque el mapa y el ruido son aleatorios.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="42-thinking-about-it" class="level3">
+<h3>4.2. Thinking about it</h3>
+<p><strong>¿Qué dimensiones tienen los residuos de error? ¿Dependen del número de observaciones?</strong></p>
+<p>El vector de error <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐞</mi><mo>=</mo><mi>𝐳</mi><mo>−</mo><mi>𝐡</mi><mo stretchy="false" form="prefix">(</mo><mover><mi>𝐱</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{e} = \mathbf{z} - \mathbf{h}(\hat{\mathbf{x}})</annotation></semantics></math> tiene <strong>un elemento por observación</strong>, así que su dimensión es <strong>(número de landmarks × 1)</strong>, por ejemplo <strong>7×1</strong> en la demo: sí depende del número de observaciones. El <strong>residuo</strong>, su norma <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">‖</mo><mi>𝐞</mi><mo stretchy="true" form="postfix">‖</mo></mrow><annotation encoding="application/x-tex">\lVert\mathbf{e}\rVert</annotation></semantics></math>, es un <strong>escalar</strong>.</p>
+<p><strong>¿Por qué Weighted LS da mejores resultados que LS?</strong></p>
+<p>Porque <strong>no todas las medidas son igual de fiables</strong>: aquí, <strong>cuanto mayor es la distancia, mayor es el ruido</strong>. Weighted LS da <strong>menos peso a las medidas menos fiables</strong> (las de mayor varianza), mientras que LS confía en todas por igual. En el pasillo, el robot está a <strong>3 m</strong>: Weighted LS obtiene <strong>3,01 m</strong> y LS <strong>3,24 m</strong>.</p>
+<p><strong>¿Cuál es el número mínimo de landmarks para localizar el robot? ¿Por qué?</strong></p>
+<p><strong>Tres, no alineados.</strong> La posición tiene dos incógnitas, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> e <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>, así que hacen falta al menos dos medidas de distancia; pero <strong>dos circunferencias se cortan en dos puntos</strong>, y la posición queda ambigua. Un <strong>tercer landmark</strong> dice cuál de los dos es el bueno (<strong>trilateración</strong>). La orientación <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math> no se puede estimar de ningún modo, porque las medidas solo de distancia no dependen de ella.</p>
+<p><strong>Prueba distintas «calidades» del sensor de distancia. ¿Hay algún valor de su varianza con el que LS falle?</strong></p>
+<p>Sí, en los dos extremos:</p>
+<ul>
+<li><strong>Varianza grande</strong> (p. ej. <code>desv_d = 2</code> o más): las medidas son tan ruidosas que la estimación acaba lejos de la pose real, a menudo <strong>sin converger en las 10 iteraciones</strong>; con valores muy grandes, algunas distancias incluso salen <strong>negativas</strong> y el cálculo se rompe.</li>
+<li><strong>Varianza exactamente 0:</strong> también falla, porque <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math> pasa a ser una <strong>matriz de ceros</strong> y <strong>no se puede invertir</strong>.</li>
+</ul>
+<p><strong>Prueba también distintos valores de la incertidumbre de la odometría. ¿A qué afecta?</strong></p>
+<p><strong>Solo a la estimación inicial</strong> (<code>R1.pose</code>). Cuanto mayor es la incertidumbre de la odometría, más lejos de la pose real empieza Gauss-Newton, así que <strong>necesita más iteraciones</strong> y puede no converger dentro del máximo. Cuando converge, la <strong>precisión del resultado es más o menos la misma</strong>, porque depende de las medidas, no de la estimación inicial.</p>
+</section>
+</section>
+<section id="5-práctica-52--ekf-localization" class="level2">
+<h2>5. Práctica 5.2 · EKF Localization</h2>
+<section id="51-assignments" class="level3">
+<h3>5.1. Assignments</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Assignment</th>
+<th>Qué pide</th>
+<th>Qué dice la solución</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Obtener una observación de un landmark aleatorio</td>
+<td>Salida esperada en el notebook.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Simular el movimiento del robot</td>
+<td>Salida esperada en el notebook.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Jacobianos del modelo de observación</td>
+<td>Salida esperada en el notebook.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Completar el EKF</td>
+<td>Salida esperada en el notebook.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Implementar el FoV de un sensor</td>
+<td>Salida esperada en el notebook.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="52-thinking-about-it" class="level3">
+<h3>5.2. Thinking about it</h3>
+<p><strong>¿Qué dimensiones tiene el jacobiano del modelo de observación (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mi>t</mi></msub><annotation encoding="application/x-tex">H_t</annotation></semantics></math>)? ¿Por qué?</strong></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>⋅</mo><mtext mathvariant="normal">num_obs</mtext><mo>,</mo><mspace width="0.222em"></mspace><mn>3</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(2\cdot\text{num\_obs},\ 3)</annotation></semantics></math>, porque se <strong>apila verticalmente una matriz de (2, 3) por cada observación</strong>: cada observación aporta 2 filas (distancia y ángulo) y hay 3 columnas, una por componente de la pose <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>θ</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[x, y, \theta]</annotation></semantics></math>. Por ejemplo, con 3 landmarks observados, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mi>t</mi></msub><annotation encoding="application/x-tex">H_t</annotation></semantics></math> es 6×3.</p>
+<p><strong>Evolución de las poses ideal, real y estimada con el EKF (sensor inicial).</strong></p>
+<p>Como el robot <strong>observa un landmark en cada iteración</strong>, la pose estimada queda <strong>muy cerca de la real</strong>. La pose ideal y la real no coinciden porque el movimiento tiene ruido.</p>
+<p><strong>Evolución de las poses ideal, real y estimada con el sensor con FOV. Atención a sus incertidumbres.</strong></p>
+<ul>
+<li>Si <strong>no se observa ningún landmark</strong>, la incertidumbre <strong>crece</strong>: el EKF hace la predicción, pero no la actualización.</li>
+<li>Cuando se observa <strong>un landmark (o más)</strong>, la incertidumbre <strong>disminuye</strong>: se puede hacer la actualización y refinar la pose predicha.</li>
+</ul>
+<p><strong>¿Qué pasa en el EKF cuando el robot ejecuta un comando de movimiento pero no puede medir ningún landmark (todos fuera del FOV)?</strong></p>
+<p>La nueva pose se puede <strong>seguir estimando con el paso de predicción</strong>, pero <strong>no se puede hacer la actualización</strong>, así que la <strong>incertidumbre de la pose crece</strong>.</p>
+</section>
+</section>
+<section id="6-práctica-53--particle-filter-for-robot-localization" class="level2">
+<h2>6. Práctica 5.3 · Particle Filter for Robot Localization</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Assignment</th>
+<th>Qué pide</th>
+<th>Qué dice la solución</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Muestrear partículas</td>
+<td>Salida esperada en el notebook.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Evaluar partículas</td>
+<td>Salida esperada en el notebook.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Estimar la pose real a partir de la evaluación de las partículas</td>
+<td>Salida esperada en el notebook.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Remuestrear partículas</td>
+<td>Salida esperada en el notebook.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Juntarlo todo</td>
+<td>Salida esperada en el notebook.</td>
+</tr>
+</tbody>
+</table>
+<p>La solución oficial de la 5.3 no incluye preguntas de discusión: solo remite a las salidas del notebook.</p>
+</section>
+<section id="7-práctica-54--trying-amcl-in-ros2" class="level2">
+<h2>7. Práctica 5.4 · Trying AMCL in ROS2</h2>
+<section id="71-assignment-1-lanzar-la-demo" class="level3">
+<h3>7.1. Assignment 1: lanzar la demo</h3>
+<p><strong>Captura de RViz2.</strong> RViz2 muestra el mapa, el scan, la estimación de AMCL y sus partículas, y la pose de la odometría <strong>alejándose</strong> de ellas, como en la Fig. 1 del notebook.</p>
+<p><strong>Entradas y salidas de AMCL.</strong> Se obtienen con <code>ros2 node list</code> y <code>ros2 node info /amcl</code>:</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th>Topic</th>
+<th>Tipo</th>
+<th>Qué es</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Entrada</td>
+<td><code>/scanner1</code></td>
+<td><code>sensor_msgs/msg/LaserScan</code></td>
+<td>El scan láser: la observación <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐳</mi><mi>t</mi></msub><annotation encoding="application/x-tex">\mathbf{z}_t</annotation></semantics></math>.</td>
+</tr>
+<tr>
+<td>Entrada</td>
+<td><code>/initialpose</code></td>
+<td><code>geometry_msgs/msg/PoseWithCovarianceStamped</code></td>
+<td>Una pose inicial (y su incertidumbre), p. ej. dada desde RViz2.</td>
+</tr>
+<tr>
+<td>Entrada</td>
+<td><code>/map</code></td>
+<td><code>nav_msgs/msg/OccupancyGrid</code></td>
+<td>El mapa <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐦</mi><annotation encoding="application/x-tex">\mathbf{m}</annotation></semantics></math>, publicado por <code>map_server</code>.</td>
+</tr>
+<tr>
+<td>Entrada</td>
+<td><code>/tf</code></td>
+<td><code>tf2_msgs/msg/TFMessage</code></td>
+<td>La odometría: la pose de <code>base_link</code> en <code>noisy_odom</code>, de la que AMCL saca el movimiento <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐮</mi><mi>t</mi></msub><annotation encoding="application/x-tex">\mathbf{u}_t</annotation></semantics></math>.</td>
+</tr>
+<tr>
+<td>Salida</td>
+<td><code>/amcl_pose</code></td>
+<td><code>geometry_msgs/msg/PoseWithCovarianceStamped</code></td>
+<td>La pose estimada y su covarianza.</td>
+</tr>
+<tr>
+<td>Salida</td>
+<td><code>/particle_cloud</code></td>
+<td><code>nav2_msgs/msg/ParticleCloud</code></td>
+<td>Las partículas.</td>
+</tr>
+<tr>
+<td>Salida</td>
+<td><code>/tf</code></td>
+<td><code>tf2_msgs/msg/TFMessage</code></td>
+<td>La transformación <code>map → noisy_odom</code>.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>El árbol tf.</strong> Se genera con <code>ros2 run tf2_tools view_frames</code>:</p>
+<pre class="text"><code>map → noisy_odom → base_link ─┬→ scanner1        (el escáner láser)
+                              └→ base_footprint
+map → odom   (estática, solo para mostrar el ground truth en RViz2)</code></pre>
+<p><strong>AMCL estima la pose del robot en el mapa, <code>map → base_link</code>. ¿Por qué no puede publicarla directamente en tf? ¿Qué representa entonces <code>map → noisy_odom</code>? ¿Cómo se obtiene de ella la pose estimada por AMCL?</strong></p>
+<ul>
+<li>En un árbol tf <strong>cada frame tiene un solo padre</strong>, y el padre de <code>base_link</code> ya es <code>noisy_odom</code>, fijado por la odometría. Si AMCL publicara <code>map → base_link</code>, <code>base_link</code> tendría <strong>dos padres</strong>.</li>
+<li>Por eso AMCL publica <code>map → noisy_odom</code>: <strong>dónde está el origen de la odometría en el mapa</strong>, es decir, la <strong>corrección de su deriva acumulada</strong>.</li>
+<li>Encadenando las dos transformaciones se obtiene la pose estimada por AMCL:</li>
+</ul>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐱</mi><mrow><mi>m</mi><mi>a</mi><mi>p</mi><mo>→</mo><mi>b</mi><mi>a</mi><mi>s</mi><mi>e</mi></mrow></msub><mo>=</mo><msub><mi>𝐱</mi><mrow><mi>m</mi><mi>a</mi><mi>p</mi><mo>→</mo><mi>o</mi><mi>d</mi><mi>o</mi><mi>m</mi></mrow></msub><mo>⊕</mo><msub><mi>𝐱</mi><mrow><mi>o</mi><mi>d</mi><mi>o</mi><mi>m</mi><mo>→</mo><mi>b</mi><mi>a</mi><mi>s</mi><mi>e</mi></mrow></msub></mrow><annotation encoding="application/x-tex">
+\mathbf{x}_{map \to base} = \mathbf{x}_{map \to odom} \oplus \mathbf{x}_{odom \to base}
+</annotation></semantics></math></p>
+<p>Es la estructura estándar de la <strong>REP 105</strong>, <code>map → odom → base_link</code>, donde <code>noisy_odom</code> hace el papel de <code>odom</code>.</p>
+</section>
+<section id="72-assignment-2-quién-sabe-dónde-está-el-robot" class="level3">
+<h3>7.2. Assignment 2: ¿quién sabe dónde está el robot?</h3>
+<p><strong>Captura de las tres poses.</strong> Tras conducir un rato, el ground truth (<strong>rojo</strong>) y la estimación de AMCL (<strong>verde</strong>) siguen juntos, mientras que la odometría (<strong>azul</strong>) se ha alejado de ellos:</p>
+<figure>
+<img src="../../Teoria/Parcial-2/Examen/img/sol_5.4_tres_poses.png" alt="RViz2: la flecha verde (AMCL) y la roja (ground truth) casi superpuestas; la azul (odometría) desplazada a un lado" />
+<figcaption aria-hidden="true">RViz2: la flecha verde (AMCL) y la roja (ground truth) casi superpuestas; la azul (odometría) desplazada a un lado</figcaption>
+</figure>
+<p>Cómo leer la captura:</p>
+<ul>
+<li>La flecha <strong>verde</strong> (<code>pose_AMCL</code>) y la <strong>roja</strong> (<code>pose_GT</code>) salen del robot casi superpuestas: AMCL sabe dónde está el robot.</li>
+<li>La flecha <strong>azul</strong> (<code>pose_Odometry</code>) está desplazada a un lado: es la deriva de la odometría.</li>
+<li>El <strong>cono amarillo</strong> alrededor de la flecha de AMCL es su incertidumbre en orientación, y los puntos verdes pegados al robot son las partículas, muy concentradas.</li>
+</ul>
+<p><strong>Posiciones de las tres poses y errores.</strong> Se obtienen con <code>ros2 topic echo /base_pose_ground_truth --once --field pose.pose</code>, y lo mismo con <code>/noisy_odom</code> y <code>/amcl_pose</code>. Por ejemplo:</p>
+<table>
+<thead>
+<tr>
+<th>Pose</th>
+<th>Posición <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x, y)</annotation></semantics></math></th>
+<th>Error respecto al ground truth</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ground truth</td>
+<td>(2,338, 0,521)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Odometría</td>
+<td>(−0,005, −0,748)</td>
+<td>2,66 m</td>
+</tr>
+<tr>
+<td>AMCL</td>
+<td>(2,351, 0,519)</td>
+<td>0,01 m</td>
+</tr>
+</tbody>
+</table>
+<p>El error es la distancia euclídea a la pose real:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>e</mi><mrow><mi>o</mi><mi>d</mi><mi>o</mi><mi>m</mi></mrow></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msqrt><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>338</mn><mo>+</mo><mn>0</mn><mo>,</mo><mn>005</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>521</mn><mo>+</mo><mn>0</mn><mo>,</mo><mn>748</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow></msqrt><mo>=</mo><msqrt><mrow><mn>2</mn><mo>,</mo><msup><mn>343</mn><mn>2</mn></msup><mo>+</mo><mn>1</mn><mo>,</mo><msup><mn>269</mn><mn>2</mn></msup></mrow></msqrt><mo>=</mo><msqrt><mrow><mn>7</mn><mo>,</mo><mn>10</mn></mrow></msqrt><mo>≈</mo><mn>2</mn><mo>,</mo><mn>66</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">m</mtext></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>e</mi><mrow><mi>A</mi><mi>M</mi><mi>C</mi><mi>L</mi></mrow></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msqrt><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>351</mn><mo>−</mo><mn>2</mn><mo>,</mo><mn>338</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>519</mn><mo>−</mo><mn>0</mn><mo>,</mo><mn>521</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow></msqrt><mo>=</mo><msqrt><mrow><mn>0</mn><mo>,</mo><msup><mn>013</mn><mn>2</mn></msup><mo>+</mo><mn>0</mn><mo>,</mo><msup><mn>002</mn><mn>2</mn></msup></mrow></msqrt><mo>≈</mo><mn>0</mn><mo>,</mo><mn>01</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">m</mtext></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+e_{odom} &amp;= \sqrt{(2{,}338 + 0{,}005)^2 + (0{,}521 + 0{,}748)^2} = \sqrt{2{,}343^2 + 1{,}269^2} = \sqrt{7{,}10} \approx 2{,}66\ \text{m} \\
+e_{AMCL} &amp;= \sqrt{(2{,}351 - 2{,}338)^2 + (0{,}519 - 0{,}521)^2} = \sqrt{0{,}013^2 + 0{,}002^2} \approx 0{,}01\ \text{m}
+\end{aligned}
+</annotation></semantics></math></p>
+<p>Los valores de cada uno serán distintos, pero el error de la odometría debe ser <strong>mucho mayor</strong> que el de AMCL.</p>
+<p><strong>¿Por qué el error de la odometría no para de crecer y el de AMCL no?</strong></p>
+<ul>
+<li>La odometría <strong>solo integra el movimiento</strong>, que está afectado por el <strong>deslizamiento de las ruedas</strong>, así que sus errores se <strong>acumulan sin límite</strong>.</li>
+<li>AMCL también predice con la odometría, pero <strong>corrige la predicción con cada scan</strong>: las partículas cuyo scan proyectado no encaja con el mapa reciben <strong>pesos bajos</strong> y se <strong>descartan en el remuestreo</strong>. Así el error se mantiene <strong>acotado</strong> (unos pocos centímetros) mientras los scans encajen con el mapa.</li>
+</ul>
+</section>
+<section id="73-assignment-3-mirar-las-partículas" class="level3">
+<h3>7.3. Assignment 3: mirar las partículas</h3>
+<p><strong>¿Cuántas partículas <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math> usa AMCL? ¿Por qué ese número?</strong> <code>ros2 topic echo /particle_cloud --once --no-arr</code> imprime <code>particles: '&lt;sequence type: nav2_msgs/msg/Particle, length: 501&gt;'</code>, es decir, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>501</mn></mrow><annotation encoding="application/x-tex">M = 501</annotation></semantics></math>. Cuando el robot está bien localizado, las partículas están concentradas y <strong>KLD-sampling</strong> mantiene su número en el <strong>mínimo, 500 (más una)</strong>.</p>
+<p><strong>¿Son distintos los pesos de las partículas? ¿Por qué?</strong> Con <code>ros2 topic echo /particle_cloud --once --field particles | head -c 2000</code> se ve que <strong>todos los pesos son iguales</strong>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mfrac><mn>1</mn><mi>M</mi></mfrac><mo>=</mo><mfrac><mn>1</mn><mn>501</mn></mfrac><mo>=</mo><mn>0</mn><mo>,</mo><mn>001996</mn></mrow><annotation encoding="application/x-tex">
+w = \frac{1}{M} = \frac{1}{501} = 0{,}001996
+</annotation></semantics></math></p>
+<p>AMCL <strong>remuestrea tras cada actualización</strong>, y después del remuestreo (SIR) todas las partículas tienen el mismo peso, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>M</mi></mrow><annotation encoding="application/x-tex">1/M</annotation></semantics></math>, como en el notebook 5.3. La información de los pesos pasa a estar en <strong>cuántas partículas hay en cada región</strong>.</p>
+</section>
+<section id="74-assignment-4-leer-la-covarianza" class="level3">
+<h3>7.4. Assignment 4: leer la covarianza</h3>
+<p><strong>Desviaciones típicas <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>x</mi></msub><annotation encoding="application/x-tex">\sigma_x</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>y</mi></msub><annotation encoding="application/x-tex">\sigma_y</annotation></semantics></math> y <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>θ</mi></msub><annotation encoding="application/x-tex">\sigma_\theta</annotation></semantics></math>. ¿Coinciden con el tamaño de la elipse y del cono en RViz2?</strong> Se leen de <code>ros2 topic echo /amcl_pose --once</code>. La covarianza de <code>PoseWithCovarianceStamped</code> es una matriz 6×6 guardada como un vector de 36 elementos, fila a fila, en el orden <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo>,</mo><mtext mathvariant="normal">roll</mtext><mo>,</mo><mtext mathvariant="normal">pitch</mtext><mo>,</mo><mtext mathvariant="normal">yaw</mtext><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x, y, z, \text{roll}, \text{pitch}, \text{yaw})</annotation></semantics></math>. Las varianzas que interesan están en la diagonal:</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Elemento</th>
+<th>Posición en la matriz 6×6</th>
+<th>Varianza</th>
+<th>Desviación típica</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>(0, 0) → <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></td>
+<td>0,0032</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>x</mi></msub><mo>=</mo><msqrt><mrow><mn>0</mn><mo>,</mo><mn>0032</mn></mrow></msqrt><mo>=</mo><mn>0</mn><mo>,</mo><mn>057</mn></mrow><annotation encoding="application/x-tex">\sigma_x = \sqrt{0{,}0032} = 0{,}057</annotation></semantics></math> m</td>
+</tr>
+<tr>
+<td>7</td>
+<td>(1, 1) → <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math></td>
+<td>0,0056</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>y</mi></msub><mo>=</mo><msqrt><mrow><mn>0</mn><mo>,</mo><mn>0056</mn></mrow></msqrt><mo>=</mo><mn>0</mn><mo>,</mo><mn>075</mn></mrow><annotation encoding="application/x-tex">\sigma_y = \sqrt{0{,}0056} = 0{,}075</annotation></semantics></math> m</td>
+</tr>
+<tr>
+<td>35</td>
+<td>(5, 5) → yaw</td>
+<td>0,0043</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>θ</mi></msub><mo>=</mo><msqrt><mrow><mn>0</mn><mo>,</mo><mn>0043</mn></mrow></msqrt><mo>=</mo><mn>0</mn><mo>,</mo><mn>066</mn></mrow><annotation encoding="application/x-tex">\sigma_\theta = \sqrt{0{,}0043} = 0{,}066</annotation></semantics></math> rad = 3,8°</td>
+</tr>
+</tbody>
+</table>
+<p>El elemento <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(i, i)</annotation></semantics></math> está en la posición <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mi>i</mi><mo>+</mo><mi>i</mi><mo>=</mo><mn>7</mn><mi>i</mi></mrow><annotation encoding="application/x-tex">6i + i = 7i</annotation></semantics></math>: 0, 7 y 35 para <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">i = 0, 1, 5</annotation></semantics></math>. Y para pasar de radianes a grados: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>066</mn><mo>⋅</mo><mn>180</mn><mi>/</mi><mi>π</mi><mo>≈</mo><mn>3</mn><mo>,</mo><mn>8</mn><mi>°</mi></mrow><annotation encoding="application/x-tex">0{,}066 \cdot 180/\pi \approx 3{,}8°</annotation></semantics></math>.</p>
+<p><strong>Sí coinciden:</strong> la elipse abarca unos pocos centímetros alrededor del robot y el cono unos pocos grados, lo que también encaja con el error pequeño de AMCL en el Assignment 2.</p>
+</section>
+<section id="75-assignment-5-perderse-y-reencontrarse" class="level3">
+<h3>7.5. Assignment 5: perderse y reencontrarse</h3>
+<p><strong>Localización global. ¿Convergió al sitio correcto?</strong> El servicio es de tipo <code>std_srvs/srv/Empty</code> y se llama así:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> service type /reinitialize_global_localization</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="co"># std_srvs/srv/Empty</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> service call /reinitialize_global_localization std_srvs/srv/Empty</span></code></pre></div>
+<p>Justo después de llamarlo, las partículas se reparten por <strong>todo el espacio libre del mapa</strong> y la incertidumbre es <strong>enorme</strong>:</p>
+<figure>
+<img src="../../Teoria/Parcial-2/Examen/img/sol_5.4_localizacion_global.png" alt="RViz2 tras reinicializar la localización global: partículas verdes por todo el mapa y una elipse morada y un cono amarillo gigantes" />
+<figcaption aria-hidden="true">RViz2 tras reinicializar la localización global: partículas verdes por todo el mapa y una elipse morada y un cono amarillo gigantes</figcaption>
+</figure>
+<p>Cómo leer la captura: las flechitas verdes (partículas) llenan todo el espacio libre del almacén, y la <strong>elipse morada</strong> (incertidumbre en posición) y el <strong>cono amarillo</strong> (incertidumbre en orientación) cubren una zona enorme.</p>
+<p>A veces AMCL converge a la pose correcta, como en la Fig. 6 del notebook, pero <strong>a menudo converge a una pose equivocada con una covarianza pequeña</strong>: el almacén tiene muchos sitios que se parecen (p. ej. los <strong>pasillos entre las estanterías</strong>), sus scans son casi iguales y nada le dice a AMCL cuál es el correcto. Funciona mejor desde <strong>sitios distintivos</strong>, como la zona libre a la izquierda del mapa.</p>
+<p><strong>El robot secuestrado. ¿Se recupera AMCL? ¿Cuánto tarda?</strong> Justo después del secuestro, las partículas y la estimación de AMCL están lejos de la pose real del robot (rojo):</p>
+<figure>
+<img src="../../Teoria/Parcial-2/Examen/img/sol_5.4_robot_secuestrado.png" alt="RViz2 tras el secuestro: la flecha roja del ground truth abajo a la izquierda; las partículas y pose_AMCL, movidas con 2D Pose Estimate, lejos, arriba a la derecha" />
+<figcaption aria-hidden="true">RViz2 tras el secuestro: la flecha roja del ground truth abajo a la izquierda; las partículas y pose_AMCL, movidas con 2D Pose Estimate, lejos, arriba a la derecha</figcaption>
+</figure>
+<p>Cómo leer la captura: la flecha <strong>roja</strong> (ground truth) marca dónde está realmente el robot; las <strong>partículas y <code>pose_AMCL</code></strong> se han movido a un sitio equivocado con la herramienta <strong>2D Pose Estimate</strong> de RViz2 (así se simula el secuestro). En el panel de la izquierda se ve que 2D Pose Estimate publica en <code>/initialpose</code>.</p>
+<p><strong>Sí, y rápido:</strong> por ejemplo, tras colocar AMCL a <strong>7 m</strong> del robot, volvió a la pose correcta (con un error de <strong>0,07 m</strong>) tras conducir solo <strong>2-3 segundos</strong>. Justo después del salto, los scans encajan de repente <strong>muy mal</strong> con el mapa, así que AMCL <strong>inyecta partículas aleatorias por todo el mapa</strong>: las que caen cerca de la pose real reciben pesos altos y se imponen en el remuestreo.</p>
+</section>
+<section id="76-assignment-6-cuántas-partículas-hacen-falta" class="level3">
+<h3>7.6. Assignment 6: ¿cuántas partículas hacen falta?</h3>
+<div class="sourceCode" id="cb7"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> param set /amcl min_particles 10</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> param set /amcl max_particles 20</span></code></pre></div>
+<p><strong>Con 10-20 partículas, ¿la localización es mejor o peor que con los valores por defecto? ¿Refleja la elipse el error real?</strong></p>
+<p><strong>Peor.</strong> AMCL sigue al robot, pero su estimación <strong>deambula alrededor de la pose real</strong>: unos <strong>10 cm</strong> de media (a veces 20-30 cm) y hasta <strong>10-15° al girar</strong>, en lugar de unos pocos centímetros y grados. Y la <strong>elipse se hace aún más pequeña</strong>, así que <strong>ya no refleja el error real</strong>: con tan pocas partículas la creencia está mal representada y AMCL se vuelve <strong>demasiado confiado</strong> (<em>overconfident</em>).</p>
+</section>
+<section id="77-thinking-about-it" class="level3">
+<h3>7.7. Thinking about it</h3>
+<p><strong>Justo al empezar, la odometría puede ser tan precisa como AMCL, o más. ¿Para qué hace falta AMCL?</strong></p>
+<ul>
+<li>Porque el error de la odometría <strong>sigue creciendo</strong> mientras el robot se mueve (sobre todo <strong>al girar</strong>), así que al cabo de un rato deja de servir, mientras que AMCL corrige su estimación con los scans y mantiene el error <strong>acotado</strong>.</li>
+<li>Además, la odometría necesita <strong>conocer la pose inicial</strong>, mientras que AMCL también localiza el robot cuando la pose inicial es <strong>desconocida</strong> (localización global) o <strong>errónea</strong> (robot secuestrado).</li>
+</ul>
+<p><strong>La odometría de esta demo deriva mucho al girar y, aun así, AMCL mantiene el robot bien localizado. ¿Funcionaría igual sin odometría? ¿Y sin láser?</strong></p>
+<p><strong>No en ninguno de los dos casos</strong>, porque necesita los dos pasos del filtro:</p>
+<ul>
+<li><strong>Sin odometría no hay predicción:</strong> las partículas no se moverían con el robot, y los scans solo podrían corregirlas mientras el robot siguiera cerca de ellas, así que AMCL se perdería pronto.</li>
+<li><strong>Sin láser no hay corrección:</strong> AMCL solo haría la predicción, así que su estimación derivaría igual que la odometría, con una nube de partículas cada vez más grande.</li>
+</ul>
+<p><strong>El almacén de la demo tiene muchos sitios parecidos. ¿Qué se podría hacer para que la localización global fuera más fiable en un entorno así?</strong></p>
+<ul>
+<li><strong>Dar a los scans algo que distinga esos sitios:</strong> añadir <strong>landmarks distintivos</strong> (marcadores, reflectores, códigos QR) o usar <strong>otros sensores</strong> (una cámara, un LiDAR 3D, balizas WiFi).</li>
+<li><strong>Ayudar a AMCL:</strong> usar <strong>más partículas</strong>, conducir el robot por <strong>sitios distintivos</strong> antes de fiarse de su estimación, o darle una <strong>pose inicial aproximada</strong>.</li>
+</ul>
+</section>
+</section>
+<section id="8-ideas-clave-para-el-examen" class="level2">
+<h2>8. Ideas clave para el examen</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Tema</th>
+<th>Lo que hay que recordar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Jacobiano polar → cartesiana</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mrow><mi mathvariant="normal">cos</mi><mo>&#8289;</mo></mrow><mi>α</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mi>r</mi><mrow><mi mathvariant="normal">sin</mi><mo>&#8289;</mo></mrow><mi>α</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mrow><mi mathvariant="normal">sin</mi><mo>&#8289;</mo></mrow><mi>α</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>r</mi><mrow><mi mathvariant="normal">cos</mi><mo>&#8289;</mo></mrow><mi>α</mi></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\begin{bmatrix}\cos\alpha &amp; -r\sin\alpha\\ \sin\alpha &amp; r\cos\alpha\end{bmatrix}</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Orientación de un landmark</td>
+<td>Un punto no tiene orientación; se añade una arbitraria solo para poder componer poses, y luego se ignora.</td>
+</tr>
+<tr>
+<td>Incertidumbre del landmark</td>
+<td>Con pose incierta es mayor que la del sensor y que la del robot: suma las dos fuentes.</td>
+</tr>
+<tr>
+<td>Dos pdfs del mismo landmark</td>
+<td>No es contradicción: se multiplican → Bayes con prior uniforme.</td>
+</tr>
+<tr>
+<td>Error de ángulo frente a distancia</td>
+<td>El de ángulo influye más; el de distancia es mayor en sensores reales (depende del entorno).</td>
+</tr>
+<tr>
+<td>Incertidumbre de un punto del láser</td>
+<td>Polar → cartesiana → global, linealizando con jacobianos; si la pose es incierta, jacobiano de la composición respecto a la pose.</td>
+</tr>
+<tr>
+<td>Sensores del TurtleBot3 en MVSim</td>
+<td><code>/laser1</code> LaserScan ~10 Hz; <code>/imu1</code> Imu ~200 Hz; <code>/odom</code> Odometry, decenas de Hz.</td>
+</tr>
+<tr>
+<td>LaserScan</td>
+<td>360°, <code>angle_increment</code> = 0,007864 rad = 0,45°, <code>range_max</code> = 16 m, 800 haces; frente en <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>≈</mo><mn>399</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">k \approx 399{,}5</annotation></semantics></math> (haces 399 y 400).</td>
+</tr>
+<tr>
+<td>Ruido del láser</td>
+<td><code>sensor_std_noise</code> por defecto 0,01 m; con 0,10 m las paredes se ven gruesas.</td>
+</tr>
+<tr>
+<td>Haces sin obstáculo</td>
+<td>Devuelven <code>range_max</code> (o <code>inf</code> en otros drivers): descartar lo que está fuera de <code>[range_min, range_max]</code>; si no, paredes falsas.</td>
+</tr>
+<tr>
+<td>tf del TurtleBot3</td>
+<td><code>map → odom → base_link → {laser1, imu1, base_footprint}</code>; <code>base_link → laser1</code> = [−0,032, 0, 0,171].</td>
+</tr>
+<tr>
+<td>LS frente a Weighted LS</td>
+<td>WLS pesa menos las medidas ruidosas: 3,01 m frente a 3,24 m (real: 3 m). Mínimo 3 landmarks no alineados.</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mi>t</mi></msub><annotation encoding="application/x-tex">H_t</annotation></semantics></math> del EKF</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>⋅</mo><mtext mathvariant="normal">num_obs</mtext><mo>,</mo><mn>3</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(2\cdot\text{num\_obs}, 3)</annotation></semantics></math>. Sin landmarks en el FOV: solo predicción → la incertidumbre crece.</td>
+</tr>
+<tr>
+<td>AMCL</td>
+<td>Publica <code>map → noisy_odom</code> (un solo padre por frame); <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>501</mn></mrow><annotation encoding="application/x-tex">M = 501</annotation></semantics></math> con pesos <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>501</mn></mrow><annotation encoding="application/x-tex">1/501</annotation></semantics></math> tras el remuestreo; covarianza: elementos 0, 7 y 35.</td>
+</tr>
+<tr>
+<td>Global y secuestro</td>
+<td>Global: a menudo converge a un pasillo equivocado; secuestro: se recupera en 2-3 s inyectando partículas aleatorias.</td>
+</tr>
+<tr>
+<td>Pocas partículas</td>
+<td>Peor estimación y elipse más pequeña: AMCL demasiado confiado.</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+</article><section class="related"><span class="overline">EL DETALLE DE CADA PRÁCTICA</span><h2>Guías de prácticas</h2><p>El código y los comandos de cada notebook, ejercicio a ejercicio.</p><div class="related-grid"><a class="related-card" href="P4.1_Landmarks.html"><span>P4.1 · PRÁCTICA</span><strong>Modelos basados en landmarks</strong><small>Leer guía completa <span aria-hidden="true">↗</span></small></a><a class="related-card" href="P4.2_Laser_scanner.html"><span>P4.2 · PRÁCTICA</span><strong>Escáner láser</strong><small>Leer guía completa <span aria-hidden="true">↗</span></small></a><a class="related-card" href="P4.3_Playing_with_ROS2.html"><span>P4.3 · PRÁCTICA</span><strong>Sensores con ROS 2</strong><small>Leer guía completa <span aria-hidden="true">↗</span></small></a><a class="related-card" href="P5.2_EKF_Localization.html"><span>P5.2 · PRÁCTICA</span><strong>Localización con EKF</strong><small>Leer guía completa <span aria-hidden="true">↗</span></small></a><a class="related-card" href="P5.3_Particle_Filter.html"><span>P5.3 · PRÁCTICA</span><strong>Filtro de partículas</strong><small>Leer guía completa <span aria-hidden="true">↗</span></small></a><a class="related-card" href="P5.4_AMCL_ROS2.html"><span>P5.4 · PRÁCTICA</span><strong>AMCL en ROS 2</strong><small>Leer guía completa <span aria-hidden="true">↗</span></small></a></div></section><div class="end-link"><span>Fin de esta guía</span><a href="index.html?lesson=SOL#filters">Ahora, ponte a prueba <span aria-hidden="true">→</span></a></div></div></div>
+    </div>
+  </main>
+  <footer><div class="wrap"><span>ROBO<span>TEST</span> / SOL</span><span>Apuntes completos · Fórmulas en MathML · Funcionamiento sin conexión</span></div></footer>
+  <a class="back-top" href="#hero-title" aria-label="Volver arriba">↑</a>
+</body>
+</html>

@@ -143,6 +143,16 @@ PARCIALES = [
             "title": "Resumen general del Parcial 2",
             "subtitle": "Lo imprescindible de L4, L5 y las seis prácticas en un solo sitio, con un ejercicio tipo resuelto de cada clase de pregunta.",
         },
+        # Páginas sueltas: salen en el menú (con su etiqueta "menu") y tienen preguntas en el test, pero no son pasos de la ruta.
+        "extras": [
+            {
+                "key": "SOL",
+                "menu": "Soluciones",
+                "source": TEORIA / "Parcial-2/Examen/Soluciones_oficiales_practicas.md",
+                "title": "Soluciones oficiales de las prácticas",
+                "subtitle": "Las soluciones del campus de los notebooks 4.1–4.3 y 5.1–5.4, explicadas: resultados esperados, comandos y respuestas a los Thinking about it.",
+            },
+        ],
     },
 ]
 
@@ -269,6 +279,14 @@ def toc_html(headings):
 
 def related_html(page, output):
     parcial = page["parcial"]
+    if page in parcial.get("extras", []):
+        cards = "".join(
+            f'<a class="related-card" href="{link(output, page_output(item))}">'
+            f'<span>{escape(item["key"])} · PRÁCTICA</span><strong>{escape(item["title"])}</strong>'
+            '<small>Leer guía completa <span aria-hidden="true">↗</span></small></a>'
+            for item in parcial["guides"]
+        )
+        return f'<section class="related"><span class="overline">EL DETALLE DE CADA PRÁCTICA</span><h2>Guías de prácticas</h2><p>El código y los comandos de cada notebook, ejercicio a ejercicio.</p><div class="related-grid">{cards}</div></section>'
     if page is parcial.get("review"):
         cards = "".join(
             f'<a class="related-card" href="{link(output, page_output(item))}">'
@@ -320,13 +338,15 @@ def build(page):
     if active not in {lesson["key"] for lesson in parcial["lessons"]}:
         active = page["key"]  # Guía de una lección que aún no tiene resumen
     roadmap = parcial.get("roadmap")
+    is_extra = page in parcial.get("extras", [])
+    tracked = roadmap and not is_extra  # Las páginas extra no son pasos de la ruta
     blocks = [identifier for level, identifier, title in outline.headings if level == 2 and title not in INDEX_TITLES]
     review = parcial.get("review")
     is_review = page is review
     menu = f'<a href="{link(output, PORTAL)}">Inicio</a>' + (f'<a href="{link(output, quiz_page(parcial))}#ruta">Mi ruta</a>' if roadmap else "") + "".join(
         f'<a href="{link(output, page_output(item))}"'
-        f'{" aria-current=page" if item["key"] == active else ""}>{item["key"]}</a>'
-        for item in parcial["lessons"] + ([review] if review else [])
+        f'{" aria-current=page" if item["key"] == active else ""}>{escape(item.get("menu", item["key"]))}</a>'
+        for item in parcial["lessons"] + ([review] if review else []) + parcial.get("extras", [])
     )
     quiz_link = link(output, quiz_page(parcial))
     if is_review:
@@ -336,15 +356,15 @@ def build(page):
     else:
         quiz_url = f'{quiz_link}?lesson={active}#filters'
         practice_url = f'{quiz_link}?lesson={active}&amp;kind=Pr%C3%A1ctica#filters'
-    label = "RESUMEN GENERAL" if is_review else "GUÍA DE PRÁCTICAS" if page in parcial["guides"] else "RESUMEN DE LA LECCIÓN"
+    label = "SOLUCIONES OFICIALES" if is_extra else "RESUMEN GENERAL" if is_review else "GUÍA DE PRÁCTICAS" if page in parcial["guides"] else "RESUMEN DE LA LECCIÓN"
     source_link = link(output, source)
     roadmap_key = f'robotica-ruta-{parcial["key"]}-v1'
     study_button = (
         f'<button type="button" class="button subtle study-check" data-roadmap-key="{roadmap_key}" '
         f'data-step="study:{escape(page["key"], quote=True)}" aria-pressed="false">Marcar como estudiado</button>'
-        if roadmap else ""
+        if tracked else ""
     )
-    if is_review:
+    if is_review or is_extra:
         companions = parcial["lessons"] + parcial["guides"]
         companions_title = "Todo el parcial"
     elif page in parcial["lessons"]:
@@ -363,12 +383,12 @@ def build(page):
         f'data-page="{escape(page["key"], quote=True)}" data-minutes="{study_minutes(page)}" '
         f'data-route-url="{link(output, quiz_page(parcial))}#ruta" '
         f'data-companions-title="{escape(companions_title, quote=True)}" data-companions="{escape(companions_json, quote=True)}"></section>'
-        if roadmap else ""
+        if tracked else ""
     )
     hero_actions = f'<div class="hero-actions"><a class="button primary" href="#apuntes">Empezar a leer <span aria-hidden="true">↘</span></a>{study_button}<a class="button subtle" href="{quiz_url}">Practicar el tema</a></div>'
     end_actions = (
         f'<div class="end-actions">{study_button}<a href="{quiz_url}">Ahora, ponte a prueba <span aria-hidden="true">→</span></a></div>'
-        if roadmap else f'<a href="{quiz_url}">Ahora, ponte a prueba <span aria-hidden="true">→</span></a>'
+        if tracked else f'<a href="{quiz_url}">Ahora, ponte a prueba <span aria-hidden="true">→</span></a>'
     )
     toc = f'<nav class="toc-items" aria-label="Apartados de la página">{chapters}</nav>'
     page_html = f'''<!doctype html>
@@ -427,7 +447,11 @@ if __name__ == "__main__":
         if parcial.get("review") and not parcial["review"]["source"].exists():
             print(f"Omitida (falta {parcial['review']['source'].relative_to(ROOT)})")
             del parcial["review"]
-        pages = parcial["lessons"] + parcial["guides"] + ([parcial["review"]] if parcial.get("review") else [])
+        for item in parcial.get("extras", []):
+            if not item["source"].exists():
+                print(f"Omitida (falta {item['source'].relative_to(ROOT)})")
+        parcial["extras"] = [item for item in parcial.get("extras", []) if item["source"].exists()]
+        pages = parcial["lessons"] + parcial["guides"] + ([parcial["review"]] if parcial.get("review") else []) + parcial["extras"]
         for item in pages:
             item["parcial"] = parcial
         page_stats = {}
