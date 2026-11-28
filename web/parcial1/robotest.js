@@ -220,7 +220,7 @@ let current = 0;
 const $ = (selector) => document.querySelector(selector);
 const filters = { lesson: $("#lesson-filter"), kind: $("#kind-filter"), source: $("#source-filter"), mode: $("#mode-filter") };
 const query = new URLSearchParams(window.location.search);
-for (const name of ["lesson", "kind"]) {
+for (const name of ["lesson", "kind", "source"]) {
   const value = query.get(name);
   if (value && [...filters[name].options].some((option) => option.value === value)) filters[name].value = value;
 }

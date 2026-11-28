@@ -1897,9 +1897,10 @@ function initQuiz() {
   let current = 0;
 
   const $ = (selector) => document.querySelector(selector);
-  const filters = { lesson: $("#lesson-filter"), kind: $("#kind-filter"), mode: $("#mode-filter") };
+  const filters = { lesson: $("#lesson-filter"), kind: $("#kind-filter"), source: $("#source-filter"), mode: $("#mode-filter") };
   const query = new URLSearchParams(window.location.search);
-  for (const name of ["lesson", "kind"]) {
+  if (query.get("kind") === "wuolah") query.set("source", "past");  // Enlaces antiguos: el filtro de Wuolah estaba en «Tipo»
+  for (const name of ["lesson", "kind", "source"]) {
     const value = query.get(name);
     if (value && [...filters[name].options].some((option) => option.value === value)) filters[name].value = value;
   }
@@ -1990,7 +1991,8 @@ function initQuiz() {
       if (kind === "calc" && q.format !== "numeric") return false;
       if (kind === "code" && q.format !== "cloze" && q.format !== "bug") return false;
       if (kind === "concept" && q.format !== "single" && q.format !== "multi") return false;
-      if (kind === "wuolah" && !q.wuolah) return false;
+      if (filters.source.value === "past" && !q.wuolah) return false;
+      if (filters.source.value === "new" && q.wuolah) return false;
       if (filters.mode.value === "wrong" && (!progress[q.id]?.tries || progress[q.id]?.lastCorrect)) return false;
       if (filters.mode.value === "unseen" && progress[q.id]?.tries) return false;
       return true;

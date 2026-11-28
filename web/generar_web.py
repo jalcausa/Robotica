@@ -14,6 +14,9 @@ PORTAL = ROOT / "index.html"
 BASE_CSS = WEB / "assets/robotest.css"
 STYLE = WEB / "assets/resumenes.css"
 SCRIPT = WEB / "assets/resumenes.js"
+NAV_CSS = WEB / "assets/nav.css"
+NAV_JS = WEB / "assets/nav.js"
+NAV_PATTERN = re.compile(r'(?:<button class="nav-toggle".*?</button>\s*)?<nav (?:id="main-nav" )?aria-label="Navegación principal">.*?</nav>', re.S)
 INDEX_TITLES = {"Índice", "Contenidos de la lección"}  # Bloques que no cuentan como lectura en la ruta
 TEORIA = ROOT / "Teoria"  # Teoria/Parcial-N/: lecciones, Guias_practicas/ y Examen/
 
@@ -22,6 +25,7 @@ PARCIALES = [
     {
         "key": "parcial1",
         "label": "Parcial 1",
+        "exams_query": "source=past",  # Filtro del test con solo preguntas de exámenes anteriores
         "lessons": [
             {
                 "key": "L1",
@@ -76,6 +80,7 @@ PARCIALES = [
     {
         "key": "parcial2",
         "label": "Parcial 2",
+        "exams_query": "source=past",
         "quiz_by_page": True,  # El test del parcial 2 filtra por página (L5, P5.2…), no por lección y tipo
         "roadmap": True,
         "lessons": [
@@ -214,6 +219,51 @@ def quiz_page(parcial):
     return quiz if quiz.exists() else PORTAL
 
 
+def nav_html(parcial, output, current):
+    # La misma barra en el test y en todas las páginas del parcial; current es la clave de la página o "test".
+    quiz = link(output, quiz_page(parcial))
+
+    def item(href, text, active=False):
+        return f'<a href="{href}"{" aria-current=page" if active else ""}>{text}</a>'
+
+    items = [item(link(output, PORTAL), "Inicio")]
+    if parcial.get("roadmap"):
+        items.append(item(f"{quiz}#ruta", "Ruta"))
+    items.append(item(f"{quiz}#guia", "Qué estudiar"))
+    items += [item(link(output, page_output(lesson)), escape(lesson["key"]), current == lesson["key"]) for lesson in parcial["lessons"]]
+    if parcial["guides"]:
+        inside = any(guide["key"] == current for guide in parcial["guides"])
+        links = "".join(
+            item(link(output, page_output(guide)), f'<b>{escape(guide["key"])}</b>{escape(guide["title"])}', guide["key"] == current)
+            for guide in parcial["guides"]
+        )
+        items.append(f'<details class="nav-drop{" is-current" if inside else ""}"><summary>Prácticas</summary><div class="nav-drop-menu">{links}</div></details>')
+    if parcial.get("review"):
+        items.append(item(link(output, page_output(parcial["review"])), "Repaso", current == parcial["review"]["key"]))
+    items += [item(link(output, page_output(extra)), escape(extra.get("menu", extra["key"])), current == extra["key"]) for extra in parcial.get("extras", [])]
+    if parcial.get("exams_query"):
+        items.append(item(f'{quiz}?{parcial["exams_query"]}#filters', "Exámenes anteriores"))
+    items.append(item(f"{quiz}#filters", "Test", current == "test"))
+    return (
+        '<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Menú <span aria-hidden="true">☰</span></button>'
+        f'<nav id="main-nav" aria-label="Navegación principal">{"".join(items)}</nav>'
+    )
+
+
+def update_quiz_page(parcial):
+    # El test de cada parcial se escribe a mano: aquí solo se le pone la barra común y sus recursos.
+    quiz = WEB / parcial["key"] / "index.html"
+    if not quiz.exists():
+        return
+    html = quiz.read_text(encoding="utf-8")
+    html, count = NAV_PATTERN.subn(lambda match: nav_html(parcial, quiz, "test"), html, count=1)
+    assert count == 1, f"No se encontró la barra en {quiz}"
+    html = re.sub(r'\s*<link rel="stylesheet" href="[^"]*assets/nav\.css[^"]*">', "", html)
+    html = re.sub(r'\s*<script src="[^"]*assets/nav\.js[^"]*" defer></script>', "", html)
+    html = html.replace("</head>", f'  <link rel="stylesheet" href="{asset(quiz, NAV_CSS)}">\n  <script src="{asset(quiz, NAV_JS)}" defer></script>\n</head>', 1)
+    quiz.write_text(html, encoding="utf-8")
+
+
 def relink(rendered, source, output):
     # Los enlaces relativos del Markdown (imágenes, otros .md, notebooks) apuntan desde la carpeta
     # del .md; en la web se recalculan desde la carpeta de salida.
@@ -343,11 +393,6 @@ def build(page):
     blocks = [identifier for level, identifier, title in outline.headings if level == 2 and title not in INDEX_TITLES]
     review = parcial.get("review")
     is_review = page is review
-    menu = f'<a href="{link(output, PORTAL)}">Inicio</a>' + (f'<a href="{link(output, quiz_page(parcial))}#ruta">Mi ruta</a>' if roadmap else "") + "".join(
-        f'<a href="{link(output, page_output(item))}"'
-        f'{" aria-current=page" if item["key"] == active else ""}>{escape(item.get("menu", item["key"]))}</a>'
-        for item in parcial["lessons"] + ([review] if review else []) + parcial.get("extras", [])
-    )
     quiz_link = link(output, quiz_page(parcial))
     if is_review:
         quiz_url = practice_url = f'{quiz_link}#filters'
@@ -400,13 +445,15 @@ def build(page):
   <title>{escape(page["key"])} · {escape(page["title"])} | RoboTest</title>
   <link rel="stylesheet" href="{asset(output, BASE_CSS)}">
   <link rel="stylesheet" href="{asset(output, STYLE)}">
+  <link rel="stylesheet" href="{asset(output, NAV_CSS)}">
   <script src="{asset(output, SCRIPT)}" defer></script>
+  <script src="{asset(output, NAV_JS)}" defer></script>
 </head>
 <body>
   <div id="reading-progress" aria-hidden="true"></div>
   <header class="topbar">
     <a class="brand" href="{quiz_link}" aria-label="RoboTest, volver al inicio"><span class="brand-mark">R<span></span></span> ROBO<span>TEST</span></a>
-    <nav aria-label="Navegación principal">{menu}<a href="{quiz_link}">Test <span aria-hidden="true">↗</span></a></nav>
+    {nav_html(parcial, output, page["key"])}
   </header>
   <main>
     <section class="hero lesson-hero" aria-labelledby="hero-title">
@@ -454,6 +501,7 @@ if __name__ == "__main__":
         pages = parcial["lessons"] + parcial["guides"] + ([parcial["review"]] if parcial.get("review") else []) + parcial["extras"]
         for item in pages:
             item["parcial"] = parcial
+        update_quiz_page(parcial)
         page_stats = {}
         for item in pages:
             result, sections, formulas, blocks = build(item)
