@@ -1,0 +1,929 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>L7 · SLAM | RoboTest</title>
+  <link rel="stylesheet" href="../assets/robotest.css?v=83d15755">
+  <link rel="stylesheet" href="../assets/resumenes.css?v=cd58c869">
+  <link rel="stylesheet" href="../assets/nav.css?v=18b8bd23">
+  <script src="../assets/resumenes.js?v=5ba61f92" defer></script>
+  <script src="../assets/nav.js?v=bd1b1ac3" defer></script>
+</head>
+<body>
+  <div id="reading-progress" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="RoboTest, volver al inicio"><span class="brand-mark">R<span></span></span> ROBO<span>TEST</span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Menú <span aria-hidden="true">☰</span></button><nav id="main-nav" aria-label="Navegación principal"><a href="../../index.html">Inicio</a><a href="index.html#ruta">Ruta</a><a href="index.html#guia">Qué estudiar</a><a href="Resumen_L6_Mapping.html">L6</a><a href="Resumen_L7_SLAM.html" aria-current=page>L7</a><a href="Resumen_L8_Planificacion_Movimiento.html">L8</a><details class="nav-drop"><summary>Prácticas</summary><div class="nav-drop-menu"><a href="P6.3_Occupancy_grid_mapping.html"><b>P6.3</b>Rejilla de ocupación</a></div></details><a href="index.html?source=past#filters">Exámenes anteriores</a><a href="index.html#filters">Test</a></nav>
+  </header>
+  <main>
+    <section class="hero lesson-hero" aria-labelledby="hero-title">
+      <div class="hero-inner">
+        <div class="eyebrow"><span class="status-dot"></span> PARCIAL 3 · L7 · RESUMEN DE LA LECCIÓN</div>
+        <h1 id="hero-title">SLAM<span class="hero-period">.</span></h1>
+        <p>Full y Online SLAM, EKF-SLAM, grafos de factores y de poses, cierres de bucle y outliers.</p>
+        <div class="hero-actions"><a class="button primary" href="#apuntes">Empezar a leer <span aria-hidden="true">↘</span></a><button type="button" class="button subtle study-check" data-roadmap-key="robotica-ruta-parcial3-v1" data-step="study:L7" aria-pressed="false">Marcar como estudiado</button><a class="button subtle" href="index.html?lesson=L7#filters">Practicar el tema</a></div>
+        <div class="lesson-facts"><span>10 bloques de lectura</span><span>152 fórmulas renderizadas</span><span>Sin conexión</span></div>
+      </div>
+      <div class="hero-art" aria-hidden="true"><div class="grid-plane"></div><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="robot-icon"><span class="eye"></span><span class="eye"></span></div><div class="beacon beacon-a"></div><div class="beacon beacon-b"></div><span class="art-label label-a">SENSE</span><span class="art-label label-b">PLAN</span><span class="art-label label-c">ACT</span></div>
+    </section>
+    <div class="reading-wrap" id="apuntes">
+      <section id="study-tracker" class="study-tracker" aria-label="Tu progreso" data-roadmap-key="robotica-ruta-parcial3-v1" data-page="L7" data-minutes="55" data-route-url="index.html#ruta" data-companions-title="Prácticas de L7" data-companions="[]"></section>
+      <div class="reading-intro"><div><span class="overline">L7 / LECTURA</span><h2>Todo el contenido, mejor organizado.</h2><p>Índice navegable, secciones cortas y fórmulas legibles. El contenido del apunte original se mantiene íntegro.</p></div><a class="original-link" href="../../Teoria/Parcial-3/L7-SLAM/Resumen_L7_SLAM.md">Ver Markdown original ↗</a></div>
+      <details class="mobile-toc"><summary>Índice de contenidos <span aria-hidden="true">⌄</span></summary><nav class="toc-items" aria-label="Apartados de la página"><details class="toc-chapter" open><summary><span class="toc-number">·</span><span>Contenidos de la lección</span></summary><div class="toc-links"><a href="#contenidos-de-la-lección">Ir al bloque</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">01</span><span>Qué es SLAM</span></summary><div class="toc-links"><a href="#1-qué-es-slam">Ir al bloque</a><a href="#11-pose-y-mapa-los-dos-desconocidos">1.1. Pose y mapa, los dos desconocidos</a><a href="#12-full-slam-y-online-slam">1.2. Full SLAM y Online SLAM</a><a href="#13-arquitectura-de-un-sistema-slam">1.3. Arquitectura de un sistema SLAM</a><a href="#14-cierre-de-bucle-loop-closure">1.4. Cierre de bucle (loop closure)</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">02</span><span>EKF-SLAM (para Online SLAM)</span></summary><div class="toc-links"><a href="#2-ekf-slam-para-online-slam">Ir al bloque</a><a href="#21-estado-conjunto-y-covarianza">2.1. Estado conjunto y covarianza</a><a href="#22-predicción-y-corrección">2.2. Predicción y corrección</a><a href="#23-tamaño-del-jacobiano-de-observación">2.3. Tamaño del jacobiano de observación</a><a href="#24-el-cierre-de-bucle-en-el-ekf-slam">2.4. El cierre de bucle en el EKF-SLAM</a><a href="#25-limitaciones">2.5. Limitaciones</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">03</span><span>SLAM basado en grafos</span></summary><div class="toc-links"><a href="#3-slam-basado-en-grafos">Ir al bloque</a><a href="#31-la-idea">3.1. La idea</a><a href="#32-de-la-máxima-verosimilitud-al-grafo-de-factores">3.2. De la máxima verosimilitud al grafo de factores</a><a href="#33-qué-impone-un-factor">3.3. Qué impone un factor</a><a href="#34-graphslam-con-landmarks-frente-a-pose-graphslam">3.4. GraphSLAM con landmarks frente a Pose GraphSLAM</a><a href="#35-de-dónde-salen-las-restricciones-de-pose-relativa">3.5. De dónde salen las restricciones de pose relativa</a><a href="#36-redundancia-y-correlación-de-las-restricciones">3.6. Redundancia y correlación de las restricciones</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">04</span><span>Optimización del grafo de poses</span></summary><div class="toc-links"><a href="#4-optimización-del-grafo-de-poses">Ir al bloque</a><a href="#41-la-función-de-coste">4.1. La función de coste</a><a href="#42-gauss-newton">4.2. Gauss-Newton</a><a href="#43-ejemplo-en-1d-cómo-se-reparte-la-inconsistencia">4.3. Ejemplo en 1D: cómo se reparte la inconsistencia</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">05</span><span>Sistemas SLAM prácticos</span></summary><div class="toc-links"><a href="#5-sistemas-slam-prácticos">Ir al bloque</a><a href="#51-asociación-de-datos-y-detección-de-cierres-de-bucle">5.1. Asociación de datos y detección de cierres de bucle</a><a href="#52-restricciones-erróneas-outliers">5.2. Restricciones erróneas (outliers)</a><a href="#53-funciones-de-pérdida-robustas">5.3. Funciones de pérdida robustas</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">06</span><span>Resumen: EKF-SLAM frente a SLAM con grafos</span></summary><div class="toc-links"><a href="#6-resumen-ekf-slam-frente-a-slam-con-grafos">Ir al bloque</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">07</span><span>Las cinco ideas de las diapositivas de cierre</span></summary><div class="toc-links"><a href="#7-las-cinco-ideas-de-las-diapositivas-de-cierre">Ir al bloque</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">08</span><span>Glosario rápido</span></summary><div class="toc-links"><a href="#8-glosario-rápido">Ir al bloque</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">09</span><span>Ideas clave</span></summary><div class="toc-links"><a href="#9-ideas-clave">Ir al bloque</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">10</span><span>Trampas típicas del test</span></summary><div class="toc-links"><a href="#10-trampas-típicas-del-test">Ir al bloque</a></div></details></nav></details>
+      <div class="reading-columns"><aside class="toc-sidebar"><div class="toc-box"><span class="overline">EN ESTA PÁGINA</span><p>L7 · 11 bloques</p><nav class="toc-items" aria-label="Apartados de la página"><details class="toc-chapter" open><summary><span class="toc-number">·</span><span>Contenidos de la lección</span></summary><div class="toc-links"><a href="#contenidos-de-la-lección">Ir al bloque</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">01</span><span>Qué es SLAM</span></summary><div class="toc-links"><a href="#1-qué-es-slam">Ir al bloque</a><a href="#11-pose-y-mapa-los-dos-desconocidos">1.1. Pose y mapa, los dos desconocidos</a><a href="#12-full-slam-y-online-slam">1.2. Full SLAM y Online SLAM</a><a href="#13-arquitectura-de-un-sistema-slam">1.3. Arquitectura de un sistema SLAM</a><a href="#14-cierre-de-bucle-loop-closure">1.4. Cierre de bucle (loop closure)</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">02</span><span>EKF-SLAM (para Online SLAM)</span></summary><div class="toc-links"><a href="#2-ekf-slam-para-online-slam">Ir al bloque</a><a href="#21-estado-conjunto-y-covarianza">2.1. Estado conjunto y covarianza</a><a href="#22-predicción-y-corrección">2.2. Predicción y corrección</a><a href="#23-tamaño-del-jacobiano-de-observación">2.3. Tamaño del jacobiano de observación</a><a href="#24-el-cierre-de-bucle-en-el-ekf-slam">2.4. El cierre de bucle en el EKF-SLAM</a><a href="#25-limitaciones">2.5. Limitaciones</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">03</span><span>SLAM basado en grafos</span></summary><div class="toc-links"><a href="#3-slam-basado-en-grafos">Ir al bloque</a><a href="#31-la-idea">3.1. La idea</a><a href="#32-de-la-máxima-verosimilitud-al-grafo-de-factores">3.2. De la máxima verosimilitud al grafo de factores</a><a href="#33-qué-impone-un-factor">3.3. Qué impone un factor</a><a href="#34-graphslam-con-landmarks-frente-a-pose-graphslam">3.4. GraphSLAM con landmarks frente a Pose GraphSLAM</a><a href="#35-de-dónde-salen-las-restricciones-de-pose-relativa">3.5. De dónde salen las restricciones de pose relativa</a><a href="#36-redundancia-y-correlación-de-las-restricciones">3.6. Redundancia y correlación de las restricciones</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">04</span><span>Optimización del grafo de poses</span></summary><div class="toc-links"><a href="#4-optimización-del-grafo-de-poses">Ir al bloque</a><a href="#41-la-función-de-coste">4.1. La función de coste</a><a href="#42-gauss-newton">4.2. Gauss-Newton</a><a href="#43-ejemplo-en-1d-cómo-se-reparte-la-inconsistencia">4.3. Ejemplo en 1D: cómo se reparte la inconsistencia</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">05</span><span>Sistemas SLAM prácticos</span></summary><div class="toc-links"><a href="#5-sistemas-slam-prácticos">Ir al bloque</a><a href="#51-asociación-de-datos-y-detección-de-cierres-de-bucle">5.1. Asociación de datos y detección de cierres de bucle</a><a href="#52-restricciones-erróneas-outliers">5.2. Restricciones erróneas (outliers)</a><a href="#53-funciones-de-pérdida-robustas">5.3. Funciones de pérdida robustas</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">06</span><span>Resumen: EKF-SLAM frente a SLAM con grafos</span></summary><div class="toc-links"><a href="#6-resumen-ekf-slam-frente-a-slam-con-grafos">Ir al bloque</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">07</span><span>Las cinco ideas de las diapositivas de cierre</span></summary><div class="toc-links"><a href="#7-las-cinco-ideas-de-las-diapositivas-de-cierre">Ir al bloque</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">08</span><span>Glosario rápido</span></summary><div class="toc-links"><a href="#8-glosario-rápido">Ir al bloque</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">09</span><span>Ideas clave</span></summary><div class="toc-links"><a href="#9-ideas-clave">Ir al bloque</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">10</span><span>Trampas típicas del test</span></summary><div class="toc-links"><a href="#10-trampas-típicas-del-test">Ir al bloque</a></div></details></nav><a class="toc-practice" href="index.html?lesson=L7#filters">Practicar preguntas ↗</a></div></aside><div class="reading-main"><article class="notes-body"><section id="l7--slam-localización-y-construcción-de-mapas-simultáneas" class="level1">
+<h1>L7 — SLAM: localización y construcción de mapas simultáneas</h1>
+<p><strong>Bibliografía de referencia:</strong></p>
+<ul>
+<li><em>Probabilistic Robotics</em>. S. Thrun, W. Burgard, D. Fox. MIT Press, 2005.</li>
+<li><em>Factor Graphs and GTSAM</em>. Frank Dellaert y Michael Kaess, 2017. <a href="https://gtsam.org/tutorials/intro.html" class="uri">https://gtsam.org/tutorials/intro.html</a></li>
+</ul>
+<blockquote>
+<p><strong>Notación usada en estos apuntes:</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐱</mi><mi>k</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">[</mo><msub><mi>x</mi><mi>k</mi></msub><mo>,</mo><msub><mi>y</mi><mi>k</mi></msub><mo>,</mo><msub><mi>θ</mi><mi>k</mi></msub><msup><mo stretchy="false" form="postfix">]</mo><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf{x}_k = [x_k, y_k, \theta_k]^T</annotation></semantics></math> es la pose del robot en el instante <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> y <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mrow><mn>0</mn><mo>:</mo><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">\mathbf{x}_{0:t}</annotation></semantics></math>, la <strong>trayectoria</strong> completa. <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐦</mi><mi>i</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">[</mo><msub><mi>m</mi><msub><mi>x</mi><mi>i</mi></msub></msub><mo>,</mo><msub><mi>m</mi><msub><mi>y</mi><mi>i</mi></msub></msub><msup><mo stretchy="false" form="postfix">]</mo><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf{m}_i = [m_{x_i}, m_{y_i}]^T</annotation></semantics></math> es un landmark y <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐦</mi><annotation encoding="application/x-tex">\mathbf{m}</annotation></semantics></math>, el mapa; <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math> es el número de landmarks. <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐳</mi><annotation encoding="application/x-tex">\mathbf{z}</annotation></semantics></math> son las observaciones y <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐮</mi><annotation encoding="application/x-tex">\mathbf{u}</annotation></semantics></math>, los movimientos (odometría). <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>⊕</mi><annotation encoding="application/x-tex">\oplus</annotation></semantics></math> compone poses y <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>⊖</mi><annotation encoding="application/x-tex">\ominus</annotation></semantics></math> es la composición inversa: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐱</mi><mi>j</mi></msub><mo>⊖</mo><msub><mi>𝐱</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{x}_j \ominus \mathbf{x}_i</annotation></semantics></math> es <strong>la pose de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> vista desde <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math></strong> (L3). <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Σ</mi><annotation encoding="application/x-tex">\Sigma</annotation></semantics></math> es una covarianza y <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Ω</mi><mo>=</mo><msup><mi mathvariant="normal">Σ</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\Omega = \Sigma^{-1}</annotation></semantics></math>, la <strong>matriz de información</strong>.</p>
+</blockquote>
+<blockquote>
+<p><strong>Cómo estudiar este tema para el examen:</strong> es un tema <strong>muy conceptual</strong>. Las preguntas típicas de otros años son de este estilo: qué estima Full SLAM y qué estima Online SLAM, qué es un cierre de bucle y qué efecto tiene, cómo es el vector de estado del EKF-SLAM y su covarianza, qué tamaño tiene un jacobiano, qué diferencia hay entre GraphSLAM y Pose GraphSLAM, qué es un arco (factor) del grafo, con qué se resuelve el grafo… La única fórmula que conviene saber aplicar es la <strong>dimensión del estado del EKF-SLAM, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>+</mo><mn>2</mn><mi>L</mi></mrow><annotation encoding="application/x-tex">3 + 2L</annotation></semantics></math></strong>, y entender la función de coste <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∑</mo><msup><mi>𝐫</mi><mi>T</mi></msup><mi mathvariant="normal">Ω</mi><mspace width="0.167em"></mspace><mi>𝐫</mi></mrow><annotation encoding="application/x-tex">\sum \mathbf{r}^T \Omega\, \mathbf{r}</annotation></semantics></math>. Al final tienes las <strong>ideas clave</strong> (sección 9) y las <strong>trampas típicas del test</strong> (sección 10).</p>
+</blockquote>
+<blockquote>
+<p><strong>Ruta de estudio recomendada:</strong> antes de empezar, repasa el EKF de L5 y el EKF de mapping de L6: el EKF-SLAM es juntar los dos. Después practica con el <a href="index.html?lesson=L7#filters">test de L7</a>.</p>
+</blockquote>
+<hr />
+<section id="contenidos-de-la-lección" class="level2">
+<h2>Contenidos de la lección</h2>
+<ol type="1">
+<li><strong>Introducción:</strong> qué es SLAM, Full frente a Online SLAM, la arquitectura y el cierre de bucle.</li>
+<li><strong>EKF-SLAM:</strong> estado conjunto, predicción y corrección, cierre de bucle y limitaciones.</li>
+<li><strong>SLAM basado en grafos:</strong>
+<ul>
+<li>Grafos de factores.</li>
+<li>Grafo de landmarks frente a grafo de poses.</li>
+<li>Optimización del grafo de poses (Gauss-Newton).</li>
+</ul></li>
+<li><strong>Sistemas SLAM prácticos:</strong> asociación de datos, detección de cierres de bucle y restricciones erróneas.</li>
+<li><strong>Resumen:</strong> EKF-SLAM frente a SLAM con grafos.</li>
+</ol>
+<p>El índice de las diapositivas también nombra «eficiencia computacional» y «arquitecturas modernas», pero el PDF (v6) salta de la diapositiva 24 a la 27 y esas dos no vienen.</p>
+<hr />
+</section>
+<section id="1-qué-es-slam" class="level2">
+<h2>1. Qué es SLAM</h2>
+<section id="11-pose-y-mapa-los-dos-desconocidos" class="level3">
+<h3>1.1. Pose y mapa, los dos desconocidos</h3>
+<figure>
+<img src="../../Teoria/Parcial-3/L7-SLAM/img/01_que_es_slam.png" alt="SLAM: estimar a la vez la pose (localización) y el mapa (mapping)" />
+<figcaption aria-hidden="true">SLAM: estimar a la vez la pose (localización) y el mapa (mapping)</figcaption>
+</figure>
+<p>En L5 se localizaba el robot con un mapa <strong>conocido</strong>. En L6 se construía el mapa con las poses <strong>conocidas</strong>. En <strong>SLAM</strong> (<em>Simultaneous Localization and Mapping</em>) <strong>las dos cosas son desconocidas</strong> y hay que estimarlas <strong>a la vez</strong>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="bold">𝐒𝐋𝐀𝐌</mtext><mo>=</mo><mtext mathvariant="normal">estimar la pose</mtext><mo>+</mo><mtext mathvariant="normal">estimar el mapa, simultáneamente</mtext></mrow><annotation encoding="application/x-tex">\textbf{SLAM} = \text{estimar la pose} + \text{estimar el mapa, simultáneamente}</annotation></semantics></math></p>
+<p>¿Por qué no se pueden hacer por separado? Porque <strong>están acopladas</strong>: <strong>los errores en la pose afectan al mapa</strong> (si crees estar 1 m más a la izquierda, colocas los landmarks 1 m más a la izquierda) y <strong>los errores en el mapa afectan a la localización</strong> (si un landmark está mal colocado, te localizas mal al verlo). Es el clásico problema del huevo y la gallina: para localizarte necesitas el mapa, y para hacer el mapa necesitas saber dónde estás.</p>
+<p>Las observaciones típicas de SLAM son <strong>odometría</strong> (cómo se ha movido el robot) y <strong>sensores de rango</strong> o cámaras (qué ve).</p>
+</section>
+<section id="12-full-slam-y-online-slam" class="level3">
+<h3>1.2. Full SLAM y Online SLAM</h3>
+<figure>
+<img src="../../Teoria/Parcial-3/L7-SLAM/img/02_full_online.png" alt="Full SLAM estima toda la trayectoria; Online SLAM, solo la pose actual" />
+<figcaption aria-hidden="true">Full SLAM estima toda la trayectoria; Online SLAM, solo la pose actual</figcaption>
+</figure>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th><strong>Full SLAM</strong></th>
+<th><strong>Online SLAM</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qué estima</td>
+<td><strong>Toda la trayectoria</strong> y el mapa</td>
+<td><strong>Solo la pose actual</strong> y el mapa</td>
+</tr>
+<tr>
+<td>Distribución</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>𝐱</mi><mrow><mn>0</mn><mo>:</mo><mi>t</mi></mrow></msub><mo>,</mo><mi>𝐦</mi><mo>∣</mo><msub><mi>𝐳</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo>,</mo><msub><mi>𝐮</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(\mathbf{x}_{0:t}, \mathbf{m} \mid \mathbf{z}_{1:t}, \mathbf{u}_{1:t})</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>𝐱</mi><mi>t</mi></msub><mo>,</mo><mi>𝐦</mi><mo>∣</mo><msub><mi>𝐳</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo>,</mo><msub><mi>𝐮</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(\mathbf{x}_t, \mathbf{m} \mid \mathbf{z}_{1:t}, \mathbf{u}_{1:t})</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Variables</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><msub><mi>𝐱</mi><mn>0</mn></msub><mo>,</mo><msub><mi>𝐱</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>𝐱</mi><mi>t</mi></msub><mo>,</mo><mi>𝐦</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{\mathbf{x}_0, \mathbf{x}_1, \ldots, \mathbf{x}_t, \mathbf{m}\}</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><msub><mi>𝐱</mi><mi>t</mi></msub><mo>,</mo><mi>𝐦</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{\mathbf{x}_t, \mathbf{m}\}</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Método típico</td>
+<td><strong>SLAM con grafos</strong> (sección 3)</td>
+<td><strong>EKF-SLAM</strong> (sección 2)</td>
+</tr>
+</tbody>
+</table>
+<p>En Online SLAM las poses pasadas «se olvidan» (técnicamente, se marginalizan): solo interesa dónde está el robot <strong>ahora</strong>. En Full SLAM se conservan todas, y por eso se pueden corregir a posteriori cuando aparece información nueva.</p>
+<p><strong>Hipótesis de todo el tema:</strong> la <strong>asociación de datos se supone conocida</strong> (se sabe qué landmark ha generado cada medida), salvo en la sección 4, que trata justo de qué pasa cuando no es así.</p>
+</section>
+<section id="13-arquitectura-de-un-sistema-slam" class="level3">
+<h3>1.3. Arquitectura de un sistema SLAM</h3>
+<figure>
+<img src="../../Teoria/Parcial-3/L7-SLAM/img/03_arquitectura.png" alt="Sensores, front-end, back-end y salidas" />
+<figcaption aria-hidden="true">Sensores, front-end, back-end y salidas</figcaption>
+</figure>
+<p>Las medidas se <strong>transforman en restricciones</strong> y luego se <strong>optimizan</strong> para obtener un mapa y una trayectoria consistentes:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Bloque</th>
+<th>Qué hace</th>
+<th>Ejemplos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Sensores / entradas</strong></td>
+<td>Dan los datos en bruto</td>
+<td>Cámara, LiDAR, IMU, odometría</td>
+</tr>
+<tr>
+<td><strong>Front-end</strong></td>
+<td><strong>Construye las restricciones</strong> a partir de los datos</td>
+<td>Extracción de características, <strong>asociación de datos</strong>, <em>scan matching</em>, <strong>reconocimiento de lugares</strong></td>
+</tr>
+<tr>
+<td><strong>Back-end</strong></td>
+<td><strong>Optimiza</strong> las restricciones</td>
+<td>Estimación del estado, optimización del grafo de factores o de poses, optimización del cierre de bucle</td>
+</tr>
+<tr>
+<td><strong>Salidas</strong></td>
+<td>El resultado</td>
+<td><strong>Trayectoria y mapa</strong></td>
+</tr>
+</tbody>
+</table>
+<p>El front-end y el back-end juntos son el SLAM: <strong>el front-end construye las restricciones y el back-end las optimiza</strong>.</p>
+</section>
+<section id="14-cierre-de-bucle-loop-closure" class="level3">
+<h3>1.4. Cierre de bucle (<em>loop closure</em>)</h3>
+<figure>
+<img src="../../Teoria/Parcial-3/L7-SLAM/img/04_cierre_bucle.png" alt="Antes y después de optimizar con un cierre de bucle" />
+<figcaption aria-hidden="true">Antes y después de optimizar con un cierre de bucle</figcaption>
+</figure>
+<p><strong>Qué es:</strong> el robot observa un landmark <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐦</mi><annotation encoding="application/x-tex">\mathbf{m}</annotation></semantics></math> desde <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\mathbf{x}_0</annotation></semantics></math>, recorre el entorno acumulando deriva de odometría y, más tarde (en <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mn>6</mn></msub><annotation encoding="application/x-tex">\mathbf{x}_6</annotation></semantics></math>), <strong>vuelve a observar <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐦</mi><annotation encoding="application/x-tex">\mathbf{m}</annotation></semantics></math></strong>. Esa re-observación crea una restricción entre <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\mathbf{x}_0</annotation></semantics></math> y <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mn>6</mn></msub><annotation encoding="application/x-tex">\mathbf{x}_6</annotation></semantics></math>, que son poses <strong>no consecutivas</strong>: es una restricción <strong>no local</strong>.</p>
+<p><strong>Qué efecto tiene:</strong> la restricción del cierre de bucle <strong>corrige la deriva acumulada</strong> y hace que <strong>toda la trayectoria sea globalmente consistente</strong>. Sin cierres de bucle, la incertidumbre de la pose <strong>no deja de crecer</strong>.</p>
+<p><strong>Lo que no es:</strong> el cierre de bucle <strong>no exige volver a la misma pose</strong>. Basta con <strong>reconocer un lugar o un landmark ya observado</strong>, aunque sea desde otra posición u orientación.</p>
+<hr />
+</section>
+</section>
+<section id="2-ekf-slam-para-online-slam" class="level2">
+<h2>2. EKF-SLAM (para Online SLAM)</h2>
+<section id="21-estado-conjunto-y-covarianza" class="level3">
+<h3>2.1. Estado conjunto y covarianza</h3>
+<figure>
+<img src="../../Teoria/Parcial-3/L7-SLAM/img/05_ekf_slam_estado.png" alt="El estado conjunto del EKF-SLAM y la estructura por bloques de su covarianza" />
+<figcaption aria-hidden="true">El estado conjunto del EKF-SLAM y la estructura por bloques de su covarianza</figcaption>
+</figure>
+<p>En EKF-SLAM, <strong>la pose actual y los landmarks se estiman en un único estado gaussiano</strong>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐬</mi><mi>k</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">[</mo><msubsup><mi>𝐱</mi><mi>k</mi><mi>T</mi></msubsup><mo>,</mo><msubsup><mi>𝐦</mi><mn>1</mn><mi>T</mi></msubsup><mo>,</mo><mi>…</mi><mo>,</mo><msubsup><mi>𝐦</mi><mi>L</mi><mi>T</mi></msubsup><msup><mo stretchy="false" form="postfix">]</mo><mi>T</mi></msup><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>𝐱</mi><mi>k</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>,</mo><msub><mi>y</mi><mi>k</mi></msub><mo>,</mo><msub><mi>θ</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="0.278em"></mspace><mspace width="0.278em"></mspace><msub><mi>𝐦</mi><mi>i</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><msub><mi>x</mi><mi>i</mi></msub></msub><mo>,</mo><msub><mi>m</mi><msub><mi>y</mi><mi>i</mi></msub></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{s}_k = [\mathbf{x}_k^T, \mathbf{m}_1^T, \ldots, \mathbf{m}_L^T]^T, \qquad \mathbf{x}_k = (x_k, y_k, \theta_k),\;\; \mathbf{m}_i = (m_{x_i}, m_{y_i})</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mrow><mi mathvariant="normal">dim</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>𝐬</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>3</mn><mo>+</mo><mn>2</mn><mi>L</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{\dim(\mathbf{s}_k) = 3 + 2L}</annotation></semantics></math></p>
+<p>3 por la pose y 2 por cada landmark. Con <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">L = 10</annotation></semantics></math> landmarks, el estado tiene 23 componentes y la covarianza es de 23×23.</p>
+<p>La covarianza tiene <strong>estructura por bloques</strong>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">Σ</mi><mi>k</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi mathvariant="normal">Σ</mi><msub><mi>𝐱</mi><mi>k</mi></msub></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi mathvariant="normal">Σ</mi><mrow><mi>𝐱</mi><mi>𝐦</mi><mo>,</mo><mi>k</mi></mrow></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msubsup><mi mathvariant="normal">Σ</mi><mrow><mi>𝐱</mi><mi>𝐦</mi><mo>,</mo><mi>k</mi></mrow><mi>T</mi></msubsup></mtd><mtd columnalign="center" style="text-align: center"><msub><mi mathvariant="normal">Σ</mi><msub><mi>𝐦</mi><mi>k</mi></msub></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">\Sigma_k = \begin{bmatrix} \Sigma_{\mathbf{x}_k} &amp; \Sigma_{\mathbf{x}\mathbf{m},k} \\ \Sigma_{\mathbf{x}\mathbf{m},k}^T &amp; \Sigma_{\mathbf{m}_k} \end{bmatrix}</annotation></semantics></math></p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Bloque</th>
+<th>Qué es</th>
+<th>Tamaño</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Σ</mi><msub><mi>𝐱</mi><mi>k</mi></msub></msub><annotation encoding="application/x-tex">\Sigma_{\mathbf{x}_k}</annotation></semantics></math></td>
+<td>Covarianza de la pose del robot</td>
+<td>3×3</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Σ</mi><msub><mi>𝐦</mi><mi>k</mi></msub></msub><annotation encoding="application/x-tex">\Sigma_{\mathbf{m}_k}</annotation></semantics></math></td>
+<td>Covarianza de los landmarks (incluye las correlaciones <strong>entre</strong> landmarks)</td>
+<td>2L×2L</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Σ</mi><mrow><mi>𝐱</mi><mi>𝐦</mi><mo>,</mo><mi>k</mi></mrow></msub><annotation encoding="application/x-tex">\Sigma_{\mathbf{x}\mathbf{m},k}</annotation></semantics></math></td>
+<td><strong>Correlación cruzada</strong> entre la pose y los landmarks</td>
+<td>3×2L</td>
+</tr>
+</tbody>
+</table>
+<p><strong>La idea clave del EKF-SLAM:</strong> las <strong>correlaciones cruzadas</strong> hacen que <strong>observar un solo landmark mejore a la vez la pose y todo el mapa</strong>. Si la pose y los landmarks están correlacionados, al corregir uno se corrigen los demás. Es la gran diferencia con el EKF de mapping de L6, donde la covarianza era diagonal por bloques y cada landmark iba por libre.</p>
+<p>Cuando se observa un landmark <strong>por primera vez</strong>, el vector de estado <strong>se amplía</strong> (como en L6).</p>
+</section>
+<section id="22-predicción-y-corrección" class="level3">
+<h3>2.2. Predicción y corrección</h3>
+<figure>
+<img src="../../Teoria/Parcial-3/L7-SLAM/img/06_ekf_slam_ciclo.png" alt="Ciclo del EKF-SLAM: predicción con el modelo de movimiento, corrección con las observaciones" />
+<figcaption aria-hidden="true">Ciclo del EKF-SLAM: predicción con el modelo de movimiento, corrección con las observaciones</figcaption>
+</figure>
+<p>El estado se modela como una gaussiana, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐬</mi><mi>k</mi></msub><mo>∼</mo><mi>𝒩</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>𝛍</mi><mi>k</mi></msub><mo>,</mo><msub><mi mathvariant="normal">Σ</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{s}_k \sim \mathcal{N}(\boldsymbol\mu_k, \Sigma_k)</annotation></semantics></math>, y se actualiza con el ciclo del EKF de L5:</p>
+<p><strong>Predicción</strong> (con el movimiento <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐮</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\mathbf{u}_k</annotation></semantics></math>):</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>𝛍</mi><mo accent="true">‾</mo></mover><mi>k</mi></msub><mo>=</mo><mi>g</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>𝛍</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>𝐮</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>𝐱</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>⊕</mo><msub><mi>𝐮</mi><mi>k</mi></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>𝐦</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mover><mi mathvariant="normal">Σ</mi><mo accent="true">‾</mo></mover><mi>k</mi></msub><mo>≈</mo><msub><mi>G</mi><mi>k</mi></msub><msub><mi mathvariant="normal">Σ</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><msubsup><mi>G</mi><mi>k</mi><mi>T</mi></msubsup><mo>+</mo><msub><mi>V</mi><mi>k</mi></msub><msub><mi mathvariant="normal">Σ</mi><mi>u</mi></msub><msubsup><mi>V</mi><mi>k</mi><mi>T</mi></msubsup></mrow><annotation encoding="application/x-tex">\bar{\boldsymbol\mu}_k = g(\boldsymbol\mu_{k-1}, \mathbf{u}_k) = \begin{bmatrix} \mathbf{x}_{k-1} \oplus \mathbf{u}_k \\ \mathbf{m}_{k-1} \end{bmatrix}, \qquad \bar\Sigma_k \approx G_k \Sigma_{k-1} G_k^T + V_k \Sigma_u V_k^T</annotation></semantics></math></p>
+<ul>
+<li><strong>Solo cambia la pose del robot.</strong> Los landmarks se copian tal cual: <strong>el mapa es estático</strong>.</li>
+<li><strong>La incertidumbre normalmente aumenta</strong> (se suma el ruido del movimiento).</li>
+<li>Como la pose está correlacionada con los landmarks, la predicción también modifica las correlaciones cruzadas.</li>
+</ul>
+<p><strong>Corrección</strong> (con las observaciones <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐳</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\mathbf{z}_k</annotation></semantics></math> de landmarks ya conocidos):</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐳</mi><mi>k</mi></msub><mo>=</mo><mi>h</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>𝐬</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>𝐰</mi><mo>,</mo><mspace width="1.0em"></mspace><mi>𝐰</mi><mo>∼</mo><mi>𝒩</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><msub><mi>Q</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{z}_k = h(\mathbf{s}_k) + \mathbf{w}, \quad \mathbf{w} \sim \mathcal{N}(0, Q_k)</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>K</mi><mi>k</mi></msub><mo>=</mo><msub><mover><mi mathvariant="normal">Σ</mi><mo accent="true">‾</mo></mover><mi>k</mi></msub><msubsup><mi>H</mi><mi>k</mi><mi>T</mi></msubsup><mo stretchy="false" form="prefix">(</mo><msub><mi>H</mi><mi>k</mi></msub><msub><mover><mi mathvariant="normal">Σ</mi><mo accent="true">‾</mo></mover><mi>k</mi></msub><msubsup><mi>H</mi><mi>k</mi><mi>T</mi></msubsup><mo>+</mo><msub><mi>Q</mi><mi>k</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>𝛍</mi><mi>k</mi></msub><mo>=</mo><msub><mover><mi>𝛍</mi><mo accent="true">‾</mo></mover><mi>k</mi></msub><mo>+</mo><msub><mi>K</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>𝐳</mi><mi>k</mi></msub><mo>−</mo><mi>h</mi><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>𝛍</mi><mo accent="true">‾</mo></mover><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><msub><mi mathvariant="normal">Σ</mi><mi>k</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>I</mi><mo>−</mo><msub><mi>K</mi><mi>k</mi></msub><msub><mi>H</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><msub><mover><mi mathvariant="normal">Σ</mi><mo accent="true">‾</mo></mover><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">K_k = \bar\Sigma_k H_k^T (H_k \bar\Sigma_k H_k^T + Q_k)^{-1}, \qquad \boldsymbol\mu_k = \bar{\boldsymbol\mu}_k + K_k(\mathbf{z}_k - h(\bar{\boldsymbol\mu}_k)), \qquad \Sigma_k = (I - K_k H_k)\bar\Sigma_k</annotation></semantics></math></p>
+<ul>
+<li><strong>Las observaciones actualizan a la vez la pose y el mapa.</strong></li>
+<li><strong>La incertidumbre se reduce.</strong></li>
+</ul>
+<p><strong>El EKF-SLAM predice recursivamente con el movimiento y corrige con las observaciones.</strong></p>
+</section>
+<section id="23-tamaño-del-jacobiano-de-observación" class="level3">
+<h3>2.3. Tamaño del jacobiano de observación</h3>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mi>k</mi></msub><annotation encoding="application/x-tex">H_k</annotation></semantics></math> tiene <strong>una fila por cada número medido</strong> y <strong>una columna por cada componente del estado</strong> (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>+</mo><mn>2</mn><mi>L</mi></mrow><annotation encoding="application/x-tex">3 + 2L</annotation></semantics></math>). Por cada landmark observado:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Sensor</th>
+<th>Medida</th>
+<th>Jacobiano por landmark</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Range-bearing</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo>,</mo><mi>α</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(r, \alpha)</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mo>+</mo><mn>2</mn><mi>L</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">2 \times (3 + 2L)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td><strong>Solo distancia</strong> (<em>range-only</em>)</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>𝟏</mn><mo mathvariant="bold">×</mo><mo stretchy="false" form="prefix" mathvariant="bold">(</mo><mn>𝟑</mn><mo mathvariant="bold">+</mo><mn>𝟐</mn><mi>𝐋</mi><mo stretchy="false" form="postfix" mathvariant="bold">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{1 \times (3 + 2L)}</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Solo marcación (<em>bearing-only</em>)</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>×</mo><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mo>+</mo><mn>2</mn><mi>L</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1 \times (3 + 2L)</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table>
+<p>La pregunta del campus era la del <em>range-only</em>: <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>×</mo><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mo>+</mo><mn>2</mn><mi>L</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1 \times (3+2L)</annotation></semantics></math></strong>, con <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math> el número de landmarks <strong>del estado</strong> (no los observados en esa iteración). Casi todo ese jacobiano son ceros: solo son distintas de cero las 3 columnas de la pose y las 2 del landmark observado, porque la medida solo depende de ellos.</p>
+</section>
+<section id="24-el-cierre-de-bucle-en-el-ekf-slam" class="level3">
+<h3>2.4. El cierre de bucle en el EKF-SLAM</h3>
+<figure>
+<img src="../../Teoria/Parcial-3/L7-SLAM/img/07_ekf_slam_limitaciones.png" alt="Cómo crece y decrece la incertidumbre al cerrar un bucle" />
+<figcaption aria-hidden="true">Cómo crece y decrece la incertidumbre al cerrar un bucle</figcaption>
+</figure>
+<p>Mientras el robot se mueve sin ver landmarks conocidos, <strong>la incertidumbre se acumula</strong>: las poses y los landmarks nuevos son cada vez menos seguros. Al <strong>re-observar un landmark</strong> (o un lugar) visto hace tiempo, <strong>se reduce la incertidumbre de la pose actual y del mapa</strong>: poses y mapa se vuelven más consistentes.</p>
+<p>Cómo se ve en una gráfica del determinante de la covarianza de la pose (pregunta del campus):</p>
+<ul>
+<li>Las <strong>subidas bruscas</strong> aparecen cuando el robot <strong>no observa ningún landmark</strong>: solo hay predicción y la incertidumbre crece.</li>
+<li>Las <strong>bajadas</strong> se deben a la <strong>re-observación de landmarks vistos anteriormente</strong> (cierres de bucle).</li>
+<li>Que el determinante <strong>baje</strong> no es un error: la corrección reduce la covarianza.</li>
+</ul>
+<p>En el <strong>Online SLAM</strong>, un cierre de bucle consiste en <strong>re-observar landmarks que ya estaban en el mapa después de un tiempo sin verlos</strong>. No hace falta que la pose coincida con una pose previa, y la incertidumbre de los landmarks re-observados <strong>baja</strong> (no sube). Como en Online SLAM no se guarda la trayectoria, lo que se corrige es la pose <strong>actual</strong> y el mapa, no «toda la trayectoria».</p>
+</section>
+<section id="25-limitaciones" class="level3">
+<h3>2.5. Limitaciones</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Limitación</th>
+<th>Por qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Covarianza densa</strong></td>
+<td>Todas las correlaciones (pose-landmark y landmark-landmark) son distintas de cero</td>
+</tr>
+<tr>
+<td><strong>El cálculo crece con el tamaño del mapa</strong></td>
+<td>Cada corrección toca toda la matriz de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mo>+</mo><mn>2</mn><mi>L</mi><mo stretchy="false" form="postfix">)</mo><mo>×</mo><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mo>+</mo><mn>2</mn><mi>L</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(3+2L)\times(3+2L)</annotation></semantics></math>: el coste es <strong>cuadrático</strong> en el número de landmarks</td>
+</tr>
+<tr>
+<td><strong>Se acumulan errores de linealización</strong></td>
+<td>El EKF linealiza en cada paso; si la estimación se aleja, los jacobianos son malos y los errores no se deshacen</td>
+</tr>
+<tr>
+<td><strong>El SLAM a gran escala es difícil</strong></td>
+<td>Por todo lo anterior</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Ventaja:</strong> su <strong>sencillez</strong> cuando hay <strong>pocos landmarks</strong>. <strong>El EKF-SLAM es conceptualmente importante</strong>, pero el SLAM moderno a gran escala suele usar <strong>optimización con grafos</strong>.</p>
+<hr />
+</section>
+</section>
+<section id="3-slam-basado-en-grafos" class="level2">
+<h2>3. SLAM basado en grafos</h2>
+<section id="31-la-idea" class="level3">
+<h3>3.1. La idea</h3>
+<figure>
+<img src="../../Teoria/Parcial-3/L7-SLAM/img/08_graph_slam.png" alt="Trayectoria, observaciones y su representación como grafo" />
+<figcaption aria-hidden="true">Trayectoria, observaciones y su representación como grafo</figcaption>
+</figure>
+<p><strong>SLAM se puede representar como un grafo</strong> en el que <strong>las poses del robot y los landmarks son las variables desconocidas</strong> (nodos) y <strong>están unidas por restricciones de medida</strong> (aristas o «arcos»). Se busca la configuración de poses y mapa que <strong>mejor satisface todas las medidas disponibles</strong> (odometría y observaciones):</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>𝐱</mi><mo accent="true">̂</mo></mover><mrow><mn>0</mn><mo>:</mo><mi>T</mi></mrow></msub><mo>,</mo><mover><mi>𝐦</mi><mo accent="true">̂</mo></mover><mo>=</mo><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><munder><mi mathvariant="normal">max</mi><mrow><msub><mi>𝐱</mi><mrow><mn>0</mn><mo>:</mo><mi>T</mi></mrow></msub><mo>,</mo><mi>𝐦</mi></mrow></munder><mspace width="0.278em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>𝐱</mi><mrow><mn>0</mn><mo>:</mo><mi>T</mi></mrow></msub><mo>,</mo><mi>𝐦</mi><mo>∣</mo><mi>𝐳</mi><mo>,</mo><mi>𝐮</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\hat{\mathbf{x}}_{0:T}, \hat{\mathbf{m}} = \arg\max_{\mathbf{x}_{0:T}, \mathbf{m}}\; p(\mathbf{x}_{0:T}, \mathbf{m} \mid \mathbf{z}, \mathbf{u})</annotation></semantics></math></p>
+<table>
+<thead>
+<tr>
+<th>Símbolo</th>
+<th>Qué es</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mrow><mn>0</mn><mo>:</mo><mi>T</mi></mrow></msub><annotation encoding="application/x-tex">\mathbf{x}_{0:T}</annotation></semantics></math></td>
+<td>Poses del robot (la <strong>trayectoria</strong>)</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐦</mi><annotation encoding="application/x-tex">\mathbf{m}</annotation></semantics></math></td>
+<td>Posiciones de los landmarks (el <strong>mapa</strong>)</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐮</mi><annotation encoding="application/x-tex">\mathbf{u}</annotation></semantics></math></td>
+<td>Medidas de odometría o movimiento</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐳</mi><annotation encoding="application/x-tex">\mathbf{z}</annotation></semantics></math></td>
+<td>Observaciones de landmarks</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Objetivo:</strong> encontrar las estimaciones <strong>más consistentes</strong> de las poses y del mapa ajustando el grafo para que satisfaga las medidas, <strong>incluidas las restricciones no locales (cierres de bucle)</strong>. Como se estiman <strong>todas</strong> las poses, es la forma natural de resolver el <strong>Full SLAM</strong>.</p>
+</section>
+<section id="32-de-la-máxima-verosimilitud-al-grafo-de-factores" class="level3">
+<h3>3.2. De la máxima verosimilitud al grafo de factores</h3>
+<figure>
+<img src="../../Teoria/Parcial-3/L7-SLAM/img/09_ml_factor_graph.png" alt="Modelo de medida, mínimos cuadrados ponderados e interpretación como grafo de factores" />
+<figcaption aria-hidden="true">Modelo de medida, mínimos cuadrados ponderados e interpretación como grafo de factores</figcaption>
+</figure>
+<p>Cada medida se modela igual que siempre, y de ahí sale un problema de mínimos cuadrados:</p>
+<ol type="1">
+<li><strong>Modelo de medida:</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐳</mi><mi>i</mi></msub><mo>=</mo><msub><mi>𝐡</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>𝐰</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{z}_i = \mathbf{h}_i(\mathbf{x}) + \mathbf{w}_i</annotation></semantics></math>.</li>
+<li><strong>Residuo (error):</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐫</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>𝐳</mi><mi>i</mi></msub><mo>−</mo><msub><mi>𝐡</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{r}_i(\mathbf{x}) = \mathbf{z}_i - \mathbf{h}_i(\mathbf{x})</annotation></semantics></math>: lo que se midió menos lo que predicen las variables actuales.</li>
+<li><strong>Verosimilitud gaussiana:</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>𝐳</mi><mi>i</mi></msub><mo>∣</mo><mi>𝐱</mi><mo stretchy="false" form="postfix">)</mo><mo>∝</mo><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><msub><mi>𝐫</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>𝐱</mi><msup><mo stretchy="false" form="postfix">)</mo><mi>T</mi></msup><msubsup><mi mathvariant="normal">Σ</mi><mi>i</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><msub><mi>𝐫</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">p(\mathbf{z}_i \mid \mathbf{x}) \propto \exp\!\left(-\tfrac{1}{2}\mathbf{r}_i(\mathbf{x})^T \Sigma_i^{-1} \mathbf{r}_i(\mathbf{x})\right)</annotation></semantics></math>.</li>
+</ol>
+<p>Maximizar la verosimilitud de todas las medidas es minimizar la suma de los exponentes (el logaritmo convierte el producto en suma y el signo menos convierte el máximo en mínimo):</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>𝐱</mi><mo accent="true">̂</mo></mover><mo>=</mo><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><munder><mi mathvariant="normal">max</mi><mi>𝐱</mi></munder><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>𝐳</mi><mo>∣</mo><mi>𝐱</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><munder><mi mathvariant="normal">min</mi><mi>𝐱</mi></munder><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>𝐫</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>𝐱</mi><msup><mo stretchy="false" form="postfix">)</mo><mi>T</mi></msup><msubsup><mi mathvariant="normal">Σ</mi><mi>i</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><msub><mi>𝐫</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><munder><mi mathvariant="normal">min</mi><mi>𝐱</mi></munder><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>𝐫</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>𝐱</mi><msup><mo stretchy="false" form="postfix">)</mo><mi>T</mi></msup><msub><mi mathvariant="normal">Ω</mi><mi>i</mi></msub><mspace width="0.167em"></mspace><msub><mi>𝐫</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><msub><mi mathvariant="normal">Ω</mi><mi>i</mi></msub><mo>=</mo><msubsup><mi mathvariant="normal">Σ</mi><mi>i</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup></mrow><annotation encoding="application/x-tex">\hat{\mathbf{x}} = \arg\max_{\mathbf{x}}\, p(\mathbf{z} \mid \mathbf{x}) = \arg\min_{\mathbf{x}} \sum_i \mathbf{r}_i(\mathbf{x})^T \Sigma_i^{-1} \mathbf{r}_i(\mathbf{x}) = \arg\min_{\mathbf{x}} \sum_i \mathbf{r}_i(\mathbf{x})^T \Omega_i\, \mathbf{r}_i(\mathbf{x}), \qquad \Omega_i = \Sigma_i^{-1}</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Ω</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\Omega_i</annotation></semantics></math> es la <strong>matriz de información</strong>: mide la <strong>confianza</strong> en la medida. Una medida precisa (Σ pequeña) tiene mucha información y pesa mucho en la suma.</p>
+<p><strong>El grafo de factores</strong> es la forma de organizar esa suma: <strong>cada término de medida se convierte en un factor local</strong> del grafo, que solo conecta las pocas variables de las que depende esa medida.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Elemento</th>
+<th>Qué representa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Círculo <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\mathbf{x}_i</annotation></semantics></math></td>
+<td>Variable de pose</td>
+</tr>
+<tr>
+<td>Círculo <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐦</mi><mi>j</mi></msub><annotation encoding="application/x-tex">\mathbf{m}_j</annotation></semantics></math></td>
+<td>Variable de landmark</td>
+</tr>
+<tr>
+<td><strong>Factor de odometría</strong></td>
+<td>Movimiento relativo entre <strong>poses consecutivas</strong> (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐱</mi><mi>i</mi></msub><mo>→</mo><msub><mi>𝐱</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">\mathbf{x}_i \to \mathbf{x}_{i+1}</annotation></semantics></math>)</td>
+</tr>
+<tr>
+<td><strong>Factor de observación de landmark</strong></td>
+<td>Medida entre una <strong>pose y un landmark</strong> (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\mathbf{x}_i</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐦</mi><mi>j</mi></msub><annotation encoding="application/x-tex">\mathbf{m}_j</annotation></semantics></math>)</td>
+</tr>
+<tr>
+<td><strong>Factor de cierre de bucle</strong></td>
+<td>Pose relativa entre <strong>poses no consecutivas</strong> (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\mathbf{x}_i</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mi>j</mi></msub><annotation encoding="application/x-tex">\mathbf{x}_j</annotation></semantics></math>)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Los grafos de factores no sustituyen a la máxima verosimilitud ni a los mínimos cuadrados</strong>: organizan <strong>el mismo objetivo</strong> como un conjunto <strong>disperso</strong> de factores de medida locales.</p>
+</section>
+<section id="33-qué-impone-un-factor" class="level3">
+<h3>3.3. Qué impone un factor</h3>
+<figure>
+<img src="../../Teoria/Parcial-3/L7-SLAM/img/10_factores.png" alt="Factores de odometría, de observación y de cierre de bucle, y el paso de poses iniciales a optimizadas" />
+<figcaption aria-hidden="true">Factores de odometría, de observación y de cierre de bucle, y el paso de poses iniciales a optimizadas</figcaption>
+</figure>
+<p>Ejemplo: una medida de <strong>pose relativa</strong> entre <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\mathbf{x}_i</annotation></semantics></math> y <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mi>j</mi></msub><annotation encoding="application/x-tex">\mathbf{x}_j</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐳</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>≈</mo><msub><mi>𝐱</mi><mi>j</mi></msub><mo>⊖</mo><msub><mi>𝐱</mi><mi>i</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>𝐫</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><msub><mi>𝐳</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>𝐱</mi><mi>j</mi></msub><mo>⊖</mo><msub><mi>𝐱</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{z}_{ij} \approx \mathbf{x}_j \ominus \mathbf{x}_i, \qquad \mathbf{r}_{ij} = \mathbf{z}_{ij} - (\mathbf{x}_j \ominus \mathbf{x}_i)</annotation></semantics></math></p>
+<p><strong>Cada medida restringe solo la configuración relativa de las variables que conecta.</strong> Un factor de odometría no dice dónde está <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mn>3</mn></msub><annotation encoding="application/x-tex">\mathbf{x}_3</annotation></semantics></math> en el mundo, solo dónde está respecto a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\mathbf{x}_2</annotation></semantics></math>.</p>
+<p><strong>De las poses iniciales a las optimizadas:</strong></p>
+<ol type="1">
+<li>Las poses iniciales salen de la <strong>odometría</strong>, con deriva.</li>
+<li>Las restricciones con ruido son <strong>inconsistentes</strong> entre sí (la odometría dice una cosa y el cierre de bucle, otra).</li>
+<li>La optimización <strong>reduce el error total ponderado</strong>: encuentra la configuración más consistente.</li>
+<li><strong>Se fija <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\mathbf{x}_0</annotation></semantics></math></strong> para establecer el sistema de referencia. Como todas las restricciones son relativas, si no se fija nada el grafo entero podría trasladarse y girarse sin cambiar el coste (<em>gauge freedom</em>).</li>
+</ol>
+<p><strong>Idea clave:</strong> el Graph-SLAM usa restricciones de medida locales (factores) entre variables conectadas para optimizar conjuntamente las poses (y, opcionalmente, los landmarks) y obtener un mapa <strong>globalmente consistente</strong>.</p>
+</section>
+<section id="34-graphslam-con-landmarks-frente-a-pose-graphslam" class="level3">
+<h3>3.4. GraphSLAM con landmarks frente a Pose GraphSLAM</h3>
+<figure>
+<img src="../../Teoria/Parcial-3/L7-SLAM/img/11_landmark_vs_pose_graph.png" alt="Grafo con landmarks frente a grafo solo de poses" />
+<figcaption aria-hidden="true">Grafo con landmarks frente a grafo solo de poses</figcaption>
+</figure>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th><strong>GraphSLAM con landmarks</strong></th>
+<th><strong>Pose GraphSLAM</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Variables</td>
+<td><strong>Poses <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\mathbf{x}_i</annotation></semantics></math> y landmarks <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐦</mi><mi>j</mi></msub><annotation encoding="application/x-tex">\mathbf{m}_j</annotation></semantics></math></strong></td>
+<td><strong>Solo poses</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\mathbf{x}_i</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Factores</td>
+<td>Odometría + observaciones de landmarks</td>
+<td>Odometría + <strong>restricciones de pose relativa</strong></td>
+</tr>
+<tr>
+<td>Qué optimiza</td>
+<td>Trayectoria y landmarks conjuntamente</td>
+<td><strong>Solo la trayectoria</strong></td>
+</tr>
+<tr>
+<td>Landmarks</td>
+<td>Son variables explícitas de la optimización</td>
+<td><strong>No</strong> son variables; su información se ha convertido en restricciones entre poses</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Qué cambia:</strong> la información de los landmarks se <strong>convierte en restricciones de pose relativa</strong>, o los landmarks se <strong>eliminan</strong> (marginalizan). Ejemplos: el front-end estima la pose relativa a partir de características emparejadas, de scans alineados o eliminando landmarks.</p>
+<p><strong>El Pose GraphSLAM es una formulación particular del Graph-SLAM:</strong> solo mantiene las poses del robot como variables y usa restricciones de pose relativa entre ellas.</p>
+</section>
+<section id="35-de-dónde-salen-las-restricciones-de-pose-relativa" class="level3">
+<h3>3.5. De dónde salen las restricciones de pose relativa</h3>
+<figure>
+<img src="../../Teoria/Parcial-3/L7-SLAM/img/13_restricciones_relativas.png" alt="Medida de pose relativa y sus tres fuentes" />
+<figcaption aria-hidden="true">Medida de pose relativa y sus tres fuentes</figcaption>
+</figure>
+<p>Una <strong>medida de pose relativa</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐳</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">\mathbf{z}_{ij}</annotation></semantics></math> dice dónde está la pose <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> vista desde la pose <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>. Su residuo es <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐫</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><msub><mi>𝐳</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>⊖</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>𝐱</mi><mi>j</mi></msub><mo>⊖</mo><msub><mi>𝐱</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{r}_{ij} = \mathbf{z}_{ij} \ominus (\mathbf{x}_j \ominus \mathbf{x}_i)</annotation></semantics></math>: la <strong>discrepancia entre la medida y la predicción</strong> con las poses actuales. Hay tres fuentes:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Fuente</th>
+<th>De dónde sale</th>
+<th>Tipo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Odometría</strong></td>
+<td>Movimiento medido con encoders, IMU… entre <strong>poses consecutivas</strong></td>
+<td>Local</td>
+</tr>
+<tr>
+<td><strong>Registro de scans</strong> (<em>scan registration</em>)</td>
+<td>Alinear dos scans de rango de poses cercanas (ICP, NDT)</td>
+<td>Local</td>
+</tr>
+<tr>
+<td><strong>Observación común / cierre de bucle</strong></td>
+<td>Re-observar el mismo lugar o landmark</td>
+<td><strong>No local</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Por eso, lo fundamental para construir un arco del grafo son las <strong>observaciones comunes o los datos de odometría</strong>.</p>
+</section>
+<section id="36-redundancia-y-correlación-de-las-restricciones" class="level3">
+<h3>3.6. Redundancia y correlación de las restricciones</h3>
+<figure>
+<img src="../../Teoria/Parcial-3/L7-SLAM/img/12_redundancia_correlacion.png" alt="Restricciones redundantes y correlacionadas al eliminar un landmark" />
+<figcaption aria-hidden="true">Restricciones redundantes y correlacionadas al eliminar un landmark</figcaption>
+</figure>
+<p>Cuando se elimina un landmark y se convierte en restricciones entre poses hay que tener cuidado con dos cosas. Supón que el landmark <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐦</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\mathbf{m}_1</annotation></semantics></math> se observa desde <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\mathbf{x}_0</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\mathbf{x}_1</annotation></semantics></math> y <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\mathbf{x}_2</annotation></semantics></math>, y se crean las restricciones <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐞</mi><mn>01</mn></msub><mo>=</mo><msubsup><mi>𝐦</mi><mn>1</mn><mn>0</mn></msubsup><mo>−</mo><msubsup><mi>𝐦</mi><mn>1</mn><mn>1</mn></msubsup></mrow><annotation encoding="application/x-tex">\mathbf{e}_{01} = \mathbf{m}_1^0 - \mathbf{m}_1^1</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐞</mi><mn>12</mn></msub><mo>=</mo><msubsup><mi>𝐦</mi><mn>1</mn><mn>1</mn></msubsup><mo>−</mo><msubsup><mi>𝐦</mi><mn>1</mn><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">\mathbf{e}_{12} = \mathbf{m}_1^1 - \mathbf{m}_1^2</annotation></semantics></math> y <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐞</mi><mn>02</mn></msub><mo>=</mo><msubsup><mi>𝐦</mi><mn>1</mn><mn>0</mn></msubsup><mo>−</mo><msubsup><mi>𝐦</mi><mn>1</mn><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">\mathbf{e}_{02} = \mathbf{m}_1^0 - \mathbf{m}_1^2</annotation></semantics></math>:</p>
+<ol type="1">
+<li><strong>Redundancia:</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐞</mi><mn>02</mn></msub><mo>=</mo><msub><mi>𝐞</mi><mn>01</mn></msub><mo>+</mo><msub><mi>𝐞</mi><mn>12</mn></msub></mrow><annotation encoding="application/x-tex">\mathbf{e}_{02} = \mathbf{e}_{01} + \mathbf{e}_{12}</annotation></semantics></math>. La restricción <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\mathbf{x}_0</annotation></semantics></math>–<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\mathbf{x}_2</annotation></semantics></math> no aporta nada nuevo: está totalmente determinada por las otras dos. Si se añade como si fuera independiente, <strong>se cuenta dos veces la misma información</strong> y el optimizador se vuelve demasiado confiado.</li>
+<li><strong>Correlación:</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐞</mi><mn>01</mn></msub><annotation encoding="application/x-tex">\mathbf{e}_{01}</annotation></semantics></math> y <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐞</mi><mn>12</mn></msub><annotation encoding="application/x-tex">\mathbf{e}_{12}</annotation></semantics></math> usan <strong>la misma medida</strong> (la de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐦</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\mathbf{m}_1</annotation></semantics></math> desde <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\mathbf{x}_1</annotation></semantics></math>), así que sus errores <strong>son dependientes</strong>: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Cov</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>𝐞</mi><mn>01</mn></msub><mo>,</mo><msub><mi>𝐞</mi><mn>12</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><msub><mi mathvariant="normal">Σ</mi><mn>1</mn></msub><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\operatorname{Cov}(\mathbf{e}_{01}, \mathbf{e}_{12}) = -\Sigma_1 \neq 0</annotation></semantics></math>.</li>
+</ol>
+<p><strong>Cómo se resuelve en la práctica:</strong></p>
+<ul>
+<li><strong>Mantener el landmark en el grafo</strong> (GraphSLAM con landmarks): la correlación se maneja sola, porque el grafo la representa.</li>
+<li><strong>Eliminar el landmark conservando las dependencias:</strong> propagar la covarianza conjunta de las restricciones derivadas, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">Σ</mi><mi>e</mi></msub><mo>=</mo><mi>J</mi><msub><mi mathvariant="normal">Σ</mi><mi>ε</mi></msub><msup><mi>J</mi><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">\Sigma_e = J\Sigma_\varepsilon J^T</annotation></semantics></math>, que tiene bloques fuera de la diagonal distintos de cero.</li>
+</ul>
+<p><strong>Conclusión:</strong> al eliminar landmarks compartidos hay que <strong>conservar las correlaciones</strong> entre las restricciones de pose.</p>
+<hr />
+</section>
+</section>
+<section id="4-optimización-del-grafo-de-poses" class="level2">
+<h2>4. Optimización del grafo de poses</h2>
+<section id="41-la-función-de-coste" class="level3">
+<h3>4.1. La función de coste</h3>
+<figure>
+<img src="../../Teoria/Parcial-3/L7-SLAM/img/14_ejemplo_pose_graph.png" alt="Construcción y optimización de un grafo de poses pequeño" />
+<figcaption aria-hidden="true">Construcción y optimización de un grafo de poses pequeño</figcaption>
+</figure>
+<p>Para un grafo con aristas <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>E</mi><annotation encoding="application/x-tex">E</annotation></semantics></math> (los pares de poses con restricción), el objetivo global es:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>E</mi><mo stretchy="false" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munder><mo>∑</mo><mrow><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo><mo>∈</mo><mi>E</mi></mrow></munder><msubsup><mi>𝐫</mi><mrow><mi>i</mi><mi>j</mi></mrow><mi>T</mi></msubsup><mspace width="0.167em"></mspace><msub><mi mathvariant="normal">Ω</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mi>𝐫</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow></menclose><annotation encoding="application/x-tex">\boxed{E(\mathbf{x}) = \sum_{(i,j) \in E} \mathbf{r}_{ij}^T\, \Omega_{ij}\, \mathbf{r}_{ij}}</annotation></semantics></math></p>
+<ul>
+<li><strong>Cada factor aporta un término de error ponderado.</strong></li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Ω</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">\Omega_{ij}</annotation></semantics></math> es la matriz de información (la confianza) de esa restricción.</li>
+<li>El grafo <strong>convierte restricciones locales en un único problema de optimización global</strong>.</li>
+</ul>
+<p>En el ejemplo de las diapositivas hay cuatro poses, tres factores de odometría (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐫</mi><mn>01</mn></msub><mo>,</mo><msub><mi>𝐫</mi><mn>12</mn></msub><mo>,</mo><msub><mi>𝐫</mi><mn>23</mn></msub></mrow><annotation encoding="application/x-tex">\mathbf{r}_{01}, \mathbf{r}_{12}, \mathbf{r}_{23}</annotation></semantics></math>) y un cierre de bucle (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐫</mi><mn>03</mn></msub><annotation encoding="application/x-tex">\mathbf{r}_{03}</annotation></semantics></math>). Se <strong>fija <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\mathbf{x}_0</annotation></semantics></math></strong> como referencia y se optimizan <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐱</mi><mn>1</mn></msub><mo>,</mo><msub><mi>𝐱</mi><mn>2</mn></msub><mo>,</mo><msub><mi>𝐱</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">\mathbf{x}_1, \mathbf{x}_2, \mathbf{x}_3</annotation></semantics></math>.</p>
+<p><strong>Idea clave:</strong> la optimización del grafo de poses <strong>minimiza el residuo ponderado total</strong> de todos los factores para obtener la trayectoria más consistente. Si los ciclos del grafo son inconsistentes (la odometría y el cierre de bucle no cuadran), <strong>aumenta el error cuadrático</strong>, y el optimizador lo reparte.</p>
+</section>
+<section id="42-gauss-newton" class="level3">
+<h3>4.2. Gauss-Newton</h3>
+<figure>
+<img src="../../Teoria/Parcial-3/L7-SLAM/img/15_gauss_newton.png" alt="Linealizar, resolver el paso lineal y actualizar" />
+<figcaption aria-hidden="true">Linealizar, resolver el paso lineal y actualizar</figcaption>
+</figure>
+<p>El grafo se resuelve con <strong>Gauss-Newton</strong>, igual que los mínimos cuadrados no lineales de L5 y L6:</p>
+<ol type="1">
+<li><strong>Linealizar los residuos</strong> alrededor de la estimación actual <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>𝐱</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup><annotation encoding="application/x-tex">\mathbf{x}^{(k)}</annotation></semantics></math>: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mspace width="0.278em"></mspace><mi>𝐫</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>𝐱</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>⊕</mo><mi mathvariant="normal">Δ</mi><mi>𝐱</mi><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mi>𝐫</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>𝐱</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>J</mi><mi mathvariant="normal">Δ</mi><mi>𝐱</mi></mrow><annotation encoding="application/x-tex">\;\mathbf{r}(\mathbf{x}^{(k)} \oplus \Delta\mathbf{x}) \approx \mathbf{r}(\mathbf{x}^{(k)}) + J\Delta\mathbf{x}</annotation></semantics></math>.</li>
+<li><strong>Resolver el paso lineal de mínimos cuadrados:</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mspace width="0.278em"></mspace><mo stretchy="false" form="prefix">(</mo><msup><mi>J</mi><mi>T</mi></msup><mi mathvariant="normal">Ω</mi><mi>J</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi mathvariant="normal">Δ</mi><mi>𝐱</mi><mo>=</mo><mi>−</mi><msup><mi>J</mi><mi>T</mi></msup><mi mathvariant="normal">Ω</mi><mspace width="0.167em"></mspace><mi>𝐫</mi></mrow><annotation encoding="application/x-tex">\;(J^T\Omega J)\,\Delta\mathbf{x} = -J^T\Omega\,\mathbf{r}</annotation></semantics></math>.</li>
+<li><strong>Actualizar e iterar:</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mspace width="0.278em"></mspace><msup><mi>𝐱</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>=</mo><msup><mi>𝐱</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>⊕</mo><mi mathvariant="normal">Δ</mi><mi>𝐱</mi></mrow><annotation encoding="application/x-tex">\;\mathbf{x}^{(k+1)} = \mathbf{x}^{(k)} \oplus \Delta\mathbf{x}</annotation></semantics></math>. Se recalculan residuos y jacobianos y se repite hasta que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>𝐱</mi></mrow><annotation encoding="application/x-tex">\Delta\mathbf{x}</annotation></semantics></math> es pequeño o el coste deja de bajar.</li>
+</ol>
+<p><strong>Por qué es eficiente:</strong> la matriz <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><msup><mi>J</mi><mi>T</mi></msup><mi mathvariant="normal">Ω</mi><mi>J</mi></mrow><annotation encoding="application/x-tex">H = J^T\Omega J</annotation></semantics></math> (la <strong>hessiana</strong> aproximada) es <strong>dispersa</strong> (<em>sparse</em>), porque <strong>cada factor solo involucra unas pocas poses</strong>. Esta dispersión es la razón por la que el SLAM con grafos escala a problemas grandes y el EKF-SLAM (con covarianza densa) no.</p>
+<p><strong>Por qué hay que iterar:</strong> en 2D y 3D los residuos son <strong>no lineales por las rotaciones</strong> (los senos y cosenos de la composición de poses), así que <strong>una sola resolución no basta</strong>. La convergencia se nota en que el coste total <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo stretchy="false" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">E(\mathbf{x})</annotation></semantics></math> baja, los incrementos <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>𝐱</mi></mrow><annotation encoding="application/x-tex">\Delta\mathbf{x}</annotation></semantics></math> se hacen pequeños y la trayectoria apenas cambia entre iteraciones.</p>
+</section>
+<section id="43-ejemplo-en-1d-cómo-se-reparte-la-inconsistencia" class="level3">
+<h3>4.3. Ejemplo en 1D: cómo se reparte la inconsistencia</h3>
+<figure>
+<img src="../../Teoria/Parcial-3/L7-SLAM/img/16_ejemplo_1d.png" alt="Grafo de poses en 1D: medidas, residuos lineales y solución" />
+<figcaption aria-hidden="true">Grafo de poses en 1D: medidas, residuos lineales y solución</figcaption>
+</figure>
+<p>Es el ejemplo de las diapositivas. No hace falta saber resolverlo, pero sí <strong>entender qué pasa</strong>.</p>
+<ul>
+<li><strong>Medidas:</strong> odometría <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mn>01</mn></msub><mo>=</mo><mn>1</mn><mo>,</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">z_{01} = 1{,}0</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mn>12</mn></msub><mo>=</mo><mn>1</mn><mo>,</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">z_{12} = 1{,}1</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mn>23</mn></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">z_{23} = 0{,}9</annotation></semantics></math> y cierre de bucle <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mn>03</mn></msub><mo>=</mo><mn>2</mn><mo>,</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">z_{03} = 2{,}8</annotation></semantics></math>. Se fija <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>0</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x_0 = 0</annotation></semantics></math>.</li>
+<li><strong>Estimación inicial (solo odometría):</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐱</mi><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>1</mn><mo>,</mo><mn>0</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>2</mn><mo>,</mo><mn>1</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>3</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\mathbf{x} = [0;\; 1{,}0;\; 2{,}1;\; 3{,}0]</annotation></semantics></math>.</li>
+<li><strong>La inconsistencia:</strong> la odometría dice que de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>0</mn></msub><annotation encoding="application/x-tex">x_0</annotation></semantics></math> a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>3</mn></msub><annotation encoding="application/x-tex">x_3</annotation></semantics></math> hay <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>0</mn><mo>+</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo>+</mo><mn>0</mn><mo>,</mo><mn>9</mn><mo>=</mo><mn>3</mn><mo>,</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">1{,}0 + 1{,}1 + 0{,}9 = 3{,}0</annotation></semantics></math>; el cierre de bucle dice 2,8. Sobran 0,2.</li>
+<li><strong>Solución (pesos iguales):</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>95</mn></mrow><annotation encoding="application/x-tex">x_1 = 0{,}95</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>2</mn></msub><mo>=</mo><mn>2</mn><mo>,</mo><mn>00</mn></mrow><annotation encoding="application/x-tex">x_2 = 2{,}00</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>3</mn></msub><mo>=</mo><mn>2</mn><mo>,</mo><mn>85</mn></mrow><annotation encoding="application/x-tex">x_3 = 2{,}85</annotation></semantics></math>.</li>
+</ul>
+<p><strong>Interpretación:</strong> los 0,2 de discrepancia <strong>se reparten entre las cuatro restricciones</strong>: cada tramo de odometría se acorta 0,05 y el cierre de bucle se alarga 0,05 (todos los residuos valen 0,05 en valor absoluto). Ninguna medida se cumple exactamente, pero el conjunto es el más consistente posible. En este caso 1D lineal <strong>basta con una resolución de mínimos cuadrados</strong>, sin iterar.</p>
+<hr />
+</section>
+</section>
+<section id="5-sistemas-slam-prácticos" class="level2">
+<h2>5. Sistemas SLAM prácticos</h2>
+<section id="51-asociación-de-datos-y-detección-de-cierres-de-bucle" class="level3">
+<h3>5.1. Asociación de datos y detección de cierres de bucle</h3>
+<figure>
+<img src="../../Teoria/Parcial-3/L7-SLAM/img/17_asociacion_datos.png" alt="Buscar candidatos, verificarlos y añadir el factor" />
+<figcaption aria-hidden="true">Buscar candidatos, verificarlos y añadir el factor</figcaption>
+</figure>
+<p>En la práctica la asociación de datos <strong>no</strong> se conoce: hay que averiguarla. El proceso tiene tres pasos:</p>
+<ol type="1">
+<li><strong>Buscar correspondencias candidatas:</strong> con descriptores, <em>scan matching</em> o reconocimiento de lugares. Pueden enlazar observaciones de landmarks o lugares revisitados. En esta fase <strong>son solo hipótesis</strong>.</li>
+<li><strong>Verificar el candidato:</strong> estimar la pose relativa que implicaría la correspondencia y <strong>comprobar su consistencia geométrica</strong> con los datos del sensor. Se rechazan las correspondencias <strong>ambiguas o inconsistentes</strong>.</li>
+<li><strong>Añadir el factor de cierre de bucle:</strong> una revisita validada crea una <strong>restricción no local</strong> que ayuda a corregir la deriva acumulada globalmente. <strong>Solo deben entrar en el grafo las correspondencias verificadas.</strong></li>
+</ol>
+<p><strong>La asociación de datos propone correspondencias; la detección de cierres de bucle las verifica antes de añadirlas al grafo.</strong></p>
+</section>
+<section id="52-restricciones-erróneas-outliers" class="level3">
+<h3>5.2. Restricciones erróneas (<em>outliers</em>)</h3>
+<figure>
+<img src="../../Teoria/Parcial-3/L7-SLAM/img/18_outliers.png" alt="Un cierre de bucle falso deforma todo el mapa" />
+<figcaption aria-hidden="true">Un cierre de bucle falso deforma todo el mapa</figcaption>
+</figure>
+<p><strong>Un solo cierre de bucle falso puede deformar el mapa:</strong> introduce una restricción inconsistente y, si se confía demasiado en ella, retuerce la trayectoria y el mapa optimizados. <strong>Un optimizador matemáticamente correcto puede producir un mapa equivocado si las restricciones están mal.</strong></p>
+<p>Para manejarlo se <strong>valida, se reduce el peso o se rechaza</strong>:</p>
+<ul>
+<li><strong>Validación en el front-end</strong> (comprobaciones geométricas y de apariencia).</li>
+<li><strong>Costes robustos en el back-end</strong> (5.3).</li>
+</ul>
+<p>Las dos cosas trabajan juntas: el objetivo es un mapa consistente <strong>aunque las medidas sean imperfectas</strong>.</p>
+</section>
+<section id="53-funciones-de-pérdida-robustas" class="level3">
+<h3>5.3. Funciones de pérdida robustas</h3>
+<figure>
+<img src="../../Teoria/Parcial-3/L7-SLAM/img/19_huber.png" alt="Mínimos cuadrados frente a la pérdida de Huber" />
+<figcaption aria-hidden="true">Mínimos cuadrados frente a la pérdida de Huber</figcaption>
+</figure>
+<p>En vez de sumar los residuos al cuadrado, se pasan por una función <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>=</mo><munder><mo>∑</mo><mrow><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo><mo>∈</mo><mi>ℰ</mi></mrow></munder><mi>ρ</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mrow><mo stretchy="true" form="prefix">‖</mo><msub><mi>𝐫</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="true" form="postfix">‖</mo></mrow><msub><mi mathvariant="normal">Ω</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mi>d</mi><mo>=</mo><msub><mrow><mo stretchy="true" form="prefix">‖</mo><msub><mi>𝐫</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="true" form="postfix">‖</mo></mrow><msub><mi mathvariant="normal">Ω</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></msub><mo>=</mo><msqrt><mrow><msubsup><mi>𝐫</mi><mrow><mi>i</mi><mi>j</mi></mrow><mi>T</mi></msubsup><msub><mi mathvariant="normal">Ω</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>𝐫</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow></msqrt><mspace width="0.278em"></mspace><mspace width="0.278em"></mspace><mtext mathvariant="normal">(magnitud del residuo ponderado)</mtext></mrow><annotation encoding="application/x-tex">E = \sum_{(i,j) \in \mathcal{E}} \rho\big(\lVert \mathbf{r}_{ij} \rVert_{\Omega_{ij}}\big), \qquad d = \lVert \mathbf{r}_{ij} \rVert_{\Omega_{ij}} = \sqrt{\mathbf{r}_{ij}^T\Omega_{ij}\mathbf{r}_{ij}}\;\;\text{(magnitud del residuo ponderado)}</annotation></semantics></math></p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Pérdida</th>
+<th>Fórmula</th>
+<th>Comportamiento</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Mínimos cuadrados</strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ρ</mi><mrow><mi>L</mi><mi>S</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>d</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mi>d</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\rho_{LS}(d) = d^2</annotation></semantics></math></td>
+<td>Cuadrática siempre: un residuo enorme (un outlier) <strong>domina</strong> el coste</td>
+</tr>
+<tr>
+<td><strong>Huber</strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ρ</mi><mtext mathvariant="normal">Huber</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>d</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mi>d</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\rho_{\text{Huber}}(d) = d^2</annotation></semantics></math> si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>≤</mo><mi>δ</mi></mrow><annotation encoding="application/x-tex">d \le \delta</annotation></semantics></math>; <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mspace width="0.278em"></mspace><mn>2</mn><mi>δ</mi><mi>d</mi><mo>−</mo><msup><mi>δ</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\;2\delta d - \delta^2</annotation></semantics></math> si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>&gt;</mo><mi>δ</mi></mrow><annotation encoding="application/x-tex">d &gt; \delta</annotation></semantics></math></td>
+<td>Cuadrática para residuos pequeños; <strong>crece de forma lineal</strong> para los grandes</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Por qué funciona:</strong> las dos pérdidas son iguales para residuos pequeños (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>≤</mo><mi>δ</mi></mrow><annotation encoding="application/x-tex">d \le \delta</annotation></semantics></math>). Para residuos grandes, Huber crece más despacio, así que <strong>un outlier tira menos de la solución</strong>: se <strong>reduce la influencia de los outliers</strong>. Las funciones de pérdida robustas hacen que la optimización del grafo de poses sea más robusta frente a outliers y medidas incorrectas.</p>
+<hr />
+</section>
+</section>
+<section id="6-resumen-ekf-slam-frente-a-slam-con-grafos" class="level2">
+<h2>6. Resumen: EKF-SLAM frente a SLAM con grafos</h2>
+<figure>
+<img src="../../Teoria/Parcial-3/L7-SLAM/img/20_ekf_vs_grafo.png" alt="EKF-SLAM (filtrado) frente a Graph-SLAM (optimización)" />
+<figcaption aria-hidden="true">EKF-SLAM (filtrado) frente a Graph-SLAM (optimización)</figcaption>
+</figure>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th><strong>EKF-SLAM (filtrado)</strong></th>
+<th><strong>SLAM con grafos (optimización)</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Estado</td>
+<td>Pose <strong>actual</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\mathbf{x}_k</annotation></semantics></math> + landmarks <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><msub><mi>𝐦</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{\mathbf{m}_i\}</annotation></semantics></math></td>
+<td><strong>Todas las poses</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><msub><mi>𝐱</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{\mathbf{x}_i\}</annotation></semantics></math> (y, opcionalmente, landmarks)</td>
+</tr>
+<tr>
+<td>Problema</td>
+<td>Online SLAM</td>
+<td>Full SLAM</td>
+</tr>
+<tr>
+<td>Estimación</td>
+<td><strong>Recursiva</strong> (EKF)</td>
+<td><strong>Optimización no lineal</strong> (mínimos cuadrados, Gauss-Newton)</td>
+</tr>
+<tr>
+<td>Estructura</td>
+<td>Covarianza <strong>densa</strong> (con correlaciones cruzadas)</td>
+<td><strong>Grafo de factores disperso</strong>: escala a problemas grandes</td>
+</tr>
+<tr>
+<td>Linealización</td>
+<td>Una vez por paso; los errores se acumulan</td>
+<td>Se re-linealiza en cada iteración</td>
+</tr>
+<tr>
+<td>Ventaja</td>
+<td>Sencillo con pocos landmarks</td>
+<td>Escala mejor y puede corregir toda la trayectoria</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Los dos métodos estiman la trayectoria del robot y el mapa</strong>, pero el EKF-SLAM usa filtrado recursivo con una covarianza densa, mientras que el SLAM con grafos usa optimización dispersa y <strong>escala mejor</strong>.</p>
+<p><strong>El proceso completo de un SLAM práctico:</strong> medidas de los sensores (cámara, LiDAR, IMU, odometría) → <strong>front-end</strong> (tracking, matching, detección de cierres de bucle) → <strong>grafo de factores</strong> (variables + restricciones) → <strong>back-end</strong> (mínimos cuadrados ponderados, estimación robusta) → trayectoria y mapa <strong>globalmente consistentes</strong>. Las poses corregidas se usan para construir o actualizar el mapa (por ejemplo, una rejilla de ocupación con el log odds de L6).</p>
+<hr />
+</section>
+<section id="7-las-cinco-ideas-de-las-diapositivas-de-cierre" class="level2">
+<h2>7. Las cinco ideas de las diapositivas de cierre</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Idea</th>
+<th>Qué dice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Estimación conjunta</strong></td>
+<td>Las poses del robot y el mapa son incógnitas <strong>acopladas</strong></td>
+</tr>
+<tr>
+<td><strong>Cierre de bucle</strong></td>
+<td>Re-observar un lugar conocido añade información no local que <strong>reduce la deriva</strong></td>
+</tr>
+<tr>
+<td><strong>Grafos de factores</strong></td>
+<td>Las medidas se convierten en restricciones probabilísticas <strong>locales</strong> entre variables</td>
+</tr>
+<tr>
+<td><strong>Optimización</strong></td>
+<td>Mínimos cuadrados ponderados con métodos iterativos encuentran la configuración más consistente</td>
+</tr>
+<tr>
+<td><strong>SLAM práctico</strong></td>
+<td>Son esenciales una <strong>asociación de datos fiable</strong>, <strong>costes robustos</strong> y <strong>resolvedores eficientes</strong></td>
+</tr>
+</tbody>
+</table>
+<hr />
+</section>
+<section id="8-glosario-rápido" class="level2">
+<h2>8. Glosario rápido</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Término</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Deriva (<em>drift</em>)</td>
+<td>Error que acumula la odometría con el tiempo</td>
+</tr>
+<tr>
+<td>Restricción (<em>constraint</em>), factor, arco</td>
+<td>Lo que dice una medida sobre la relación entre unas pocas variables</td>
+</tr>
+<tr>
+<td>Residuo</td>
+<td>Medida − predicción con las variables actuales</td>
+</tr>
+<tr>
+<td>Matriz de información <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Ω</mi><annotation encoding="application/x-tex">\Omega</annotation></semantics></math></td>
+<td>Inversa de la covarianza: la confianza en una medida</td>
+</tr>
+<tr>
+<td>Restricción no local</td>
+<td>La que une poses no consecutivas (cierre de bucle)</td>
+</tr>
+<tr>
+<td><em>Gauge freedom</em></td>
+<td>Libertad de mover todo el grafo sin cambiar el coste; se elimina fijando <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\mathbf{x}_0</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Marginalizar un landmark</td>
+<td>Eliminarlo del problema conservando su información como restricciones entre poses</td>
+</tr>
+<tr>
+<td>Hessiana dispersa</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>J</mi><mi>T</mi></msup><mi mathvariant="normal">Ω</mi><mi>J</mi></mrow><annotation encoding="application/x-tex">J^T\Omega J</annotation></semantics></math> con casi todo ceros: cada factor toca pocas variables</td>
+</tr>
+</tbody>
+</table>
+<hr />
+</section>
+<section id="9-ideas-clave" class="level2">
+<h2>9. Ideas clave</h2>
+<ol type="1">
+<li><strong>SLAM</strong> = estimar a la vez la pose y el mapa; los dos están <strong>acoplados</strong>.</li>
+<li><strong>Full SLAM</strong> estima <strong>toda la trayectoria</strong> y el mapa; <strong>Online SLAM</strong>, solo la <strong>pose actual</strong> y el mapa.</li>
+<li><strong>Front-end</strong> construye restricciones (asociación de datos, scan matching, reconocimiento de lugares); <strong>back-end</strong> las optimiza.</li>
+<li><strong>Cierre de bucle:</strong> re-observar un lugar o landmark conocido. Añade una restricción <strong>no local</strong>, <strong>reduce la deriva y la incertidumbre</strong>. No exige volver a la misma pose.</li>
+<li><strong>EKF-SLAM:</strong> estado <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>𝐱</mi><mo>,</mo><msub><mi>𝐦</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>𝐦</mi><mi>L</mi></msub><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[\mathbf{x}, \mathbf{m}_1, \ldots, \mathbf{m}_L]</annotation></semantics></math> de dimensión <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>+</mo><mn>2</mn><mi>L</mi></mrow><annotation encoding="application/x-tex">3 + 2L</annotation></semantics></math>; la <strong>predicción solo mueve la pose</strong> y aumenta la incertidumbre; la <strong>corrección actualiza pose y mapa</strong> y la reduce; un landmark nuevo <strong>amplía</strong> el estado. Las <strong>correlaciones cruzadas</strong> permiten que un landmark mejore todo.</li>
+<li><strong>Limitaciones del EKF-SLAM:</strong> covarianza densa, coste que crece con el mapa, errores de linealización, mala escalabilidad.</li>
+<li><strong>Graph-SLAM:</strong> nodos = poses (y landmarks), arcos = restricciones; se minimiza <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∑</mo><msup><mi>𝐫</mi><mi>T</mi></msup><mi mathvariant="normal">Ω</mi><mspace width="0.167em"></mspace><mi>𝐫</mi></mrow><annotation encoding="application/x-tex">\sum \mathbf{r}^T\Omega\,\mathbf{r}</annotation></semantics></math> con <strong>Gauss-Newton</strong>; <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Ω</mi><mo>=</mo><msup><mi mathvariant="normal">Σ</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\Omega = \Sigma^{-1}</annotation></semantics></math>; se fija <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\mathbf{x}_0</annotation></semantics></math>.</li>
+<li><strong>Pose GraphSLAM</strong> optimiza <strong>solo las poses</strong>; los landmarks se convierten en restricciones de pose relativa.</li>
+<li><strong>Outliers:</strong> un cierre de bucle falso deforma el mapa; se combate con <strong>validación</strong> y <strong>pérdidas robustas</strong> (Huber).</li>
+</ol>
+<hr />
+</section>
+<section id="10-trampas-típicas-del-test" class="level2">
+<h2>10. Trampas típicas del test</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Afirmación</th>
+<th>¿Correcta?</th>
+<th>Por qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>«En Full SLAM se estima el mapa y la pose actual»</td>
+<td><strong>No</strong></td>
+<td>Eso es Online SLAM. Full SLAM estima toda la trayectoria</td>
+</tr>
+<tr>
+<td>«En cada paso del EKF-SLAM solo se actualiza o el mapa o la pose»</td>
+<td><strong>No</strong></td>
+<td>La corrección actualiza los dos a la vez</td>
+</tr>
+<tr>
+<td>«En Full SLAM el número de landmarks es fijo»</td>
+<td><strong>No</strong></td>
+<td>El mapa crece al descubrir landmarks nuevos</td>
+</tr>
+<tr>
+<td>«La predicción del EKF-SLAM mueve los landmarks»</td>
+<td><strong>No</strong></td>
+<td>Solo cambia la pose; el mapa es estático</td>
+</tr>
+<tr>
+<td>«El cierre de bucle ocurre cuando la pose coincide con una previa»</td>
+<td><strong>No</strong></td>
+<td>Basta con reconocer un lugar o landmark ya visto</td>
+</tr>
+<tr>
+<td>«El cierre de bucle aumenta la incertidumbre de las marcas re-observadas»</td>
+<td><strong>No</strong></td>
+<td>La reduce</td>
+</tr>
+<tr>
+<td>«La incertidumbre nunca puede decrecer en EKF-SLAM»</td>
+<td><strong>No</strong></td>
+<td>Decrece en cada corrección, sobre todo al cerrar un bucle</td>
+</tr>
+<tr>
+<td>«El jacobiano de una marca con un sensor range-only es <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>×</mo><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mo>+</mo><mn>2</mn><mi>M</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1 \times (3+2M)</annotation></semantics></math>, con <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math> las marcas observadas»</td>
+<td><strong>No</strong></td>
+<td>Es <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>×</mo><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mo>+</mo><mn>2</mn><mi>L</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1 \times (3+2L)</annotation></semantics></math>, con <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math> las marcas <strong>del estado</strong></td>
+</tr>
+<tr>
+<td>«<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Σ</mi><mrow><mi>x</mi><mi>m</mi></mrow></msub><annotation encoding="application/x-tex">\Sigma_{xm}</annotation></semantics></math> es de dimensión 3 × nº de marcas»</td>
+<td><strong>No</strong></td>
+<td>Es <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>2</mn><mi>L</mi></mrow><annotation encoding="application/x-tex">3 \times 2L</annotation></semantics></math>: dos columnas por marca</td>
+</tr>
+<tr>
+<td>«Pose GraphSLAM incluye los landmarks como variables»</td>
+<td><strong>No</strong></td>
+<td>Solo las poses</td>
+</tr>
+<tr>
+<td>«Pose GraphSLAM solo usa odometría»</td>
+<td><strong>No</strong></td>
+<td>Usa odometría y restricciones de pose relativa (scans, cierres de bucle)</td>
+</tr>
+<tr>
+<td>«El grafo de factores sustituye a los mínimos cuadrados»</td>
+<td><strong>No</strong></td>
+<td>Organiza el mismo objetivo como factores locales</td>
+</tr>
+<tr>
+<td>«Un optimizador correcto siempre da un mapa correcto»</td>
+<td><strong>No</strong></td>
+<td>Si entra una restricción falsa, el mapa sale deformado</td>
+</tr>
+<tr>
+<td>«El EKF-SLAM escala mejor que el SLAM con grafos»</td>
+<td><strong>No</strong></td>
+<td>Al revés: la covarianza densa no escala; el grafo es disperso</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Sobre la covarianza al añadir un landmark.</strong> Una pregunta de la autoevaluación del campus daba como correcta: «<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi mathvariant="normal">Σ</mi><mrow><mi>x</mi><mi>m</mi></mrow><mi>T</mi></msubsup><annotation encoding="application/x-tex">\Sigma_{xm}^T</annotation></semantics></math> es cero en las filas de las marcas observadas por primera vez». Corresponde a añadir el landmark nuevo como en el EKF de mapping de L6, con un bloque diagonal <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi mathvariant="normal">Σ</mi></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>Q</mi><mtext mathvariant="normal">new</mtext></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\begin{bmatrix}\Sigma &amp; 0 \\ 0 &amp; Q_{\text{new}}\end{bmatrix}</annotation></semantics></math>, sin correlación inicial con la pose. En un EKF-SLAM completo (Thrun), el landmark nuevo ya nace correlacionado con la pose desde la que se vio. Para el examen, quédate con la respuesta del campus.</p>
+</section>
+</section>
+</article><div class="end-link"><span>Fin de esta guía</span><div class="end-actions"><button type="button" class="button subtle study-check" data-roadmap-key="robotica-ruta-parcial3-v1" data-step="study:L7" aria-pressed="false">Marcar como estudiado</button><a href="index.html?lesson=L7#filters">Ahora, ponte a prueba <span aria-hidden="true">→</span></a></div></div></div></div>
+    </div>
+  </main>
+  <footer><div class="wrap"><span>ROBO<span>TEST</span> / L7</span><span>Apuntes completos · Fórmulas en MathML · Funcionamiento sin conexión</span></div></footer>
+  <a class="back-top" href="#hero-title" aria-label="Volver arriba">↑</a>
+</body>
+</html>

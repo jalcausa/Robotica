@@ -36,3 +36,10 @@ En la raíz solo están `Teoria/`, `Practicas/`, `web/` e `index.html`.
 - Teoría: el examen pide **pequeños cálculos aplicando las fórmulas** → fórmulas destacadas y ejemplos numéricos resueltos paso a paso.
 - Prácticas: el examen pregunta sobre **el código del notebook** (detectar la línea con el error, rellenar huecos). Las guías recorren el notebook **ejercicio a ejercicio**: qué pide el enunciado, cómo se resuelve, para qué sirve cada bloque del código (en una tabla) y después el código con lo que debe salir. Los ejercicios de **encontrar el error y rellenar huecos van solo en el test**, no en las guías; al quitarlos de una guía, comprobar que cada uno está en el test.
 - Los bloques de código de la web tienen resaltado de sintaxis: Pandoc marca los tokens, `mark_python_calls()` en `generar_web.py` marca las llamadas a funciones y los colores están en `web/assets/resumenes.css`. Todo bloque de código del Markdown debe llevar su lenguaje (`python`, `bash`, `xml` o `text` para salidas).
+
+## Enfoque para el Parcial 3
+
+- En el Parcial 2 real no cayó ninguna pregunta de cálculo de teoría. Para el Parcial 3, las preguntas de **teoría del test son conceptuales**: entender qué es cada cosa, para qué sirve y cómo se relaciona; como mucho, reconocer o aplicar una fórmula sencilla y muy repetida.
+- Los resúmenes siguen incluyendo las fórmulas importantes, pero priorizando la explicación conceptual sobre los ejemplos numéricos.
+- Las prácticas siguen igual que en el Parcial 2 (preguntas sobre el código del notebook: error, huecos), pero **no todos los huecos son de escribir**: mezclar `cloze` (escribir) con `pick` (elegir qué opción rellena el hueco `{{0}}`), formato que soporta `web/parcial3/robotest.js`.
+- **No inflar el banco de preguntas**: las justas para cubrir todo el contenido, sin variantes repetitivas de la misma idea.

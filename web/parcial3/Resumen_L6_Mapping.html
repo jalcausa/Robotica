@@ -1,0 +1,987 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>L6 · Construcción de mapas | RoboTest</title>
+  <link rel="stylesheet" href="../assets/robotest.css?v=83d15755">
+  <link rel="stylesheet" href="../assets/resumenes.css?v=cd58c869">
+  <link rel="stylesheet" href="../assets/nav.css?v=18b8bd23">
+  <script src="../assets/resumenes.js?v=5ba61f92" defer></script>
+  <script src="../assets/nav.js?v=bd1b1ac3" defer></script>
+</head>
+<body>
+  <div id="reading-progress" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="RoboTest, volver al inicio"><span class="brand-mark">R<span></span></span> ROBO<span>TEST</span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Menú <span aria-hidden="true">☰</span></button><nav id="main-nav" aria-label="Navegación principal"><a href="../../index.html">Inicio</a><a href="index.html#ruta">Ruta</a><a href="index.html#guia">Qué estudiar</a><a href="Resumen_L6_Mapping.html" aria-current=page>L6</a><a href="Resumen_L7_SLAM.html">L7</a><a href="Resumen_L8_Planificacion_Movimiento.html">L8</a><details class="nav-drop"><summary>Prácticas</summary><div class="nav-drop-menu"><a href="P6.3_Occupancy_grid_mapping.html"><b>P6.3</b>Rejilla de ocupación</a></div></details><a href="index.html?source=past#filters">Exámenes anteriores</a><a href="index.html#filters">Test</a></nav>
+  </header>
+  <main>
+    <section class="hero lesson-hero" aria-labelledby="hero-title">
+      <div class="hero-inner">
+        <div class="eyebrow"><span class="status-dot"></span> PARCIAL 3 · L6 · RESUMEN DE LA LECCIÓN</div>
+        <h1 id="hero-title">Construcción de mapas<span class="hero-period">.</span></h1>
+        <p>Tipos de mapas, mapas de landmarks con mínimos cuadrados y EKF, y rejillas de ocupación con log odds.</p>
+        <div class="hero-actions"><a class="button primary" href="#apuntes">Empezar a leer <span aria-hidden="true">↘</span></a><button type="button" class="button subtle study-check" data-roadmap-key="robotica-ruta-parcial3-v1" data-step="study:L6" aria-pressed="false">Marcar como estudiado</button><a class="button subtle" href="index.html?lesson=L6#filters">Practicar el tema</a></div>
+        <div class="lesson-facts"><span>9 bloques de lectura</span><span>236 fórmulas renderizadas</span><span>Sin conexión</span></div>
+      </div>
+      <div class="hero-art" aria-hidden="true"><div class="grid-plane"></div><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="robot-icon"><span class="eye"></span><span class="eye"></span></div><div class="beacon beacon-a"></div><div class="beacon beacon-b"></div><span class="art-label label-a">SENSE</span><span class="art-label label-b">PLAN</span><span class="art-label label-c">ACT</span></div>
+    </section>
+    <div class="reading-wrap" id="apuntes">
+      <section id="study-tracker" class="study-tracker" aria-label="Tu progreso" data-roadmap-key="robotica-ruta-parcial3-v1" data-page="L6" data-minutes="65" data-route-url="index.html#ruta" data-companions-title="Prácticas de L6" data-companions="[{&quot;key&quot;: &quot;P6.3&quot;, &quot;title&quot;: &quot;Rejilla de ocupación&quot;, &quot;href&quot;: &quot;P6.3_Occupancy_grid_mapping.html&quot;, &quot;lesson&quot;: false}]"></section>
+      <div class="reading-intro"><div><span class="overline">L6 / LECTURA</span><h2>Todo el contenido, mejor organizado.</h2><p>Índice navegable, secciones cortas y fórmulas legibles. El contenido del apunte original se mantiene íntegro.</p></div><a class="original-link" href="../../Teoria/Parcial-3/L6-Mapping/Resumen_L6_Mapping.md">Ver Markdown original ↗</a></div>
+      <details class="mobile-toc"><summary>Índice de contenidos <span aria-hidden="true">⌄</span></summary><nav class="toc-items" aria-label="Apartados de la página"><details class="toc-chapter" open><summary><span class="toc-number">·</span><span>Contenidos de la lección</span></summary><div class="toc-links"><a href="#contenidos-de-la-lección">Ir al bloque</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">01</span><span>Los tres problemas de estimación</span></summary><div class="toc-links"><a href="#1-los-tres-problemas-de-estimación">Ir al bloque</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">02</span><span>Tipos de mapas</span></summary><div class="toc-links"><a href="#2-tipos-de-mapas">Ir al bloque</a><a href="#21-los-cuatro-tipos-básicos">2.1. Los cuatro tipos básicos</a><a href="#22-mapas-geométricos-3d">2.2. Mapas geométricos 3D</a><a href="#23-qué-sensor-va-con-qué-mapa">2.3. Qué sensor va con qué mapa</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">03</span><span>Mapas de landmarks: el problema</span></summary><div class="toc-links"><a href="#3-mapas-de-landmarks-el-problema">Ir al bloque</a><a href="#31-planteamiento">3.1. Planteamiento</a><a href="#32-el-modelo-de-observación-range-bearing">3.2. El modelo de observación range-bearing</a><a href="#33-dónde-está-el-landmark-mathbfm--mathbfx_v-oplus-mathbfz_c">3.3. Dónde está el landmark: 𝐦=𝐱v⊕𝐳c</a><a href="#34-con-qué-incertidumbre">3.4. Con qué incertidumbre</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">04</span><span>Mínimos cuadrados: estimación por lotes</span></summary><div class="toc-links"><a href="#4-mínimos-cuadrados-estimación-por-lotes">Ir al bloque</a><a href="#41-el-objetivo">4.1. El objetivo</a><a href="#42-modelo-lineal-solución-cerrada">4.2. Modelo lineal: solución cerrada</a><a href="#43-modelo-no-lineal-gauss-newton">4.3. Modelo no lineal: Gauss-Newton</a><a href="#44-la-idea-clave-fusionar-medidas">4.4. La idea clave: fusionar medidas</a><a href="#45-de-lotes-a-recursivo">4.5. De lotes a recursivo</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">05</span><span>Filtro de Kalman extendido: estimación recursiva</span></summary><div class="toc-links"><a href="#5-filtro-de-kalman-extendido-estimación-recursiva">Ir al bloque</a><a href="#51-planteamiento-e-hipótesis">5.1. Planteamiento e hipótesis</a><a href="#52-el-algoritmo">5.2. El algoritmo</a><a href="#53-landmark-nuevo-se-amplía-el-estado">5.3. Landmark nuevo: se amplía el estado</a><a href="#54-landmark-ya-conocido-corrección-del-ekf">5.4. Landmark ya conocido: corrección del EKF</a><a href="#55-qué-le-pasa-a-la-incertidumbre">5.5. Qué le pasa a la incertidumbre</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">06</span><span>Mapas de rejilla de ocupación</span></summary><div class="toc-links"><a href="#6-mapas-de-rejilla-de-ocupación">Ir al bloque</a><a href="#61-la-rejilla">6.1. La rejilla</a><a href="#62-cómo-se-lee-una-rejilla">6.2. Cómo se lee una rejilla</a><a href="#63-el-modelo-inverso-del-sensor">6.3. El modelo inverso del sensor</a><a href="#64-la-actualización-bayesiana-de-una-celda">6.4. La actualización bayesiana de una celda</a><a href="#65-log-odds-la-actualización-que-sí-se-usa">6.5. Log odds: la actualización que sí se usa</a><a href="#66-recuperar-la-probabilidad">6.6. Recuperar la probabilidad</a><a href="#67-los-valores-a-lo-largo-de-un-haz">6.7. Los valores a lo largo de un haz</a><a href="#68-rejilla-de-ocupación-frente-a-mapa-de-puntos">6.8. Rejilla de ocupación frente a mapa de puntos</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">07</span><span>Resumen comparativo</span></summary><div class="toc-links"><a href="#7-resumen-comparativo">Ir al bloque</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">08</span><span>Ideas clave y fórmulas que hay que saber</span></summary><div class="toc-links"><a href="#8-ideas-clave-y-fórmulas-que-hay-que-saber">Ir al bloque</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">09</span><span>Trampas típicas del test</span></summary><div class="toc-links"><a href="#9-trampas-típicas-del-test">Ir al bloque</a></div></details></nav></details>
+      <div class="reading-columns"><aside class="toc-sidebar"><div class="toc-box"><span class="overline">EN ESTA PÁGINA</span><p>L6 · 10 bloques</p><nav class="toc-items" aria-label="Apartados de la página"><details class="toc-chapter" open><summary><span class="toc-number">·</span><span>Contenidos de la lección</span></summary><div class="toc-links"><a href="#contenidos-de-la-lección">Ir al bloque</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">01</span><span>Los tres problemas de estimación</span></summary><div class="toc-links"><a href="#1-los-tres-problemas-de-estimación">Ir al bloque</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">02</span><span>Tipos de mapas</span></summary><div class="toc-links"><a href="#2-tipos-de-mapas">Ir al bloque</a><a href="#21-los-cuatro-tipos-básicos">2.1. Los cuatro tipos básicos</a><a href="#22-mapas-geométricos-3d">2.2. Mapas geométricos 3D</a><a href="#23-qué-sensor-va-con-qué-mapa">2.3. Qué sensor va con qué mapa</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">03</span><span>Mapas de landmarks: el problema</span></summary><div class="toc-links"><a href="#3-mapas-de-landmarks-el-problema">Ir al bloque</a><a href="#31-planteamiento">3.1. Planteamiento</a><a href="#32-el-modelo-de-observación-range-bearing">3.2. El modelo de observación range-bearing</a><a href="#33-dónde-está-el-landmark-mathbfm--mathbfx_v-oplus-mathbfz_c">3.3. Dónde está el landmark: 𝐦=𝐱v⊕𝐳c</a><a href="#34-con-qué-incertidumbre">3.4. Con qué incertidumbre</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">04</span><span>Mínimos cuadrados: estimación por lotes</span></summary><div class="toc-links"><a href="#4-mínimos-cuadrados-estimación-por-lotes">Ir al bloque</a><a href="#41-el-objetivo">4.1. El objetivo</a><a href="#42-modelo-lineal-solución-cerrada">4.2. Modelo lineal: solución cerrada</a><a href="#43-modelo-no-lineal-gauss-newton">4.3. Modelo no lineal: Gauss-Newton</a><a href="#44-la-idea-clave-fusionar-medidas">4.4. La idea clave: fusionar medidas</a><a href="#45-de-lotes-a-recursivo">4.5. De lotes a recursivo</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">05</span><span>Filtro de Kalman extendido: estimación recursiva</span></summary><div class="toc-links"><a href="#5-filtro-de-kalman-extendido-estimación-recursiva">Ir al bloque</a><a href="#51-planteamiento-e-hipótesis">5.1. Planteamiento e hipótesis</a><a href="#52-el-algoritmo">5.2. El algoritmo</a><a href="#53-landmark-nuevo-se-amplía-el-estado">5.3. Landmark nuevo: se amplía el estado</a><a href="#54-landmark-ya-conocido-corrección-del-ekf">5.4. Landmark ya conocido: corrección del EKF</a><a href="#55-qué-le-pasa-a-la-incertidumbre">5.5. Qué le pasa a la incertidumbre</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">06</span><span>Mapas de rejilla de ocupación</span></summary><div class="toc-links"><a href="#6-mapas-de-rejilla-de-ocupación">Ir al bloque</a><a href="#61-la-rejilla">6.1. La rejilla</a><a href="#62-cómo-se-lee-una-rejilla">6.2. Cómo se lee una rejilla</a><a href="#63-el-modelo-inverso-del-sensor">6.3. El modelo inverso del sensor</a><a href="#64-la-actualización-bayesiana-de-una-celda">6.4. La actualización bayesiana de una celda</a><a href="#65-log-odds-la-actualización-que-sí-se-usa">6.5. Log odds: la actualización que sí se usa</a><a href="#66-recuperar-la-probabilidad">6.6. Recuperar la probabilidad</a><a href="#67-los-valores-a-lo-largo-de-un-haz">6.7. Los valores a lo largo de un haz</a><a href="#68-rejilla-de-ocupación-frente-a-mapa-de-puntos">6.8. Rejilla de ocupación frente a mapa de puntos</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">07</span><span>Resumen comparativo</span></summary><div class="toc-links"><a href="#7-resumen-comparativo">Ir al bloque</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">08</span><span>Ideas clave y fórmulas que hay que saber</span></summary><div class="toc-links"><a href="#8-ideas-clave-y-fórmulas-que-hay-que-saber">Ir al bloque</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">09</span><span>Trampas típicas del test</span></summary><div class="toc-links"><a href="#9-trampas-típicas-del-test">Ir al bloque</a></div></details></nav><a class="toc-practice" href="index.html?lesson=L6#filters">Practicar preguntas ↗</a></div></aside><div class="reading-main"><article class="notes-body"><section id="l6--construcción-de-mapas-map-building" class="level1">
+<h1>L6 — Construcción de mapas (Map building)</h1>
+<p><strong>Bibliografía de referencia:</strong></p>
+<ul>
+<li><em>Probabilistic Robotics</em>. S. Thrun, W. Burgard, D. Fox. MIT Press (la diapositiva pone 2001).</li>
+<li><em>Simultaneous Localization and Mapping for Mobile Robots: Introduction and Methods</em>. J. A. Fernández-Madrigal y J. L. Blanco Claraco. IGI-Global, 2013.</li>
+</ul>
+<blockquote>
+<p><strong>Notación usada en estos apuntes:</strong> las negritas son vectores. <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐱</mi><mi>v</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">[</mo><msub><mi>x</mi><mi>v</mi></msub><mo>,</mo><msub><mi>y</mi><mi>v</mi></msub><mo>,</mo><msub><mi>θ</mi><mi>v</mi></msub><msup><mo stretchy="false" form="postfix">]</mo><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf{x}_v = [x_v, y_v, \theta_v]^T</annotation></semantics></math> es la pose del robot (la <em>v</em> es de <em>vehicle</em>), que en todo este tema <strong>se conoce sin error</strong>. <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐦</mi><mi>i</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">[</mo><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><msub><mi>y</mi><mi>i</mi></msub><msup><mo stretchy="false" form="postfix">]</mo><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf{m}_i = [x_i, y_i]^T</annotation></semantics></math> es un landmark del mapa y <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐦</mi><annotation encoding="application/x-tex">\mathbf{m}</annotation></semantics></math>, el mapa completo. <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐳</mi><annotation encoding="application/x-tex">\mathbf{z}</annotation></semantics></math> es una observación: en polares <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐳</mi><mi>p</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mi>r</mi><mo>,</mo><mi>α</mi><msup><mo stretchy="false" form="postfix">]</mo><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf{z}_p = [r, \alpha]^T</annotation></semantics></math> (distancia y marcación) y en cartesianas <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐳</mi><mi>c</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">[</mo><msub><mi>z</mi><mi>x</mi></msub><mo>,</mo><msub><mi>z</mi><mi>y</mi></msub><msup><mo stretchy="false" form="postfix">]</mo><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf{z}_c = [z_x, z_y]^T</annotation></semantics></math>, las dos vistas desde el robot. <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>⊕</mi><annotation encoding="application/x-tex">\oplus</annotation></semantics></math> es la composición de poses (L3). <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math> es la covarianza del ruido del sensor. En las rejillas, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mi>i</mi></msub><annotation encoding="application/x-tex">m_i</annotation></semantics></math> es una <strong>celda</strong> y <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>¬</mo><msub><mi>m</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\neg m_i</annotation></semantics></math> significa «la celda está libre».</p>
+</blockquote>
+<blockquote>
+<p><strong>Cómo estudiar este tema para el examen:</strong> en el Parcial 2 no cayó ningún cálculo largo de teoría, así que aquí lo importante es <strong>entender qué hace cada método, qué supone y qué consecuencias tiene</strong>: qué tipo de mapa usa cada sensor, por qué el EKF de mapping no tiene predicción, qué pasa con la covarianza al ver un landmark nuevo, por qué se usan log odds, qué distingue una rejilla de ocupación de un mapa de puntos… Las fórmulas están todas, pero solo hay que saber <strong>aplicar las sencillas y repetidas</strong>: la composición <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐦</mi><mo>=</mo><mi>𝐱</mi><mo>⊕</mo><mi>𝐳</mi></mrow><annotation encoding="application/x-tex">\mathbf{m} = \mathbf{x} \oplus \mathbf{z}</annotation></semantics></math>, la fusión de dos medidas en 1D y el log odds <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mfrac><mi>p</mi><mrow><mn>1</mn><mo>−</mo><mi>p</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">\ln\frac{p}{1-p}</annotation></semantics></math>. Al final tienes las <strong>ideas clave</strong> (sección 8) y las <strong>trampas típicas del test</strong> (sección 9).</p>
+</blockquote>
+<blockquote>
+<p><strong>Ruta de estudio recomendada:</strong> lee en orden; la sección 6 (rejillas de ocupación) es la base de la <a href="P6.3_Occupancy_grid_mapping.html">práctica 6.3</a>. Después practica con el <a href="index.html?lesson=L6#filters">test de L6</a>.</p>
+</blockquote>
+<hr />
+<section id="contenidos-de-la-lección" class="level2">
+<h2>Contenidos de la lección</h2>
+<ol type="1">
+<li><strong>Los problemas de estimación:</strong> localización, mapping y SLAM.</li>
+<li><strong>Tipos de mapas:</strong> landmarks, rejilla de ocupación, topológico, semántico y mapas 3D.</li>
+<li><strong>Mapas de landmarks:</strong>
+<ul>
+<li>El problema y el modelo de observación.</li>
+<li>Dónde está un landmark y con qué incertidumbre.</li>
+</ul></li>
+<li><strong>Mínimos cuadrados (estimación por lotes):</strong> caso lineal, no lineal y la fusión de medidas.</li>
+<li><strong>Filtro de Kalman extendido (estimación recursiva).</strong></li>
+<li><strong>Mapas de rejilla de ocupación:</strong> modelo inverso del sensor, log odds y diferencia con un mapa de puntos.</li>
+<li><strong>Resumen comparativo.</strong></li>
+<li><strong>Ideas clave y fórmulas que hay que saber.</strong></li>
+<li><strong>Trampas típicas del test.</strong></li>
+</ol>
+<p>El hilo conductor: en L5 el mapa era conocido y se estimaba la pose. En L6 es <strong>al revés</strong>: las poses son conocidas y se estima el mapa. En L7 (SLAM) no se conoce ninguna de las dos cosas.</p>
+<hr />
+</section>
+<section id="1-los-tres-problemas-de-estimación" class="level2">
+<h2>1. Los tres problemas de estimación</h2>
+<figure>
+<img src="../../Teoria/Parcial-3/L6-Mapping/img/01_problemas_estimacion.png" alt="Localización, mapping y SLAM: qué se conoce y qué se estima en cada uno" />
+<figcaption aria-hidden="true">Localización, mapping y SLAM: qué se conoce y qué se estima en cada uno</figcaption>
+</figure>
+<p>Los tres problemas buscan lo mismo, <strong>estimar el estado del robot o del entorno a partir de medidas con ruido</strong>. Cambia qué se da por conocido:</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Problema</th>
+<th>Qué se estima</th>
+<th>Qué se conoce</th>
+<th>Distribución</th>
+<th>Lección</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Localización</strong></td>
+<td>La pose del robot <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mi>t</mi></msub><annotation encoding="application/x-tex">\mathbf{x}_t</annotation></semantics></math></td>
+<td>El mapa <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐦</mi><annotation encoding="application/x-tex">\mathbf{m}</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>𝐱</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>𝐳</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo>,</mo><msub><mi>𝐮</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo>,</mo><mi>𝐦</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(\mathbf{x}_t \mid \mathbf{z}_{1:t}, \mathbf{u}_{1:t}, \mathbf{m})</annotation></semantics></math></td>
+<td>L5</td>
+</tr>
+<tr>
+<td><strong>Mapping</strong></td>
+<td>El mapa <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐦</mi><annotation encoding="application/x-tex">\mathbf{m}</annotation></semantics></math></td>
+<td>Las poses <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">\mathbf{x}_{1:t}</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>𝐦</mi><mo>∣</mo><msub><mi>𝐳</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo>,</mo><msub><mi>𝐱</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(\mathbf{m} \mid \mathbf{z}_{1:t}, \mathbf{x}_{1:t})</annotation></semantics></math></td>
+<td><strong>L6</strong></td>
+</tr>
+<tr>
+<td><strong>SLAM</strong></td>
+<td>Las poses <strong>y</strong> el mapa</td>
+<td>Nada (solo medidas y movimientos)</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>𝐱</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo>,</mo><mi>𝐦</mi><mo>∣</mo><msub><mi>𝐳</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo>,</mo><msub><mi>𝐮</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(\mathbf{x}_{1:t}, \mathbf{m} \mid \mathbf{z}_{1:t}, \mathbf{u}_{1:t})</annotation></semantics></math></td>
+<td>L7</td>
+</tr>
+</tbody>
+</table>
+<p>Fíjate en la distribución del mapping: <strong>no aparecen los movimientos <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐮</mi><annotation encoding="application/x-tex">\mathbf{u}</annotation></semantics></math></strong>. Como las poses ya se conocen, no hace falta un modelo de movimiento. Esta idea vuelve a salir en el EKF (sección 5): el mapping <strong>no tiene paso de predicción</strong>.</p>
+<hr />
+</section>
+<section id="2-tipos-de-mapas" class="level2">
+<h2>2. Tipos de mapas</h2>
+<section id="21-los-cuatro-tipos-básicos" class="level3">
+<h3>2.1. Los cuatro tipos básicos</h3>
+<figure>
+<img src="../../Teoria/Parcial-3/L6-Mapping/img/02_tipos_mapas.png" alt="Mapa de landmarks, de rejilla de ocupación, topológico y semántico del mismo entorno" />
+<figcaption aria-hidden="true">Mapa de landmarks, de rejilla de ocupación, topológico y semántico del mismo entorno</figcaption>
+</figure>
+<p>El <strong>mismo entorno</strong> se puede representar con distintos niveles de abstracción, según para qué se vaya a usar:</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Qué guarda</th>
+<th>Características</th>
+<th>Para qué sirve</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Landmarks</strong> (<em>landmark map</em>)</td>
+<td>Un conjunto de puntos característicos (esquinas, puertas, objetos), cada uno con <strong>posición y descriptor</strong></td>
+<td><strong>Disperso</strong> (<em>sparse</em>), basado en características (<em>feature-based</em>). Ocupa poco</td>
+<td>Localización con cámaras o balizas; SLAM con landmarks</td>
+</tr>
+<tr>
+<td><strong>Rejilla de ocupación</strong> (<em>occupancy grid map</em>, OGM)</td>
+<td>El espacio dividido en celdas; cada celda guarda <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">ocupada</mtext><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(\text{ocupada})</annotation></semantics></math></td>
+<td><strong>Discretizado y probabilístico</strong>. Distingue ocupado, libre y <strong>no observado</strong></td>
+<td>Navegación y localización con láser o sonar</td>
+</tr>
+<tr>
+<td><strong>Topológico</strong></td>
+<td>Un <strong>grafo</strong>: nodos = lugares (habitaciones, regiones), aristas = conexiones transitables</td>
+<td>Ignora el detalle métrico: solo dice qué está conectado con qué</td>
+<td>Planificación de alto nivel («ir de la cocina al pasillo»)</td>
+</tr>
+<tr>
+<td><strong>Semántico</strong></td>
+<td>Regiones con <strong>significado</strong> (oficina, cocina, salón, pasillo)</td>
+<td>Asigna etiquetas o funciones a las zonas</td>
+<td>Tareas con lenguaje humano («ve a la cocina»)</td>
+</tr>
+</tbody>
+</table>
+<p>Una pregunta de otros años preguntaba qué tipos de mapas se usan habitualmente y daba por buena la terna <strong>topológicos, geométricos y semánticos</strong>. «Geométricos» agrupa los métricos: landmarks, rejillas y los mapas 3D.</p>
+</section>
+<section id="22-mapas-geométricos-3d" class="level3">
+<h3>2.2. Mapas geométricos 3D</h3>
+<figure>
+<img src="../../Teoria/Parcial-3/L6-Mapping/img/03_mapas_3d.png" alt="Planos, vóxeles, surfels y mallas" />
+<figcaption aria-hidden="true">Planos, vóxeles, surfels y mallas</figcaption>
+</figure>
+<p>En 3D hay más opciones. Las cuatro de la diapositiva:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Representación</th>
+<th>Idea</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Planos / primitivas geométricas</strong></td>
+<td>Representación <strong>compacta</strong> con elementos geométricos (planos, cajas…)</td>
+</tr>
+<tr>
+<td><strong>Vóxeles</strong></td>
+<td><strong>Discretización volumétrica</strong> del espacio: la versión 3D de la rejilla de ocupación</td>
+</tr>
+<tr>
+<td><strong>Surfels</strong> (<em>surface elements</em>)</td>
+<td>Pequeños parches orientados, normalmente <strong>sin conectividad explícita</strong> entre ellos</td>
+</tr>
+<tr>
+<td><strong>Mallas</strong> (<em>meshes</em>)</td>
+<td>Superficies <strong>conectadas</strong> (triángulos) que describen la geometría</td>
+</tr>
+</tbody>
+</table>
+<p>El tema se centra en los <strong>mapas de landmarks probabilísticos</strong> y las <strong>rejillas 2D</strong>. Las mismas ideas se extienden a 3D.</p>
+</section>
+<section id="23-qué-sensor-va-con-qué-mapa" class="level3">
+<h3>2.3. Qué sensor va con qué mapa</h3>
+<p>La elección del mapa depende del sensor, porque cada sensor da un tipo de información distinto:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Sensor</th>
+<th>Qué da</th>
+<th>Mapa habitual</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cámara</td>
+<td>Puntos característicos reconocibles (con descriptor)</td>
+<td><strong>Landmarks</strong></td>
+</tr>
+<tr>
+<td>Intensidad de señal WiFi</td>
+<td>Distancia aproximada a antenas identificadas</td>
+<td><strong>Landmarks</strong></td>
+</tr>
+<tr>
+<td>Sonar (ultrasonidos)</td>
+<td>Distancias a lo largo de un haz</td>
+<td><strong>Rejilla</strong></td>
+</tr>
+<tr>
+<td>Escáner láser 2D</td>
+<td>Muchas distancias a lo largo de haces</td>
+<td><strong>Rejilla</strong></td>
+</tr>
+</tbody>
+</table>
+<p>La regla: si el sensor <strong>identifica</strong> cosas concretas (un punto de la imagen, una antena), se usa un mapa de landmarks. Si mide <strong>distancias por haces</strong> sin saber qué ha tocado, se usa una rejilla. Esta asociación salió en la autoevaluación del campus.</p>
+<hr />
+</section>
+</section>
+<section id="3-mapas-de-landmarks-el-problema" class="level2">
+<h2>3. Mapas de landmarks: el problema</h2>
+<section id="31-planteamiento" class="level3">
+<h3>3.1. Planteamiento</h3>
+<figure>
+<img src="../../Teoria/Parcial-3/L6-Mapping/img/04_landmark_mapping.png" alt="El problema del landmark mapping: modelo de observación, objetivo, hipótesis y métodos" />
+<figcaption aria-hidden="true">El problema del landmark mapping: modelo de observación, objetivo, hipótesis y métodos</figcaption>
+</figure>
+<p><strong>El problema:</strong> el robot toma un conjunto de medidas <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐳</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><msub><mi>𝐳</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\mathbf{z} = \{\mathbf{z}_k\}</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>M</mi></mrow><annotation encoding="application/x-tex">k = 1, \ldots, M</annotation></semantics></math>. Cada medida depende de la pose del robot <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐱</mi><annotation encoding="application/x-tex">\mathbf{x}</annotation></semantics></math> (<strong>conocida</strong>) y del mapa <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐦</mi><annotation encoding="application/x-tex">\mathbf{m}</annotation></semantics></math> a través del <strong>modelo de observación</strong>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐳</mi><mi>k</mi></msub><mo>=</mo><mi>h</mi><mo stretchy="false" form="prefix">(</mo><mi>𝐱</mi><mo>,</mo><mi>𝐦</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>𝐞</mi><mi>k</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>𝐞</mi><mi>k</mi></msub><mo>∼</mo><mi>𝒩</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{z}_k = h(\mathbf{x}, \mathbf{m}) + \mathbf{e}_k, \qquad \mathbf{e}_k \sim \mathcal{N}(0, Q)</annotation></semantics></math></p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo stretchy="false" form="prefix">(</mo><mi>𝐱</mi><mo>,</mo><mi>𝐦</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">h(\mathbf{x}, \mathbf{m})</annotation></semantics></math> es la <strong>función de observación</strong>: lo que mediría un sensor perfecto. Relaciona <strong>la pose del robot, el mapa y la medida</strong>.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐞</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\mathbf{e}_k</annotation></semantics></math> es el ruido del sensor, gaussiano de media cero y covarianza <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math>. <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math> es la matriz de covarianza del sensor.</strong></li>
+</ul>
+<p><strong>El objetivo</strong> es la distribución posterior del mapa, que por Bayes es:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>𝐦</mi><mo>∣</mo><mi>𝐳</mi><mo>,</mo><mi>𝐱</mi><mo stretchy="false" form="postfix">)</mo><mo>∝</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>𝐳</mi><mo>∣</mo><mi>𝐦</mi><mo>,</mo><mi>𝐱</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.278em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>𝐦</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(\mathbf{m} \mid \mathbf{z}, \mathbf{x}) \propto p(\mathbf{z} \mid \mathbf{m}, \mathbf{x})\; p(\mathbf{m})</annotation></semantics></math></p>
+<p>Según lo que se sepa del mapa antes de medir, hay dos estimadores:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Estimador</th>
+<th>Prior <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>𝐦</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(\mathbf{m})</annotation></semantics></math></th>
+<th>Qué maximiza</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>MLE</strong> (máxima verosimilitud)</td>
+<td>Uniforme: no se sabe nada</td>
+<td>Solo la verosimilitud <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>𝐳</mi><mo>∣</mo><mi>𝐦</mi><mo>,</mo><mi>𝐱</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(\mathbf{z} \mid \mathbf{m}, \mathbf{x})</annotation></semantics></math></td>
+</tr>
+<tr>
+<td><strong>MAP</strong> (máximo a posteriori)</td>
+<td>Un prior informativo</td>
+<td>Verosimilitud × prior</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Hipótesis clave:</strong> las poses <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐱</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><msub><mi>𝐱</mi><mrow><mn>1</mn><mo>:</mo><mi>k</mi></mrow></msub><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\mathbf{x} = \{\mathbf{x}_{1:k}\}</annotation></semantics></math> se conocen <strong>exactamente</strong>; solo se estiman las posiciones de los landmarks. También se supone conocida la <strong>asociación de datos</strong> (qué medida corresponde a qué landmark).</p>
+<p><strong>Dos métodos:</strong></p>
+<ul>
+<li><strong>Mínimos cuadrados (LS):</strong> es el estimador MLE cuando el ruido es gaussiano. Procesa <strong>todas las medidas juntas</strong> (por lotes). Sección 4.</li>
+<li><strong>Filtro de Kalman (EKF):</strong> estimación bayesiana <strong>recursiva</strong>, medida a medida. Sección 5.</li>
+</ul>
+</section>
+<section id="32-el-modelo-de-observación-range-bearing" class="level3">
+<h3>3.2. El modelo de observación range-bearing</h3>
+<p>Un sensor de distancia y marcación (<em>range-bearing</em>) mide, para el landmark <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐦</mi><mi>i</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">[</mo><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><msub><mi>y</mi><mi>i</mi></msub><msup><mo stretchy="false" form="postfix">]</mo><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf{m}_i = [x_i, y_i]^T</annotation></semantics></math> visto desde la pose <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mi>v</mi></msub><annotation encoding="application/x-tex">\mathbf{x}_v</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐳</mi><mi>i</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>r</mi><mi>i</mi></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>α</mi><mi>i</mi></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msqrt><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>x</mi><mi>v</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>+</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mi>y</mi><mi>v</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow></msqrt></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mrow><mi mathvariant="normal">atan2</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mi>y</mi><mi>v</mi></msub><mo>,</mo><mspace width="0.278em"></mspace><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>x</mi><mi>v</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mi>θ</mi><mi>v</mi></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mo>+</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>e</mi><mi>r</mi></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>e</mi><mi>α</mi></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>Q</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msubsup><mi>σ</mi><mi>r</mi><mn>2</mn></msubsup></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><msubsup><mi>σ</mi><mi>α</mi><mn>2</mn></msubsup></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">\mathbf{z}_i = \begin{bmatrix} r_i \\ \alpha_i \end{bmatrix} = \begin{bmatrix} \sqrt{(x_i - x_v)^2 + (y_i - y_v)^2} \\ \operatorname{atan2}(y_i - y_v,\; x_i - x_v) - \theta_v \end{bmatrix} + \begin{bmatrix} e_r \\ e_\alpha \end{bmatrix}, \qquad Q = \begin{bmatrix} \sigma_r^2 &amp; 0 \\ 0 &amp; \sigma_\alpha^2 \end{bmatrix}</annotation></semantics></math></p>
+<ul>
+<li>La <strong>distancia</strong> es la distancia euclídea entre robot y landmark.</li>
+<li>La <strong>marcación</strong> es el ángulo hacia el landmark en el marco global (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">atan2</mi><annotation encoding="application/x-tex">\operatorname{atan2}</annotation></semantics></math>) <strong>menos la orientación del robot</strong>: se mide respecto al frente del robot.</li>
+<li><strong>El modelo es no lineal</strong> en las dos componentes (una raíz y un arcotangente). Por eso harán falta linealizaciones: Gauss-Newton en LS y jacobianos en el EKF.</li>
+</ul>
+<p>La verosimilitud de una medida, vista en el plano x-y y después de linealizar, es una <strong>elipse</strong> alrededor de la posición observada.</p>
+</section>
+<section id="33-dónde-está-el-landmark-mathbfm--mathbfx_v-oplus-mathbfz_c" class="level3">
+<h3>3.3. Dónde está el landmark: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐦</mi><mo>=</mo><msub><mi>𝐱</mi><mi>v</mi></msub><mo>⊕</mo><msub><mi>𝐳</mi><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{m} = \mathbf{x}_v \oplus \mathbf{z}_c</annotation></semantics></math></h3>
+<p>Es <strong>la operación más repetida del tema</strong>: pasar una observación, que está en el marco del robot, al marco global. Primero se pasa de polares a cartesianas (en el marco del robot) y después se compone con la pose:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐳</mi><mi>c</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>z</mi><mi>x</mi></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>z</mi><mi>y</mi></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>r</mi><mrow><mi mathvariant="normal">cos</mi><mo>&#8289;</mo></mrow><mi>α</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>r</mi><mrow><mi mathvariant="normal">sin</mi><mo>&#8289;</mo></mrow><mi>α</mi></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mspace width="2.0em"></mspace><mspace width="2.0em"></mspace><mi>𝐦</mi><mo>=</mo><msub><mi>𝐱</mi><mi>v</mi></msub><mo>⊕</mo><msub><mi>𝐳</mi><mi>c</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mi>v</mi></msub><mo>+</mo><mi>r</mi><mrow><mi mathvariant="normal">cos</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>θ</mi><mi>v</mi></msub><mo>+</mo><mi>α</mi><mo stretchy="false" form="postfix">)</mo></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>y</mi><mi>v</mi></msub><mo>+</mo><mi>r</mi><mrow><mi mathvariant="normal">sin</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>θ</mi><mi>v</mi></msub><mo>+</mo><mi>α</mi><mo stretchy="false" form="postfix">)</mo></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">\mathbf{z}_c = \begin{bmatrix} z_x \\ z_y \end{bmatrix} = \begin{bmatrix} r\cos\alpha \\ r\sin\alpha \end{bmatrix} \qquad\qquad \mathbf{m} = \mathbf{x}_v \oplus \mathbf{z}_c = \begin{bmatrix} x_v + r\cos(\theta_v + \alpha) \\ y_v + r\sin(\theta_v + \alpha) \end{bmatrix}</annotation></semantics></math></p>
+<p><strong>Por qué <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mi>v</mi></msub><mo>+</mo><mi>α</mi></mrow><annotation encoding="application/x-tex">\theta_v + \alpha</annotation></semantics></math>:</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math> se mide desde el frente del robot; para tener la dirección en el marco global hay que sumarle hacia dónde mira el robot.</p>
+<p><strong>Ejemplo de la diapositiva</strong> (para fijar la idea, no para memorizar): el robot está en <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐱</mi><mi>v</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mn>2</mn><mspace width="0.167em"></mspace><mtext mathvariant="normal">m</mtext><mo>,</mo><mn>1</mn><mspace width="0.167em"></mspace><mtext mathvariant="normal">m</mtext><mo>,</mo><mn>30</mn><mi>°</mi><msup><mo stretchy="false" form="postfix">]</mo><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf{x}_v = [2\,\text{m}, 1\,\text{m}, 30°]^T</annotation></semantics></math> y mide <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">r = 3</annotation></semantics></math> m, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>15</mn><mi>°</mi></mrow><annotation encoding="application/x-tex">\alpha = 15°</annotation></semantics></math>. La dirección global es <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi><mo>=</mo><mn>30</mn><mi>°</mi><mo>+</mo><mn>15</mn><mi>°</mi><mo>=</mo><mn>45</mn><mi>°</mi></mrow><annotation encoding="application/x-tex">\phi = 30° + 15° = 45°</annotation></semantics></math>, así que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐦</mi><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mn>2</mn><mo>+</mo><mn>3</mn><mrow><mi mathvariant="normal">cos</mi><mo>&#8289;</mo></mrow><mn>45</mn><mi>°</mi><mo>,</mo><mspace width="0.278em"></mspace><mn>1</mn><mo>+</mo><mn>3</mn><mrow><mi mathvariant="normal">sin</mi><mo>&#8289;</mo></mrow><mn>45</mn><mi>°</mi><msup><mo stretchy="false" form="postfix">]</mo><mi>T</mi></msup><mo>≈</mo><mo stretchy="false" form="prefix">[</mo><mn>4</mn><mo>,</mo><mn>12</mn><mo>,</mo><mspace width="0.278em"></mspace><mn>3</mn><mo>,</mo><mn>12</mn><msup><mo stretchy="false" form="postfix">]</mo><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf{m} = [2 + 3\cos 45°,\; 1 + 3\sin 45°]^T \approx [4{,}12,\; 3{,}12]^T</annotation></semantics></math> m.</p>
+</section>
+<section id="34-con-qué-incertidumbre" class="level3">
+<h3>3.4. Con qué incertidumbre</h3>
+<p>El sensor da la incertidumbre en polares (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>=</mo><msub><mi mathvariant="normal">Σ</mi><msub><mi>𝐳</mi><mi>p</mi></msub></msub></mrow><annotation encoding="application/x-tex">Q = \Sigma_{\mathbf{z}_p}</annotation></semantics></math>). Para usarla en el mapa hay que <strong>llevarla al marco global</strong>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Σ</mi><mrow><mi>x</mi><mi>y</mi></mrow></msub><annotation encoding="application/x-tex">\Sigma_{xy}</annotation></semantics></math>. Se hace igual que en L4: se propaga la covarianza con los jacobianos de cada transformación, encadenándolos (<strong>regla de la cadena</strong>):</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">Σ</mi><msub><mi>𝐳</mi><mi>c</mi></msub></msub><mo>=</mo><mfrac><mrow><mi>∂</mi><msub><mi>𝐳</mi><mi>c</mi></msub></mrow><mrow><mi>∂</mi><msub><mi>𝐳</mi><mi>p</mi></msub></mrow></mfrac><mspace width="0.167em"></mspace><msub><mi mathvariant="normal">Σ</mi><msub><mi>𝐳</mi><mi>p</mi></msub></msub><msup><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><mi>∂</mi><msub><mi>𝐳</mi><mi>c</mi></msub></mrow><mrow><mi>∂</mi><msub><mi>𝐳</mi><mi>p</mi></msub></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup><mo>,</mo><mspace width="1.0em"></mspace><mfrac><mrow><mi>∂</mi><msub><mi>𝐳</mi><mi>c</mi></msub></mrow><mrow><mi>∂</mi><msub><mi>𝐳</mi><mi>p</mi></msub></mrow></mfrac><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mrow><mi mathvariant="normal">cos</mi><mo>&#8289;</mo></mrow><mi>α</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mi>r</mi><mrow><mi mathvariant="normal">sin</mi><mo>&#8289;</mo></mrow><mi>α</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mrow><mi mathvariant="normal">sin</mi><mo>&#8289;</mo></mrow><mi>α</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>r</mi><mrow><mi mathvariant="normal">cos</mi><mo>&#8289;</mo></mrow><mi>α</mi></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mspace width="2.0em"></mspace><mspace width="2.0em"></mspace><msub><mi mathvariant="normal">Σ</mi><mrow><mi>x</mi><mi>y</mi></mrow></msub><mo>=</mo><mfrac><mrow><mi>∂</mi><mi>𝐦</mi></mrow><mrow><mi>∂</mi><msub><mi>𝐳</mi><mi>c</mi></msub></mrow></mfrac><mspace width="0.167em"></mspace><msub><mi mathvariant="normal">Σ</mi><msub><mi>𝐳</mi><mi>c</mi></msub></msub><msup><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><mi>∂</mi><mi>𝐦</mi></mrow><mrow><mi>∂</mi><msub><mi>𝐳</mi><mi>c</mi></msub></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">\Sigma_{\mathbf{z}_c} = \frac{\partial \mathbf{z}_c}{\partial \mathbf{z}_p}\, \Sigma_{\mathbf{z}_p} \left(\frac{\partial \mathbf{z}_c}{\partial \mathbf{z}_p}\right)^T, \quad \frac{\partial \mathbf{z}_c}{\partial \mathbf{z}_p} = \begin{bmatrix} \cos\alpha &amp; -r\sin\alpha \\ \sin\alpha &amp; r\cos\alpha \end{bmatrix} \qquad\qquad \Sigma_{xy} = \frac{\partial \mathbf{m}}{\partial \mathbf{z}_c}\, \Sigma_{\mathbf{z}_c} \left(\frac{\partial \mathbf{m}}{\partial \mathbf{z}_c}\right)^T</annotation></semantics></math></p>
+<p>Si <strong>también la pose del robot tiene incertidumbre</strong> (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Σ</mi><msub><mi>𝐱</mi><mi>v</mi></msub></msub><annotation encoding="application/x-tex">\Sigma_{\mathbf{x}_v}</annotation></semantics></math>), y es independiente de la del sensor, se suman las dos contribuciones:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">Σ</mi><mi>𝐦</mi></msub><mo>≈</mo><msub><mi>J</mi><msub><mi>𝐱</mi><mi>v</mi></msub></msub><mspace width="0.167em"></mspace><msub><mi mathvariant="normal">Σ</mi><msub><mi>𝐱</mi><mi>v</mi></msub></msub><msubsup><mi>J</mi><msub><mi>𝐱</mi><mi>v</mi></msub><mi>T</mi></msubsup><mo>+</mo><msub><mi>J</mi><mi>𝐳</mi></msub><mspace width="0.167em"></mspace><msub><mi mathvariant="normal">Σ</mi><mi>𝐳</mi></msub><msubsup><mi>J</mi><mi>𝐳</mi><mi>T</mi></msubsup></mrow><annotation encoding="application/x-tex">\Sigma_{\mathbf{m}} \approx J_{\mathbf{x}_v}\, \Sigma_{\mathbf{x}_v} J_{\mathbf{x}_v}^T + J_{\mathbf{z}}\, \Sigma_{\mathbf{z}} J_{\mathbf{z}}^T</annotation></semantics></math></p>
+<figure>
+<img src="../../Teoria/Parcial-3/L6-Mapping/img/05_covarianza_landmark_ejemplo.png" alt="Ejemplo completo: posición del landmark, jacobianos y elipse de incertidumbre" />
+<figcaption aria-hidden="true">Ejemplo completo: posición del landmark, jacobianos y elipse de incertidumbre</figcaption>
+</figure>
+<p><strong>Qué hay que entender (más que calcular):</strong></p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>J</mi><msub><mi>𝐱</mi><mi>v</mi></msub></msub><annotation encoding="application/x-tex">J_{\mathbf{x}_v}</annotation></semantics></math> es de <strong>2×3</strong> (el landmark tiene 2 coordenadas y la pose 3) y <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>J</mi><mi>𝐳</mi></msub><annotation encoding="application/x-tex">J_{\mathbf{z}}</annotation></semantics></math>, de <strong>2×2</strong>.</li>
+<li>El término <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math> de los jacobianos hace que <strong>el error angular pese más cuanto más lejos está el landmark</strong>: un error de 3° a 3 m desplaza el punto unos 16 cm de lado; a 30 m, 1,6 m. Por eso la elipse se estira en perpendicular al rayo cuando el landmark está lejos.</li>
+<li>La covarianza en el marco global <strong>no es diagonal</strong> aunque <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math> lo sea: al girar, la incertidumbre de distancia y la angular se mezclan en <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> e <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>.</li>
+</ul>
+<hr />
+</section>
+</section>
+<section id="4-mínimos-cuadrados-estimación-por-lotes" class="level2">
+<h2>4. Mínimos cuadrados: estimación por lotes</h2>
+<section id="41-el-objetivo" class="level3">
+<h3>4.1. El objetivo</h3>
+<p>Se tienen varias observaciones del mismo landmark desde poses conocidas. <strong>Mínimos cuadrados</strong> busca las coordenadas del landmark que <strong>mejor explican todas las observaciones a la vez</strong>, minimizando los errores al cuadrado, ponderados por la covarianza de cada medida:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐞</mi><mi>k</mi></msub><mo>=</mo><msub><mi>𝐳</mi><mi>k</mi></msub><mo>−</mo><mi>h</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>𝐱</mi><mi>k</mi></msub><mo>,</mo><mi>𝐦</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mover><mi>𝐦</mi><mo accent="true">̂</mo></mover><mo>=</mo><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><munder><mi mathvariant="normal">min</mi><mi>𝐦</mi></munder><mspace width="0.278em"></mspace><msup><mi>𝐞</mi><mi>T</mi></msup><msup><mi>Q</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>𝐞</mi><mo>=</mo><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><munder><mi mathvariant="normal">min</mi><mi>𝐦</mi></munder><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">[</mo><mi>𝐳</mi><mo>−</mo><mi>h</mi><mo stretchy="false" form="prefix">(</mo><mi>𝐦</mi><mo stretchy="false" form="postfix">)</mo><msup><mo stretchy="false" form="postfix">]</mo><mi>T</mi></msup><msup><mi>Q</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo stretchy="false" form="prefix">[</mo><mi>𝐳</mi><mo>−</mo><mi>h</mi><mo stretchy="false" form="prefix">(</mo><mi>𝐦</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\mathbf{e}_k = \mathbf{z}_k - h(\mathbf{x}_k, \mathbf{m}), \qquad \hat{\mathbf{m}} = \arg\min_{\mathbf{m}}\; \mathbf{e}^T Q^{-1} \mathbf{e} = \arg\min_{\mathbf{m}}\, [\mathbf{z} - h(\mathbf{m})]^T Q^{-1} [\mathbf{z} - h(\mathbf{m})]</annotation></semantics></math></p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐞</mi><mo>=</mo><mo stretchy="false" form="prefix">[</mo><msubsup><mi>𝐞</mi><mn>1</mn><mi>T</mi></msubsup><mi>⋯</mi><msubsup><mi>𝐞</mi><mi>M</mi><mi>T</mi></msubsup><msup><mo stretchy="false" form="postfix">]</mo><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf{e} = [\mathbf{e}_1^T \cdots \mathbf{e}_M^T]^T</annotation></semantics></math> apila los errores de <strong>todas</strong> las medidas.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>=</mo><mrow><mi mathvariant="normal">diag</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>Q</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>Q</mi><mi>M</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">Q = \operatorname{diag}(Q_1, \ldots, Q_M)</annotation></semantics></math>: cada medida pesa según su precisión (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>Q</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">Q^{-1}</annotation></semantics></math>). Las medidas más ruidosas pesan menos.</li>
+<li>Con ruido gaussiano, <strong>mínimos cuadrados equivale a máxima verosimilitud (MLE)</strong>.</li>
+</ul>
+<p><strong>¿Qué tamaño tiene el vector de error?</strong> Una componente por cada número medido. Es una pregunta del campus:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Sensor</th>
+<th>Observaciones</th>
+<th>Tamaño de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐞</mi><annotation encoding="application/x-tex">\mathbf{e}</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Range-bearing, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐳</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo>,</mo><mi>α</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{z} = (r, \alpha)</annotation></semantics></math></td>
+<td>3 poses</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>2</mn><mo>=</mo><mn>𝟔</mn></mrow><annotation encoding="application/x-tex">3 \times 2 = \mathbf{6}</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Solo bearing, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mi>α</mi></mrow><annotation encoding="application/x-tex">z = \alpha</annotation></semantics></math></td>
+<td>3 poses</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>1</mn><mo>=</mo><mn>𝟑</mn></mrow><annotation encoding="application/x-tex">3 \times 1 = \mathbf{3}</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="42-modelo-lineal-solución-cerrada" class="level3">
+<h3>4.2. Modelo lineal: solución cerrada</h3>
+<p>Si la observación es lineal, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo stretchy="false" form="prefix">(</mo><mi>𝐦</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>H</mi><mi>𝐦</mi></mrow><annotation encoding="application/x-tex">h(\mathbf{m}) = H\mathbf{m}</annotation></semantics></math>, la solución sale directamente:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>𝐦</mi><mo accent="true">̂</mo></mover><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msup><mi>H</mi><mi>T</mi></msup><msup><mi>Q</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>H</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup><msup><mi>H</mi><mi>T</mi></msup><msup><mi>Q</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>𝐳</mi><mspace width="2.0em"></mspace><mspace width="2.0em"></mspace><msub><mi mathvariant="normal">Σ</mi><mover><mi>𝐦</mi><mo accent="true">̂</mo></mover></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msup><mi>H</mi><mi>T</mi></msup><msup><mi>Q</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>H</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\hat{\mathbf{m}} = (H^T Q^{-1} H)^{-1} H^T Q^{-1} \mathbf{z} \qquad\qquad \Sigma_{\hat{\mathbf{m}}} = (H^T Q^{-1} H)^{-1}</annotation></semantics></math></p>
+<p>Es <strong>exacta</strong> si el modelo es lineal y gaussiano. Es la misma fórmula de mínimos cuadrados ponderados de L5, cambiando la pose por el landmark.</p>
+</section>
+<section id="43-modelo-no-lineal-gauss-newton" class="level3">
+<h3>4.3. Modelo no lineal: Gauss-Newton</h3>
+<p>Con el modelo range-bearing, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math> no es lineal y no hay fórmula cerrada. <strong>Gauss-Newton</strong> lo resuelve <strong>iterando</strong>: linealiza alrededor de la estimación actual <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐦</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\mathbf{m}_0</annotation></semantics></math>, resuelve el problema lineal y repite.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo stretchy="false" form="prefix">(</mo><mi>𝐦</mi><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mi>h</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>𝐦</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi>𝐦</mi><mo>−</mo><msub><mi>𝐦</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="1.0em"></mspace><mi>J</mi><mo>=</mo><msub><mrow><mfrac><mrow><mi>∂</mi><mi>h</mi></mrow><mrow><mi>∂</mi><mi>𝐦</mi></mrow></mfrac><mo stretchy="true" form="postfix">|</mo></mrow><msub><mi>𝐦</mi><mn>0</mn></msub></msub></mrow><annotation encoding="application/x-tex">h(\mathbf{m}) \approx h(\mathbf{m}_0) + J(\mathbf{m} - \mathbf{m}_0), \quad J = \left.\frac{\partial h}{\partial \mathbf{m}}\right|_{\mathbf{m}_0}</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝛅</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msup><mi>J</mi><mi>T</mi></msup><msup><mi>Q</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>J</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup><msup><mi>J</mi><mi>T</mi></msup><msup><mi>Q</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo stretchy="false" form="prefix">[</mo><mi>𝐳</mi><mo>−</mo><mi>h</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>𝐦</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>𝐦</mi><mtext mathvariant="normal">new</mtext></msub><mo>=</mo><msub><mi>𝐦</mi><mn>0</mn></msub><mo>+</mo><mi>𝛅</mi><mo>,</mo><mspace width="2.0em"></mspace><msub><mi mathvariant="normal">Σ</mi><mover><mi>𝐦</mi><mo accent="true">̂</mo></mover></msub><mo>≈</mo><mo stretchy="false" form="prefix">(</mo><msup><mi>J</mi><mi>T</mi></msup><msup><mi>Q</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>J</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\boldsymbol{\delta} = (J^T Q^{-1} J)^{-1} J^T Q^{-1} [\mathbf{z} - h(\mathbf{m}_0)], \qquad \mathbf{m}_{\text{new}} = \mathbf{m}_0 + \boldsymbol{\delta}, \qquad \Sigma_{\hat{\mathbf{m}}} \approx (J^T Q^{-1} J)^{-1}</annotation></semantics></math></p>
+<p><strong>Para qué sirve Gauss-Newton:</strong> para resolver mínimos cuadrados <strong>no lineales</strong>, es decir, encontrar la posición de los landmarks cuando el modelo de observación no es lineal. La covarianza es aproximada porque viene de una linealización.</p>
+</section>
+<section id="44-la-idea-clave-fusionar-medidas" class="level3">
+<h3>4.4. La idea clave: fusionar medidas</h3>
+<p>Las diapositivas lo explican con el caso más sencillo: <strong>1D, dos medidas del mismo landmark</strong>.</p>
+<p><strong>Planteamiento.</strong> Dos poses conocidas <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>1</mn></msub><annotation encoding="application/x-tex">x_1</annotation></semantics></math> y <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>2</mn></msub><annotation encoding="application/x-tex">x_2</annotation></semantics></math> miden la distancia al landmark, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mn>1</mn></msub><annotation encoding="application/x-tex">z_1</annotation></semantics></math> y <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mn>2</mn></msub><annotation encoding="application/x-tex">z_2</annotation></semantics></math>. Cada medida da una posición «observada» del landmark: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>z</mi><mi>k</mi><mo>′</mo></msubsup><mo>=</mo><msub><mi>x</mi><mi>k</mi></msub><mo>+</mo><msub><mi>z</mi><mi>k</mi></msub><mo>=</mo><mi>m</mi><mo>+</mo><msub><mi>e</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">z&#39;_k = x_k + z_k = m + e_k</annotation></semantics></math>, con <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mi>k</mi></msub><mo>∼</mo><mi>𝒩</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><msubsup><mi>σ</mi><mi>k</mi><mn>2</mn></msubsup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">e_k \sim \mathcal{N}(0, \sigma_k^2)</annotation></semantics></math>.</p>
+<figure>
+<img src="../../Teoria/Parcial-3/L6-Mapping/img/06_ls_producto_verosimilitudes.png" alt="Producto de las dos verosimilitudes: el máximo está entre las dos medidas, más cerca de la más precisa" />
+<figcaption aria-hidden="true">Producto de las dos verosimilitudes: el máximo está entre las dos medidas, más cerca de la más precisa</figcaption>
+</figure>
+<p><strong>Interpretación con verosimilitudes.</strong> Cada medida da una gaussiana <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msubsup><mi>z</mi><mi>k</mi><mo>′</mo></msubsup><mo>∣</mo><mi>m</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">L_k(m) = p(z&#39;_k \mid m)</annotation></semantics></math>. La verosimilitud conjunta es <strong>el producto</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>L</mi><mn>1</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>L</mi><mn>2</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">L(m) = L_1(m)\,L_2(m)</annotation></semantics></math>, y el estimador MLE es su máximo. En la figura: en <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><msubsup><mi>z</mi><mn>1</mn><mo>′</mo></msubsup></mrow><annotation encoding="application/x-tex">m = z&#39;_1</annotation></semantics></math> la primera vale mucho, pero la segunda casi nada (0,80 × 0,11 = 0,088); en el punto intermedio <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>m</mi><mo accent="true">̂</mo></mover><mtext mathvariant="normal">MLE</mtext></msub><annotation encoding="application/x-tex">\hat m_{\text{MLE}}</annotation></semantics></math> las dos valen algo (0,61 × 0,61 = 0,372), y el producto es máximo.</p>
+<p><strong>Resultado</strong> (con <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mn>1</mn><mspace width="0.278em"></mspace><mn>1</mn><msup><mo stretchy="false" form="postfix">]</mo><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">H = [1\;1]^T</annotation></semantics></math> y <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>=</mo><mrow><mi mathvariant="normal">diag</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msubsup><mi>σ</mi><mn>1</mn><mn>2</mn></msubsup><mo>,</mo><msubsup><mi>σ</mi><mn>2</mn><mn>2</mn></msubsup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">Q = \operatorname{diag}(\sigma_1^2, \sigma_2^2)</annotation></semantics></math> en la fórmula lineal):</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>m</mi><mo accent="true">̂</mo></mover><mo>=</mo><mfrac><mrow><msubsup><mi>σ</mi><mn>2</mn><mn>2</mn></msubsup><mspace width="0.167em"></mspace><msubsup><mi>z</mi><mn>1</mn><mo>′</mo></msubsup><mo>+</mo><msubsup><mi>σ</mi><mn>1</mn><mn>2</mn></msubsup><mspace width="0.167em"></mspace><msubsup><mi>z</mi><mn>2</mn><mo>′</mo></msubsup></mrow><mrow><msubsup><mi>σ</mi><mn>1</mn><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>σ</mi><mn>2</mn><mn>2</mn></msubsup></mrow></mfrac><mspace width="2.0em"></mspace><mspace width="2.0em"></mspace><msubsup><mi>σ</mi><mover><mi>m</mi><mo accent="true">̂</mo></mover><mn>2</mn></msubsup><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mn>1</mn><msubsup><mi>σ</mi><mn>1</mn><mn>2</mn></msubsup></mfrac><mo>+</mo><mfrac><mn>1</mn><msubsup><mi>σ</mi><mn>2</mn><mn>2</mn></msubsup></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo>=</mo><mfrac><mrow><msubsup><mi>σ</mi><mn>1</mn><mn>2</mn></msubsup><msubsup><mi>σ</mi><mn>2</mn><mn>2</mn></msubsup></mrow><mrow><msubsup><mi>σ</mi><mn>1</mn><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>σ</mi><mn>2</mn><mn>2</mn></msubsup></mrow></mfrac></mrow><annotation encoding="application/x-tex">\hat m = \frac{\sigma_2^2\, z&#39;_1 + \sigma_1^2\, z&#39;_2}{\sigma_1^2 + \sigma_2^2} \qquad\qquad \sigma_{\hat m}^2 = \left(\frac{1}{\sigma_1^2} + \frac{1}{\sigma_2^2}\right)^{-1} = \frac{\sigma_1^2\sigma_2^2}{\sigma_1^2 + \sigma_2^2}</annotation></semantics></math></p>
+<p><strong>Lo que hay que saber interpretar:</strong></p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>m</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat m</annotation></semantics></math> es una <strong>media ponderada</strong>: queda <strong>más cerca de la medida con menor varianza</strong>. Fíjate en el cruce: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>z</mi><mn>1</mn><mo>′</mo></msubsup><annotation encoding="application/x-tex">z&#39;_1</annotation></semantics></math> va multiplicada por la varianza de la <strong>otra</strong> medida. Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mn>1</mn></msub><mo>≫</mo><msub><mi>σ</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\sigma_1 \gg \sigma_2</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>m</mi><mo accent="true">̂</mo></mover><mo>≈</mo><msubsup><mi>z</mi><mn>2</mn><mo>′</mo></msubsup></mrow><annotation encoding="application/x-tex">\hat m \approx z&#39;_2</annotation></semantics></math>.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>σ</mi><mover><mi>m</mi><mo accent="true">̂</mo></mover><mn>2</mn></msubsup><annotation encoding="application/x-tex">\sigma_{\hat m}^2</annotation></semantics></math> es <strong>menor que las dos varianzas</strong>: combinar medidas independientes <strong>siempre reduce la incertidumbre</strong>.</li>
+<li>Con <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> medidas de igual varianza <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>σ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\sigma^2</annotation></semantics></math>: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>m</mi><mo accent="true">̂</mo></mover><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><mo>∑</mo><msubsup><mi>z</mi><mi>k</mi><mo>′</mo></msubsup></mrow><annotation encoding="application/x-tex">\hat m = \frac{1}{N}\sum z&#39;_k</annotation></semantics></math> (la media) y <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>σ</mi><mover><mi>m</mi><mo accent="true">̂</mo></mover><mn>2</mn></msubsup><mo>=</mo><msup><mi>σ</mi><mn>2</mn></msup><mi>/</mi><mi>N</mi></mrow><annotation encoding="application/x-tex">\sigma_{\hat m}^2 = \sigma^2 / N</annotation></semantics></math>. <strong>Más medidas → estimación más precisa.</strong> Aunque el sensor sea muy ruidoso, con suficientes observaciones el mapa acaba siendo preciso.</li>
+<li>Con varianzas distintas: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>m</mi><mo accent="true">̂</mo></mover><mo>=</mo><mstyle displaystyle="true"><mfrac><mrow><mo>∑</mo><msubsup><mi>z</mi><mi>k</mi><mo>′</mo></msubsup><mi>/</mi><msubsup><mi>σ</mi><mi>k</mi><mn>2</mn></msubsup></mrow><mrow><mo>∑</mo><mn>1</mn><mi>/</mi><msubsup><mi>σ</mi><mi>k</mi><mn>2</mn></msubsup></mrow></mfrac></mstyle></mrow><annotation encoding="application/x-tex">\hat m = \dfrac{\sum z&#39;_k/\sigma_k^2}{\sum 1/\sigma_k^2}</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mspace width="0.278em"></mspace><msubsup><mi>σ</mi><mover><mi>m</mi><mo accent="true">̂</mo></mover><mn>2</mn></msubsup><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mo>∑</mo><mn>1</mn><mi>/</mi><msubsup><mi>σ</mi><mi>k</mi><mn>2</mn></msubsup><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\;\sigma_{\hat m}^2 = \left(\sum 1/\sigma_k^2\right)^{-1}</annotation></semantics></math>.</li>
+</ul>
+<p><strong>Mini ejemplo.</strong> Dos medidas del mismo landmark, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>z</mi><mn>1</mn><mo>′</mo></msubsup><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">z&#39;_1 = 4</annotation></semantics></math> m con <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>σ</mi><mn>1</mn><mn>2</mn></msubsup><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\sigma_1^2 = 1</annotation></semantics></math> y <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>z</mi><mn>2</mn><mo>′</mo></msubsup><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">z&#39;_2 = 6</annotation></semantics></math> m con <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>σ</mi><mn>2</mn><mn>2</mn></msubsup><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\sigma_2^2 = 1</annotation></semantics></math>. Como pesan igual, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>m</mi><mo accent="true">̂</mo></mover><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">\hat m = 5</annotation></semantics></math> m y <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>σ</mi><mover><mi>m</mi><mo accent="true">̂</mo></mover><mn>2</mn></msubsup><mo>=</mo><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">\sigma_{\hat m}^2 = 1/2</annotation></semantics></math>: la incertidumbre se ha reducido a la mitad.</p>
+</section>
+<section id="45-de-lotes-a-recursivo" class="level3">
+<h3>4.5. De lotes a recursivo</h3>
+<figure>
+<img src="../../Teoria/Parcial-3/L6-Mapping/img/07_batch_vs_recursivo.png" alt="Mínimos cuadrados por lotes frente a estimación bayesiana recursiva" />
+<figcaption aria-hidden="true">Mínimos cuadrados por lotes frente a estimación bayesiana recursiva</figcaption>
+</figure>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th><strong>Mínimos cuadrados (batch)</strong></th>
+<th><strong>Estimación bayesiana recursiva</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cuándo calcula</td>
+<td>Al final, con <strong>todas las medidas acumuladas</strong></td>
+<td><strong>Cada vez que llega una medida</strong></td>
+</tr>
+<tr>
+<td>Qué guarda</td>
+<td>Todas las observaciones</td>
+<td>Solo la estimación anterior (que <strong>resume</strong> el pasado) y su incertidumbre</td>
+</tr>
+<tr>
+<td>Fórmula</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>𝐦</mi><mo accent="true">̂</mo></mover><mo>=</mo><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><msub><mo>∑</mo><mi>k</mi></msub><msubsup><mi>𝐞</mi><mi>k</mi><mi>T</mi></msubsup><msubsup><mi>Q</mi><mi>k</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><msub><mi>𝐞</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">\hat{\mathbf{m}} = \arg\min \sum_k \mathbf{e}_k^T Q_k^{-1} \mathbf{e}_k</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>𝐦</mi><mo>∣</mo><msub><mi>𝐳</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>∝</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>𝐳</mi><mi>t</mi></msub><mo>∣</mo><mi>𝐦</mi><mo>,</mo><msub><mi>𝐱</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>𝐦</mi><mo>∣</mo><msub><mi>𝐳</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(\mathbf{m} \mid \mathbf{z}_{1:t}) \propto p(\mathbf{z}_t \mid \mathbf{m}, \mathbf{x}_t)\, p(\mathbf{m} \mid \mathbf{z}_{1:t-1})</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Información previa</td>
+<td>No la usa (MLE)</td>
+<td>La usa: el posterior anterior es el prior del siguiente paso</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Puente al filtro de Kalman:</strong> si el posterior se aproxima por una gaussiana, la estimación recursiva <strong>es</strong> el filtro de Kalman (caso lineal) o el <strong>EKF</strong> (caso no lineal). Es el <strong>mismo problema de mapping con otra estrategia</strong>: LS = optimización por lotes; KF/EKF = actualización recursiva.</p>
+<p><strong>Limitación de LS:</strong> en su forma básica procesa un conjunto fijo de medidas de golpe; <strong>no está pensado para ir incorporando una secuencia de observaciones</strong> sobre la marcha. Para eso está el enfoque recursivo, que además permite usar <strong>información previa</strong> (prior).</p>
+<hr />
+</section>
+</section>
+<section id="5-filtro-de-kalman-extendido-estimación-recursiva" class="level2">
+<h2>5. Filtro de Kalman extendido: estimación recursiva</h2>
+<section id="51-planteamiento-e-hipótesis" class="level3">
+<h3>5.1. Planteamiento e hipótesis</h3>
+<p>El mapa son <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> landmarks, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐦</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><msub><mi>𝐦</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>𝐦</mi><mi>N</mi></msub><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\mathbf{m} = \{\mathbf{m}_1, \ldots, \mathbf{m}_N\}</annotation></semantics></math>, y se quiere <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>𝐦</mi><mo>∣</mo><msub><mi>𝐳</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo>,</mo><msub><mi>𝐱</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(\mathbf{m} \mid \mathbf{z}_{1:t}, \mathbf{x}_{1:t})</annotation></semantics></math>: el mapa dadas las observaciones y las poses conocidas. Dos hipótesis lo simplifican todo:</p>
+<ol type="1">
+<li><strong>Los landmarks se estiman de forma independiente.</strong> Cada uno depende solo de sus propias observaciones: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>𝐦</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>𝐳</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo>,</mo><msub><mi>𝐱</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>𝐦</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>𝐳</mi><mrow><mi>i</mi><mo>,</mo><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo>,</mo><msub><mi>𝐱</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(\mathbf{m}_i \mid \mathbf{z}_{1:t}, \mathbf{x}_{1:t}) = p(\mathbf{m}_i \mid \mathbf{z}_{i,1:t}, \mathbf{x}_{1:t})</annotation></semantics></math>. Con priors y ruido independientes, el posterior del mapa es un producto: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>𝐦</mi><mo>∣</mo><mi>𝐳</mi><mo>,</mo><mi>𝐱</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mo>∏</mo><mi>k</mi></msub><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>𝐦</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>𝐳</mi><mi>k</mi></msub><mo>,</mo><mi>𝐱</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(\mathbf{m} \mid \mathbf{z}, \mathbf{x}) = \prod_k p(\mathbf{m}_k \mid \mathbf{z}_k, \mathbf{x})</annotation></semantics></math>. <strong>Cada landmark puede llevar su propio EKF.</strong></li>
+<li><strong>El mapa es estático.</strong> El modelo de transición es <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐦</mi><mi>t</mi></msub><mo>=</mo><msub><mi>𝐦</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">\mathbf{m}_t = \mathbf{m}_{t-1}</annotation></semantics></math>, es decir, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mi>I</mi></mrow><annotation encoding="application/x-tex">A = I</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">B = 0</annotation></semantics></math> y sin ruido (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\varepsilon = 0</annotation></semantics></math>).</li>
+</ol>
+<p><strong>Consecuencia de la hipótesis 2: no hace falta el paso de predicción.</strong> Predecir un mapa que no se mueve deja todo igual: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>𝛍</mi><mo accent="true">‾</mo></mover><mi>k</mi></msub><mo>=</mo><msub><mi>𝛍</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">\bar{\boldsymbol\mu}_k = \boldsymbol\mu_k</annotation></semantics></math> y <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>P</mi><mo accent="true">‾</mo></mover><mi>k</mi></msub><mo>=</mo><msub><mi>P</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">\bar P_k = P_k</annotation></semantics></math>. Una pregunta del campus enseñaba un <code>xEst</code>/<code>PEst</code> y su <code>xPred</code>/<code>PPred</code> <strong>idénticos</strong> y preguntaba qué problema era: <strong>mapping</strong>. En localización o SLAM, la predicción cambiaría la pose y aumentaría la covarianza.</p>
+<p>También se supone la <strong>asociación de datos conocida</strong>: cada observación trae el identificador del landmark (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mi>k</mi></msub><annotation encoding="application/x-tex">f_k</annotation></semantics></math>).</p>
+</section>
+<section id="52-el-algoritmo" class="level3">
+<h3>5.2. El algoritmo</h3>
+<figure>
+<img src="../../Teoria/Parcial-3/L6-Mapping/img/08_ekf_mapping_algoritmo.png" alt="Algoritmo del EKF de mapping: landmark nuevo o existente" />
+<figcaption aria-hidden="true">Algoritmo del EKF de mapping: landmark nuevo o existente</figcaption>
+</figure>
+<p><strong>Datos:</strong> las poses del robot (conocidas) y la covarianza del sensor <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math>. <strong>Inicialización:</strong> el mapa empieza <strong>vacío</strong>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐦</mi><mo>=</mo><mi>⌀</mi></mrow><annotation encoding="application/x-tex">\mathbf{m} = \varnothing</annotation></semantics></math>.</p>
+<p>Para cada pose y cada observación <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐳</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\mathbf{z}_k</annotation></semantics></math>:</p>
+<ul>
+<li><strong>¿Es un landmark nuevo?</strong> → <strong>se añade</strong> al mapa (5.3).</li>
+<li><strong>¿Ya estaba en el mapa?</strong> → <strong>corrección del EKF</strong> para ese landmark (5.4).</li>
+</ul>
+</section>
+<section id="53-landmark-nuevo-se-amplía-el-estado" class="level3">
+<h3>5.3. Landmark nuevo: se amplía el estado</h3>
+<figure>
+<img src="../../Teoria/Parcial-3/L6-Mapping/img/09_ekf_nuevo_landmark.png" alt="Inicialización de un landmark nuevo" />
+<figcaption aria-hidden="true">Inicialización de un landmark nuevo</figcaption>
+</figure>
+<ol type="1">
+<li><strong>Se pasa la observación a coordenadas globales:</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐦</mi><mtext mathvariant="normal">new</mtext></msub><mo>=</mo><msub><mi>𝐱</mi><mi>v</mi></msub><mo>⊕</mo><msub><mi>𝐳</mi><mi>c</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">[</mo><msub><mi>x</mi><mi>v</mi></msub><mo>+</mo><mi>r</mi><mrow><mi mathvariant="normal">cos</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>θ</mi><mi>v</mi></msub><mo>+</mo><mi>α</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="0.278em"></mspace><msub><mi>y</mi><mi>v</mi></msub><mo>+</mo><mi>r</mi><mrow><mi mathvariant="normal">sin</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>θ</mi><mi>v</mi></msub><mo>+</mo><mi>α</mi><mo stretchy="false" form="postfix">)</mo><msup><mo stretchy="false" form="postfix">]</mo><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf{m}_{\text{new}} = \mathbf{x}_v \oplus \mathbf{z}_c = [x_v + r\cos(\theta_v + \alpha),\; y_v + r\sin(\theta_v + \alpha)]^T</annotation></semantics></math>.</li>
+<li><strong>Se añade al vector de estado y a la covarianza:</strong></li>
+</ol>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>𝛍</mi><mo accent="true">‾</mo></mover><mi>m</mi></msub><mo>←</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mover><mi>𝛍</mi><mo accent="true">‾</mo></mover><mi>m</mi></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mtext mathvariant="normal">new</mtext></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>y</mi><mtext mathvariant="normal">new</mtext></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mspace width="2.0em"></mspace><msub><mover><mi>P</mi><mo accent="true">‾</mo></mover><mi>m</mi></msub><mo>←</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mover><mi>P</mi><mo accent="true">‾</mo></mover><mi>m</mi></msub></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>Q</mi><mtext mathvariant="normal">new</mtext></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>Q</mi><mtext mathvariant="normal">new</mtext></msub><mo>=</mo><mi>J</mi><mspace width="0.167em"></mspace><msub><mi mathvariant="normal">Σ</mi><mrow><mi>r</mi><mo>,</mo><mi>α</mi></mrow></msub><msup><mi>J</mi><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">\bar{\boldsymbol\mu}_m \leftarrow \begin{bmatrix} \bar{\boldsymbol\mu}_m \\ x_{\text{new}} \\ y_{\text{new}} \end{bmatrix} \qquad \bar P_m \leftarrow \begin{bmatrix} \bar P_m &amp; 0 \\ 0 &amp; Q_{\text{new}} \end{bmatrix}, \qquad Q_{\text{new}} = J\, \Sigma_{r,\alpha} J^T</annotation></semantics></math></p>
+<p><strong>Qué hay que entender:</strong></p>
+<ul>
+<li>El vector de estado <strong>no tiene tamaño fijo</strong>: crece 2 componentes por cada landmark nuevo. La covarianza <strong>aumenta de tamaño</strong> (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>n</mi><mo>×</mo><mn>2</mn><mi>n</mi></mrow><annotation encoding="application/x-tex">2n \times 2n</annotation></semantics></math> para <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> landmarks en 2D).</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Q</mi><mtext mathvariant="normal">new</mtext></msub><annotation encoding="application/x-tex">Q_{\text{new}}</annotation></semantics></math> es la incertidumbre del sensor <strong>llevada a x-y</strong> con el jacobiano (sección 3.4).</li>
+<li>Los bloques fuera de la diagonal son <strong>cero</strong>: <strong>no hay correlación cruzada</strong> con los landmarks anteriores, <strong>porque la pose del robot se supone conocida</strong>. Si la pose tuviera error, todos los landmarks vistos desde ella compartirían ese error y quedarían correlacionados (eso pasa en SLAM, L7).</li>
+</ul>
+</section>
+<section id="54-landmark-ya-conocido-corrección-del-ekf" class="level3">
+<h3>5.4. Landmark ya conocido: corrección del EKF</h3>
+<figure>
+<img src="../../Teoria/Parcial-3/L6-Mapping/img/10_ekf_landmark_existente.png" alt="Corrección de un landmark existente en cuatro pasos" />
+<figcaption aria-hidden="true">Corrección de un landmark existente en cuatro pasos</figcaption>
+</figure>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Paso</th>
+<th>Fórmula</th>
+<th>Qué significa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Predicción trivial</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>𝛍</mi><mo accent="true">‾</mo></mover><mi>k</mi></msub><mo>=</mo><msub><mi>𝛍</mi><mi>k</mi></msub><mo>,</mo><mspace width="0.278em"></mspace><mspace width="0.278em"></mspace><msub><mover><mi>P</mi><mo accent="true">‾</mo></mover><mi>k</mi></msub><mo>=</mo><msub><mi>P</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">\bar{\boldsymbol\mu}_k = \boldsymbol\mu_k,\;\; \bar P_k = P_k</annotation></semantics></math></td>
+<td>No hay modelo de movimiento para el landmark: el mapa es estático</td>
+</tr>
+<tr>
+<td>2. Observación esperada</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>𝐳</mi><mo accent="true">̂</mo></mover><mi>k</mi></msub><mo>=</mo><mi>h</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>𝐱</mi><mi>v</mi></msub><mo>,</mo><msub><mover><mi>𝛍</mi><mo accent="true">‾</mo></mover><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\hat{\mathbf{z}}_k = h(\mathbf{x}_v, \bar{\boldsymbol\mu}_k)</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mspace width="0.278em"></mspace><msub><mi>H</mi><mi>k</mi></msub><mo>=</mo><msub><mrow><mfrac><mrow><mi>∂</mi><mi>h</mi></mrow><mrow><mi>∂</mi><mi>𝐦</mi></mrow></mfrac><mo stretchy="true" form="postfix">|</mo></mrow><msub><mover><mi>𝛍</mi><mo accent="true">‾</mo></mover><mi>k</mi></msub></msub></mrow><annotation encoding="application/x-tex">\;H_k = \left.\frac{\partial h}{\partial \mathbf{m}}\right\rvert_{\bar{\boldsymbol\mu}_k}</annotation></semantics></math></td>
+<td>Qué debería medir el sensor si el landmark estuviera donde creemos</td>
+</tr>
+<tr>
+<td>3. Innovación y ganancia</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐯</mi><mi>k</mi></msub><mo>=</mo><msub><mi>𝐳</mi><mi>k</mi></msub><mo>−</mo><msub><mover><mi>𝐳</mi><mo accent="true">̂</mo></mover><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{v}_k = \mathbf{z}_k - \hat{\mathbf{z}}_k</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mspace width="0.278em"></mspace><msub><mi>S</mi><mi>k</mi></msub><mo>=</mo><msub><mi>H</mi><mi>k</mi></msub><msub><mover><mi>P</mi><mo accent="true">‾</mo></mover><mi>k</mi></msub><msubsup><mi>H</mi><mi>k</mi><mi>T</mi></msubsup><mo>+</mo><mi>Q</mi></mrow><annotation encoding="application/x-tex">\;S_k = H_k \bar P_k H_k^T + Q</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mspace width="0.278em"></mspace><msub><mi>K</mi><mi>k</mi></msub><mo>=</mo><msub><mover><mi>P</mi><mo accent="true">‾</mo></mover><mi>k</mi></msub><msubsup><mi>H</mi><mi>k</mi><mi>T</mi></msubsup><msubsup><mi>S</mi><mi>k</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup></mrow><annotation encoding="application/x-tex">\;K_k = \bar P_k H_k^T S_k^{-1}</annotation></semantics></math></td>
+<td><strong>Innovación</strong> = diferencia entre lo medido y lo esperado</td>
+</tr>
+<tr>
+<td>4. Corrección</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>𝛍</mi><mi>k</mi><mo>+</mo></msubsup><mo>=</mo><msub><mover><mi>𝛍</mi><mo accent="true">‾</mo></mover><mi>k</mi></msub><mo>+</mo><msub><mi>K</mi><mi>k</mi></msub><msub><mi>𝐯</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">\boldsymbol\mu_k^+ = \bar{\boldsymbol\mu}_k + K_k \mathbf{v}_k</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mspace width="0.278em"></mspace><msubsup><mi>P</mi><mi>k</mi><mo>+</mo></msubsup><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>I</mi><mo>−</mo><msub><mi>K</mi><mi>k</mi></msub><msub><mi>H</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><msub><mover><mi>P</mi><mo accent="true">‾</mo></mover><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">\;P_k^+ = (I - K_k H_k)\bar P_k</annotation></semantics></math></td>
+<td>El posterior combina la estimación anterior y la medida nueva</td>
+</tr>
+</tbody>
+</table>
+<p>Es el mismo EKF de L5 con dos diferencias: <strong>no hay predicción</strong> y <strong>el estado es el landmark</strong>, no la pose. Por eso <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mi>k</mi></msub><annotation encoding="application/x-tex">H_k</annotation></semantics></math> es la derivada respecto a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐦</mi><annotation encoding="application/x-tex">\mathbf{m}</annotation></semantics></math>.</p>
+</section>
+<section id="55-qué-le-pasa-a-la-incertidumbre" class="level3">
+<h3>5.5. Qué le pasa a la incertidumbre</h3>
+<ul>
+<li><strong>Cada vez que se re-observa un landmark, su incertidumbre disminuye</strong> (la elipse se encoge). La corrección solo puede reducir la covarianza; como no hay predicción, nada la vuelve a hacer crecer.</li>
+<li>La incertidumbre de un landmark observado varias veces <strong>puede ser menor que la del sensor</strong>: es la fusión de medidas de la sección 4.4. Por eso es <strong>falso</strong> que «la incertidumbre de un landmark sea siempre igual o mayor que la del sensor».</li>
+<li>La <strong>media</strong> sí puede empeorar en una actualización concreta: si llega una medida con mucho ruido, el landmark se desplaza en esa dirección. La incertidumbre (la covarianza) baja igualmente, porque no depende del valor medido.</li>
+<li>La covarianza del mapa es <strong>diagonal por bloques de 2×2</strong>, uno por landmark: <strong>no hay correlaciones entre landmarks</strong>.</li>
+</ul>
+<hr />
+</section>
+</section>
+<section id="6-mapas-de-rejilla-de-ocupación" class="level2">
+<h2>6. Mapas de rejilla de ocupación</h2>
+<section id="61-la-rejilla" class="level3">
+<h3>6.1. La rejilla</h3>
+<p>El entorno se divide en <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo>×</mo><mi>J</mi></mrow><annotation encoding="application/x-tex">I \times J</annotation></semantics></math> <strong>celdas</strong>, cada una un trozo pequeño de espacio. El mapa se puede ver como una matriz <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">m_{ij}</annotation></semantics></math> o como un vector:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐦</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><msub><mi>m</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>m</mi><mi>k</mi></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>m</mi><mi>N</mi></msub><mo stretchy="false" form="postfix">}</mo><mo>,</mo><mspace width="2.0em"></mspace><mi>N</mi><mo>=</mo><mi>I</mi><mo>⋅</mo><mi>J</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>k</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>J</mi><mo>+</mo><mi>j</mi></mrow><annotation encoding="application/x-tex">\mathbf{m} = \{m_1, \ldots, m_k, \ldots, m_N\}, \qquad N = I \cdot J, \qquad k = (i-1)\,J + j</annotation></semantics></math></p>
+<p><strong>Cada celda es una variable aleatoria binaria:</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mi>k</mi></msub><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">m_k \in \{0, 1\}</annotation></semantics></math>, con <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math> = <strong>libre</strong> y <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math> = <strong>ocupada</strong>. No se sabe cuál de las dos es, así que se estima su <strong>probabilidad de estar ocupada</strong>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>k</mi></msub><mo>=</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>k</mi></msub><mo>=</mo><mn>1</mn><mo>∣</mo><msub><mi>𝐳</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo>,</mo><msub><mi>𝐱</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p_k = P(m_k = 1 \mid \mathbf{z}_{1:t}, \mathbf{x}_{1:t})</annotation></semantics></math></p>
+<p><strong>El problema de mapping</strong> es estimar el posterior de todo el mapa, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>𝐦</mi><mo>∣</mo><msub><mi>𝐳</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo>,</mo><msub><mi>𝐱</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(\mathbf{m} \mid \mathbf{z}_{1:t}, \mathbf{x}_{1:t})</annotation></semantics></math>. Con una rejilla de 100×100 celdas binarias habría <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mrow><mn>10</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow></msup><annotation encoding="application/x-tex">2^{10\,000}</annotation></semantics></math> mapas posibles: imposible. <strong>Hipótesis que lo hace manejable:</strong> la ocupación de cada celda es <strong>independiente</strong> de las demás, dadas las observaciones y las poses:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>𝐦</mi><mo>∣</mo><msub><mi>𝐳</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo>,</mo><msub><mi>𝐱</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><munderover><mo>∏</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>𝐳</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo>,</mo><msub><mi>𝐱</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(\mathbf{m} \mid \mathbf{z}_{1:t}, \mathbf{x}_{1:t}) \approx \prod_{k=1}^{N} P(m_k \mid \mathbf{z}_{1:t}, \mathbf{x}_{1:t})</annotation></semantics></math></p>
+<p>Así <strong>cada celda se estima por separado</strong>, con un filtro de Bayes binario por celda. Dos detalles de la fórmula: el mapa <strong>no lleva índice <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math></strong> porque es estático, y la independencia es una aproximación (en realidad, las celdas vecinas de una pared están relacionadas).</p>
+<p><strong>Para qué sirve:</strong> navegación y localización con sensores de haces, <strong>sonar y láser</strong>. Una rejilla distingue <strong>ocupado, libre y no observado</strong>.</p>
+</section>
+<section id="62-cómo-se-lee-una-rejilla" class="level3">
+<h3>6.2. Cómo se lee una rejilla</h3>
+<p>La rejilla se muestra como una imagen en escala de grises. Normalmente se pinta <strong>la imagen inversa de la probabilidad</strong> (más probabilidad de ocupación = más oscuro):</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Color</th>
+<th><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">ocupada</mtext><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(\text{ocupada})</annotation></semantics></math></th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Negro</strong></td>
+<td>≈ 1</td>
+<td>Ocupada (obstáculo)</td>
+</tr>
+<tr>
+<td><strong>Gris</strong></td>
+<td>≈ 0,5</td>
+<td><strong>Máxima incertidumbre</strong>: espacio <strong>no observado</strong></td>
+</tr>
+<tr>
+<td><strong>Blanco</strong></td>
+<td>≈ 0</td>
+<td><strong>Libre</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Ojo: la diapositiva 24 describe el <strong>valor del píxel</strong> de la imagen (cerca de 0 = oscuro = ocupado; cerca de 1 = blanco = libre), que es justo <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">ocupada</mtext><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1 - P(\text{ocupada})</annotation></semantics></math>. Si te preguntan por la <strong>probabilidad</strong> de la celda: 0 = libre, 1 = ocupada.</p>
+<p><strong>Estado inicial:</strong> todas las celdas empiezan con <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">P = 0{,}5</annotation></semantics></math>, es decir, <strong>no observadas</strong>. Por eso un mapa a medio construir es gris salvo por donde ya ha pasado el láser.</p>
+</section>
+<section id="63-el-modelo-inverso-del-sensor" class="level3">
+<h3>6.3. El modelo inverso del sensor</h3>
+<figure>
+<img src="../../Teoria/Parcial-3/L6-Mapping/img/11_modelo_inverso.png" alt="Modelo inverso del sensor: celdas libres antes del impacto, ocupadas en el extremo y sin información más allá" />
+<figcaption aria-hidden="true">Modelo inverso del sensor: celdas libres antes del impacto, ocupadas en el extremo y sin información más allá</figcaption>
+</figure>
+<p>El modelo de observación «normal» (L4) da <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>𝐳</mi><mo>∣</mo><mi>𝐱</mi><mo>,</mo><mi>𝐦</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(\mathbf{z} \mid \mathbf{x}, \mathbf{m})</annotation></semantics></math>: qué se mide dado el mapa. Para construir una rejilla interesa lo contrario: <strong>dada una medida y la pose, qué probabilidad tiene cada celda de estar ocupada</strong>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>𝐳</mi><mi>t</mi></msub><mo>,</mo><msub><mi>𝐱</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(m_i \mid \mathbf{z}_t, \mathbf{x}_t)</annotation></semantics></math>. Eso es el <strong>modelo inverso del sensor</strong>.</p>
+<p><strong>La idea:</strong> <strong>un solo haz</strong> de láser con distancia medida <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math> aporta evidencia sobre <strong>muchas celdas</strong>:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Celdas</th>
+<th>Evidencia</th>
+<th><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>z</mi><mi>t</mi></msub><mo>,</mo><msub><mi>𝐱</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(m_i \mid z_t, \mathbf{x}_t)</annotation></semantics></math> (ejemplo de las diapositivas)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Atravesadas por el haz antes del impacto</strong></td>
+<td><strong>Libre</strong>: el haz pasó por ellas sin chocar</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&lt;</mo><mn>0</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">&lt; 0{,}5</annotation></semantics></math>, por ejemplo 0,3</td>
+</tr>
+<tr>
+<td><strong>Cerca del extremo medido</strong></td>
+<td><strong>Ocupada</strong>: ahí rebotó el haz</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&gt;</mo><mn>0</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">&gt; 0{,}5</annotation></semantics></math>, por ejemplo 0,9</td>
+</tr>
+<tr>
+<td><strong>Más allá del extremo</strong></td>
+<td><strong>Ninguna</strong>: el haz no llegó</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">0{,}5</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Idea principal:</strong> el modelo inverso convierte <strong>una observación en evidencia de ocupación para muchas celdas</strong> de la rejilla.</p>
+</section>
+<section id="64-la-actualización-bayesiana-de-una-celda" class="level3">
+<h3>6.4. La actualización bayesiana de una celda</h3>
+<p>Se quiere actualizar <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo>,</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(m_i \mid z_{1:t}, x_{1:t})</annotation></semantics></math> cada vez que llega una medida. La derivación sigue estos pasos (lo importante es la idea de cada paso, no el álgebra):</p>
+<ol type="1">
+<li><strong>Bayes</strong> sobre la última medida <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>t</mi></msub><annotation encoding="application/x-tex">z_t</annotation></semantics></math>: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo>,</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mstyle displaystyle="true"><mfrac><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>m</mi><mi>i</mi></msub><mo>,</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mstyle></mrow><annotation encoding="application/x-tex">P(m_i \mid z_{1:t}, x_{1:t}) = \dfrac{P(z_t \mid m_i, z_{1:t-1}, x_{1:t})\, P(m_i \mid z_{1:t-1}, x_{1:t})}{P(z_t \mid z_{1:t-1}, x_{1:t})}</annotation></semantics></math>.</li>
+<li><strong>Markov:</strong> si se sabe si la celda está ocupada, la medida actual solo depende de ella y de la pose actual, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>m</mi><mi>i</mi></msub><mo>,</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>m</mi><mi>i</mi></msub><mo>,</mo><msub><mi>x</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(z_t \mid m_i, z_{1:t-1}, x_{1:t}) = P(z_t \mid m_i, x_t)</annotation></semantics></math>.</li>
+<li><strong>Bayes otra vez</strong>, para darle la vuelta a ese término y que aparezca el <strong>modelo inverso</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>z</mi><mi>t</mi></msub><mo>,</mo><msub><mi>x</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(m_i \mid z_t, x_t)</annotation></semantics></math>; y la ocupación de la celda <strong>no depende de dónde esté el robot</strong>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>x</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(m_i \mid x_t) = P(m_i)</annotation></semantics></math>.</li>
+</ol>
+<p>El resultado, que en las diapositivas es la ecuación (1):</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo>,</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>z</mi><mi>t</mi></msub><mo>,</mo><msub><mi>x</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.278em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>x</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo>⋅</mo><mfrac><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">P(m_i \mid z_{1:t}, x_{1:t}) = \frac{P(m_i \mid z_t, x_t)\; p(z_t \mid x_t)}{P(m_i)} \cdot \frac{P(m_i \mid z_{1:t-1}, x_{1:t-1})}{p(z_t \mid z_{1:t-1}, x_{1:t})}</annotation></semantics></math></p>
+<p>Tiene tres ingredientes útiles (el <strong>modelo inverso</strong>, el <strong>valor anterior</strong> de la celda y el <strong>prior</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(m_i)</annotation></semantics></math>) y dos <strong>factores de escala</strong> (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>x</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(z_t \mid x_t)</annotation></semantics></math> y <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(z_t \mid z_{1:t-1}, x_{1:t})</annotation></semantics></math>) que no se saben calcular. Es una expresión difícil de aplicar… pero tiene arreglo.</p>
+</section>
+<section id="65-log-odds-la-actualización-que-sí-se-usa" class="level3">
+<h3>6.5. Log odds: la actualización que sí se usa</h3>
+<p><strong>El truco:</strong> escribir la misma ecuación para la celda <strong>libre</strong> (ecuación (2), con <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>¬</mo><msub><mi>m</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\neg m_i</annotation></semantics></math>) y <strong>dividir</strong> (1) entre (2). Los factores de escala son los mismos en las dos y <strong>se cancelan</strong>. Después se toma el <strong>logaritmo</strong> para que los productos pasen a ser sumas:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><munder><mrow><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mfrac><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo>,</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mo>¬</mo><msub><mi>m</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo>,</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow><mo accent="true">⏟</mo></munder><mrow><msub><mi>l</mi><mi>t</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></munder><mo>=</mo><munder><munder><mrow><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mfrac><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>z</mi><mi>t</mi></msub><mo>,</mo><msub><mi>x</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mo>¬</mo><msub><mi>m</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>z</mi><mi>t</mi></msub><mo>,</mo><msub><mi>x</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow><mo accent="true">⏟</mo></munder><mrow><msub><mi>τ</mi><mi>t</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></munder><mo>+</mo><munder><munder><mrow><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mfrac><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mo>¬</mo><msub><mi>m</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow><mo accent="true">⏟</mo></munder><mrow><msub><mi>l</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></munder><mspace width="0.278em"></mspace><munder><munder><mrow><mi>−</mi><mspace width="0.278em"></mspace><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mfrac><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mo>¬</mo><msub><mi>m</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow><mo accent="true">⏟</mo></munder><mrow><msub><mi>l</mi><mn>0</mn></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></munder></mrow><annotation encoding="application/x-tex">\underbrace{\ln \frac{P(m_i \mid z_{1:t}, x_{1:t})}{P(\neg m_i \mid z_{1:t}, x_{1:t})}}_{l_t(m_i)} = \underbrace{\ln \frac{P(m_i \mid z_t, x_t)}{P(\neg m_i \mid z_t, x_t)}}_{\tau_t(m_i)} + \underbrace{\ln \frac{P(m_i \mid z_{1:t-1}, x_{1:t-1})}{P(\neg m_i \mid z_{1:t-1}, x_{1:t-1})}}_{l_{t-1}(m_i)} \;\underbrace{-\; \ln \frac{P(m_i)}{P(\neg m_i)}}_{l_0(m_i)}</annotation></semantics></math></p>
+<p>El cociente <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><mi>P</mi><mrow><mn>1</mn><mo>−</mo><mi>P</mi></mrow></mfrac><annotation encoding="application/x-tex">\frac{P}{1-P}</annotation></semantics></math> se llama <strong>odds</strong> (probabilidad de que ocurra entre probabilidad de que no ocurra), y su logaritmo, <strong>log odds</strong>. La actualización recursiva queda:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>l</mi><mi>t</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>τ</mi><mi>t</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>l</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>l</mi><mn>0</mn></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">\boxed{l_t(m_i) = \tau_t(m_i) + l_{t-1}(m_i) + l_0(m_i)}</annotation></semantics></math></p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Término</th>
+<th>Qué es</th>
+<th>Cómo se obtiene</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>l</mi><mi>t</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">l_t(m_i)</annotation></semantics></math></td>
+<td>Log odds de la celda <strong>después</strong> de la medida <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math></td>
+<td>La suma</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mi>t</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\tau_t(m_i)</annotation></semantics></math></td>
+<td><strong>Evidencia nueva</strong> que aporta la medida <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math></td>
+<td>Del modelo inverso: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mfrac><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>z</mi><mi>t</mi></msub><mo>,</mo><msub><mi>x</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mn>1</mn><mo>−</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>z</mi><mi>t</mi></msub><mo>,</mo><msub><mi>x</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">\ln\frac{P(m_i \mid z_t, x_t)}{1 - P(m_i \mid z_t, x_t)}</annotation></semantics></math></td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>l</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">l_{t-1}(m_i)</annotation></semantics></math></td>
+<td>Log odds <strong>anterior</strong></td>
+<td>Lo que ya tenía guardado la celda</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>l</mi><mn>0</mn></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">l_0(m_i)</annotation></semantics></math></td>
+<td>Término del <strong>prior</strong>, constante</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mfrac><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mn>1</mn><mo>−</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">-\ln\frac{P(m_i)}{1-P(m_i)}</annotation></semantics></math>. Con el prior habitual, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">P(m_i) = 0{,}5</annotation></semantics></math>, vale <strong>0</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Ojo con el signo de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>l</mi><mn>0</mn></msub><annotation encoding="application/x-tex">l_0</annotation></semantics></math>.</strong> Las diapositivas meten el signo menos dentro de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>l</mi><mn>0</mn></msub><annotation encoding="application/x-tex">l_0</annotation></semantics></math> y por eso lo <strong>suman</strong>. En Thrun se escribe <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>l</mi><mi>t</mi></msub><mo>=</mo><msub><mi>l</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>τ</mi><mi>t</mi></msub><mo>−</mo><msub><mi>l</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">l_t = l_{t-1} + \tau_t - l_0</annotation></semantics></math> con <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>l</mi><mn>0</mn></msub><mo>=</mo><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mfrac><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mn>1</mn><mo>−</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">l_0 = \ln\frac{P(m)}{1 - P(m)}</annotation></semantics></math>. Es lo mismo. Con prior 0,5 da igual, porque <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>l</mi><mn>0</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">l_0 = 0</annotation></semantics></math>.</p>
+<p><strong>Por qué log odds (la pregunta conceptual más probable del tema):</strong></p>
+<ul>
+<li><strong>Se cancelan los factores de escala</strong> que no se sabían calcular.</li>
+<li><strong>Actualizar es sumar:</strong> cada medida <strong>acumula</strong> su evidencia <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mi>t</mi></msub><annotation encoding="application/x-tex">\tau_t</annotation></semantics></math>. Es rápido y numéricamente estable.</li>
+<li><strong>No se satura.</strong> La probabilidad vive en <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0, 1)</annotation></semantics></math> y, cerca de 0 o de 1, se queda «pegada»: hace falta muchísima evidencia para moverla. El log odds vive en <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mi>∞</mi><mo>,</mo><mi>+</mi><mi>∞</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-\infty, +\infty)</annotation></semantics></math>, así que siempre puede seguir subiendo o bajando. Si un obstáculo desaparece, unas cuantas observaciones de «libre» devuelven la celda a valores negativos.</li>
+<li>El signo dice qué opina la celda: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>l</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">l &gt; 0</annotation></semantics></math> → más probable ocupada; <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>l</mi><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">l &lt; 0</annotation></semantics></math> → más probable libre; <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>l</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">l = 0</annotation></semantics></math> → <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">P = 0{,}5</annotation></semantics></math>, no se sabe.</li>
+</ul>
+<p>Por tanto, lo que aporta el log odds es la <strong>probabilidad relativa de ocupación</strong> (ocupada frente a libre), en una escala en la que las evidencias se suman.</p>
+</section>
+<section id="66-recuperar-la-probabilidad" class="level3">
+<h3>6.6. Recuperar la probabilidad</h3>
+<p>Para pintar el mapa o decidir si una celda está ocupada hay que volver a la probabilidad. Despejando <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math> de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>l</mi><mo>=</mo><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mfrac><mi>P</mi><mrow><mn>1</mn><mo>−</mo><mi>P</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">l = \ln\frac{P}{1-P}</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><msub><mi>l</mi><mi>t</mi></msub></msup><mo>=</mo><mfrac><mi>P</mi><mrow><mn>1</mn><mo>−</mo><mi>P</mi></mrow></mfrac><mspace width="0.278em"></mspace><mo>⇒</mo><mspace width="0.278em"></mspace><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo>,</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><msup><mi>e</mi><mrow><msub><mi>l</mi><mi>t</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></msup><mrow><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><msub><mi>l</mi><mi>t</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></msup></mrow></mfrac><mo>=</mo><mn>1</mn><mo>−</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><msub><mi>l</mi><mi>t</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></msup></mrow></mfrac></mrow><annotation encoding="application/x-tex">e^{l_t} = \frac{P}{1-P} \;\Rightarrow\; P(m_i \mid z_{1:t}, x_{1:t}) = \frac{e^{l_t(m_i)}}{1 + e^{l_t(m_i)}} = 1 - \frac{1}{1 + e^{l_t(m_i)}}</annotation></semantics></math></p>
+<p>Es la función <strong>sigmoide</strong>: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>l</mi><mo>=</mo><mn>0</mn><mo>→</mo><mi>P</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">l = 0 \to P = 0{,}5</annotation></semantics></math>; <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>l</mi><mo>→</mo><mi>+</mi><mi>∞</mi><mo>→</mo><mi>P</mi><mo>→</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">l \to +\infty \to P \to 1</annotation></semantics></math>; <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>l</mi><mo>→</mo><mi>−</mi><mi>∞</mi><mo>→</mo><mi>P</mi><mo>→</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">l \to -\infty \to P \to 0</annotation></semantics></math>.</p>
+</section>
+<section id="67-los-valores-a-lo-largo-de-un-haz" class="level3">
+<h3>6.7. Los valores a lo largo de un haz</h3>
+<figure>
+<img src="../../Teoria/Parcial-3/L6-Mapping/img/12_log_odds_haz.png" alt="Modelo inverso a lo largo de un haz y su evidencia en log odds" />
+<figcaption aria-hidden="true">Modelo inverso a lo largo de un haz y su evidencia en log odds</figcaption>
+</figure>
+<p>Con los valores del modelo inverso de las diapositivas, la evidencia <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mi>t</mi></msub><annotation encoding="application/x-tex">\tau_t</annotation></semantics></math> de cada tramo del haz es:</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Tramo del haz</th>
+<th><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>z</mi><mi>t</mi></msub><mo>,</mo><msub><mi>x</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(m_i \mid z_t, x_t)</annotation></semantics></math></th>
+<th><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mi>t</mi></msub><mo>=</mo><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mfrac><mi>P</mi><mrow><mn>1</mn><mo>−</mo><mi>P</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">\tau_t = \ln\frac{P}{1-P}</annotation></semantics></math></th>
+<th>Efecto en la celda</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Antes del impacto</td>
+<td>0,3</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mfrac><mrow><mn>0</mn><mo>,</mo><mn>3</mn></mrow><mrow><mn>0</mn><mo>,</mo><mn>7</mn></mrow></mfrac><mo>=</mo><mi>−</mi><mn>0</mn><mo>,</mo><mn>85</mn></mrow><annotation encoding="application/x-tex">\ln\frac{0{,}3}{0{,}7} = -0{,}85</annotation></semantics></math></td>
+<td>Baja: <strong>más libre</strong></td>
+</tr>
+<tr>
+<td>En el impacto</td>
+<td>0,9</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mfrac><mrow><mn>0</mn><mo>,</mo><mn>9</mn></mrow><mrow><mn>0</mn><mo>,</mo><mn>1</mn></mrow></mfrac><mo>=</mo><mi>+</mi><mn>2</mn><mo>,</mo><mn>19</mn></mrow><annotation encoding="application/x-tex">\ln\frac{0{,}9}{0{,}1} = +2{,}19</annotation></semantics></math></td>
+<td>Sube: <strong>más ocupada</strong></td>
+</tr>
+<tr>
+<td>Más allá</td>
+<td>0,5</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mfrac><mrow><mn>0</mn><mo>,</mo><mn>5</mn></mrow><mrow><mn>0</mn><mo>,</mo><mn>5</mn></mrow></mfrac><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\ln\frac{0{,}5}{0{,}5} = 0</annotation></semantics></math></td>
+<td><strong>No cambia</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Ejemplo para fijar la idea.</strong> Una celda empieza con <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>l</mi><mn>0</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">l_0 = 0</annotation></semantics></math> (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">P = 0{,}5</annotation></semantics></math>) y dos haces impactan en ella: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>l</mi><mo>=</mo><mn>0</mn><mo>+</mo><mn>2</mn><mo>,</mo><mn>19</mn><mo>+</mo><mn>2</mn><mo>,</mo><mn>19</mn><mo>=</mo><mn>4</mn><mo>,</mo><mn>38</mn></mrow><annotation encoding="application/x-tex">l = 0 + 2{,}19 + 2{,}19 = 4{,}38</annotation></semantics></math>. Su probabilidad es <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>1</mn><mo>−</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mn>4</mn><mo>,</mo><mn>38</mn></mrow></msup></mrow></mfrac><mo>≈</mo><mn>0</mn><mo>,</mo><mn>988</mn></mrow><annotation encoding="application/x-tex">P = 1 - \frac{1}{1 + e^{4{,}38}} \approx 0{,}988</annotation></semantics></math>. Si después un haz la atraviesa, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>l</mi><mo>=</mo><mn>4</mn><mo>,</mo><mn>38</mn><mo>−</mo><mn>0</mn><mo>,</mo><mn>85</mn><mo>=</mo><mn>3</mn><mo>,</mo><mn>53</mn></mrow><annotation encoding="application/x-tex">l = 4{,}38 - 0{,}85 = 3{,}53</annotation></semantics></math> (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>≈</mo><mn>0</mn><mo>,</mo><mn>97</mn></mrow><annotation encoding="application/x-tex">P \approx 0{,}97</annotation></semantics></math>): sigue pareciendo ocupada, pero algo menos.</p>
+<p>Lo esencial: <strong>solo <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mi>t</mi></msub><annotation encoding="application/x-tex">\tau_t</annotation></semantics></math> se calcula a partir de la medida nueva</strong>; el resto es lo que ya había. Y solo se actualizan las celdas <strong>a lo largo de cada haz</strong>.</p>
+</section>
+<section id="68-rejilla-de-ocupación-frente-a-mapa-de-puntos" class="level3">
+<h3>6.8. Rejilla de ocupación frente a mapa de puntos</h3>
+<figure>
+<img src="../../Teoria/Parcial-3/L6-Mapping/img/13_ogm_vs_puntos.png" alt="Rejilla de ocupación y el mapa de puntos que sale al umbralizarla" />
+<figcaption aria-hidden="true">Rejilla de ocupación y el mapa de puntos que sale al umbralizarla</figcaption>
+</figure>
+<p>Un <strong>mapa de puntos</strong> guarda solo dónde hay obstáculos: se obtiene, por ejemplo, quedándose con las celdas con <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo>,</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>&gt;</mo><mi>T</mi></mrow><annotation encoding="application/x-tex">P(m_i \mid z_{1:t}, x_{1:t}) &gt; T</annotation></semantics></math> (un umbral). Al hacerlo se pierde información:</p>
+<ul>
+<li>En la <strong>rejilla</strong> se distingue el <strong>espacio libre</strong> (blanco: el láser lo atravesó) del <strong>no observado</strong> (gris: nadie sabe qué hay).</li>
+<li>En el <strong>mapa de puntos</strong> las dos cosas son «ausencia de punto»: <strong>no se pueden distinguir</strong>.</li>
+</ul>
+<p>Esta diferencia importa para navegar: un planificador puede ir por el espacio libre, pero no debería meterse en el no observado.</p>
+<hr />
+</section>
+</section>
+<section id="7-resumen-comparativo" class="level2">
+<h2>7. Resumen comparativo</h2>
+<figure>
+<img src="../../Teoria/Parcial-3/L6-Mapping/img/14_resumen_mapping.png" alt="Resumen del tema: mapas de landmarks y rejillas de ocupación" />
+<figcaption aria-hidden="true">Resumen del tema: mapas de landmarks y rejillas de ocupación</figcaption>
+</figure>
+<p><strong>Objetivo común:</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>𝐦</mi><mo>∣</mo><mi>𝐳</mi><mo>,</mo><mi>𝐱</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(\mathbf{m} \mid \mathbf{z}, \mathbf{x})</annotation></semantics></math>, el mapa a partir de las medidas y de las poses conocidas.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th><strong>Mapas de landmarks</strong></th>
+<th><strong>Rejillas de ocupación</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qué es el mapa</td>
+<td>Lista de landmarks con posición (y descriptor)</td>
+<td>Rejilla de celdas binarias</td>
+</tr>
+<tr>
+<td>Qué se estima</td>
+<td>La posición <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x, y)</annotation></semantics></math> de cada landmark (con asociación de datos conocida)</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn><mo>∣</mo><msub><mi>𝐳</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo>,</mo><msub><mi>𝐱</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(m_i = 1 \mid \mathbf{z}_{1:t}, \mathbf{x}_{1:t})</annotation></semantics></math> de cada celda</td>
+</tr>
+<tr>
+<td>Cómo</td>
+<td><strong>LS</strong> (por lotes) o <strong>EKF</strong> (recursivo)</td>
+<td><strong>Log odds</strong> recursivo: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>l</mi><mi>t</mi></msub><mo>=</mo><msub><mi>τ</mi><mi>t</mi></msub><mo>+</mo><msub><mi>l</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>l</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">l_t = \tau_t + l_{t-1} + l_0</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>Independencia</td>
+<td>Entre landmarks</td>
+<td>Entre celdas</td>
+</tr>
+<tr>
+<td>Sensores típicos</td>
+<td>Cámaras, balizas, WiFi</td>
+<td>Láser, sonar</td>
+</tr>
+</tbody>
+</table>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th><strong>Mínimos cuadrados</strong></th>
+<th><strong>EKF</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tipo</td>
+<td>Por lotes: todas las medidas a la vez</td>
+<td>Recursivo: medida a medida</td>
+</tr>
+<tr>
+<td>No linealidad</td>
+<td>Gauss-Newton (iterando)</td>
+<td>Jacobiano <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mi>k</mi></msub><annotation encoding="application/x-tex">H_k</annotation></semantics></math> en cada corrección</td>
+</tr>
+<tr>
+<td>Información previa</td>
+<td>No (MLE)</td>
+<td>Sí (posterior anterior = prior)</td>
+</tr>
+<tr>
+<td>Predicción</td>
+<td>No aplica</td>
+<td>Trivial: el mapa no se mueve</td>
+</tr>
+</tbody>
+</table>
+<hr />
+</section>
+<section id="8-ideas-clave-y-fórmulas-que-hay-que-saber" class="level2">
+<h2>8. Ideas clave y fórmulas que hay que saber</h2>
+<p><strong>Las fórmulas sencillas (y repetidas):</strong></p>
+<ul>
+<li><strong>Landmark en el marco global:</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐦</mi><mo>=</mo><msub><mi>𝐱</mi><mi>v</mi></msub><mo>⊕</mo><msub><mi>𝐳</mi><mi>c</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">[</mo><msub><mi>x</mi><mi>v</mi></msub><mo>+</mo><mi>r</mi><mrow><mi mathvariant="normal">cos</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>θ</mi><mi>v</mi></msub><mo>+</mo><mi>α</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="0.278em"></mspace><msub><mi>y</mi><mi>v</mi></msub><mo>+</mo><mi>r</mi><mrow><mi mathvariant="normal">sin</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>θ</mi><mi>v</mi></msub><mo>+</mo><mi>α</mi><mo stretchy="false" form="postfix">)</mo><msup><mo stretchy="false" form="postfix">]</mo><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf{m} = \mathbf{x}_v \oplus \mathbf{z}_c = [x_v + r\cos(\theta_v + \alpha),\; y_v + r\sin(\theta_v + \alpha)]^T</annotation></semantics></math>.</li>
+<li><strong>Fusión de dos medidas en 1D:</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>m</mi><mo accent="true">̂</mo></mover><mo>=</mo><mstyle displaystyle="true"><mfrac><mrow><msubsup><mi>σ</mi><mn>2</mn><mn>2</mn></msubsup><msubsup><mi>z</mi><mn>1</mn><mo>′</mo></msubsup><mo>+</mo><msubsup><mi>σ</mi><mn>1</mn><mn>2</mn></msubsup><msubsup><mi>z</mi><mn>2</mn><mo>′</mo></msubsup></mrow><mrow><msubsup><mi>σ</mi><mn>1</mn><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>σ</mi><mn>2</mn><mn>2</mn></msubsup></mrow></mfrac></mstyle></mrow><annotation encoding="application/x-tex">\hat m = \dfrac{\sigma_2^2 z&#39;_1 + \sigma_1^2 z&#39;_2}{\sigma_1^2 + \sigma_2^2}</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mspace width="0.278em"></mspace><msubsup><mi>σ</mi><mover><mi>m</mi><mo accent="true">̂</mo></mover><mn>2</mn></msubsup><mo>=</mo><mstyle displaystyle="true"><mfrac><mrow><msubsup><mi>σ</mi><mn>1</mn><mn>2</mn></msubsup><msubsup><mi>σ</mi><mn>2</mn><mn>2</mn></msubsup></mrow><mrow><msubsup><mi>σ</mi><mn>1</mn><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>σ</mi><mn>2</mn><mn>2</mn></msubsup></mrow></mfrac></mstyle></mrow><annotation encoding="application/x-tex">\;\sigma_{\hat m}^2 = \dfrac{\sigma_1^2\sigma_2^2}{\sigma_1^2 + \sigma_2^2}</annotation></semantics></math>; con <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> iguales, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>σ</mi><mn>2</mn></msup><mi>/</mi><mi>N</mi></mrow><annotation encoding="application/x-tex">\sigma^2/N</annotation></semantics></math>.</li>
+<li><strong>Log odds:</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>l</mi><mo>=</mo><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mfrac><mi>P</mi><mrow><mn>1</mn><mo>−</mo><mi>P</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">l = \ln\frac{P}{1-P}</annotation></semantics></math>; <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mspace width="0.278em"></mspace><msub><mi>l</mi><mi>t</mi></msub><mo>=</mo><msub><mi>τ</mi><mi>t</mi></msub><mo>+</mo><msub><mi>l</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>l</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">\;l_t = \tau_t + l_{t-1} + l_0</annotation></semantics></math>; <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mspace width="0.278em"></mspace><mi>P</mi><mo>=</mo><mn>1</mn><mo>−</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><msup><mi>e</mi><mi>l</mi></msup></mrow></mfrac></mrow><annotation encoding="application/x-tex">\;P = 1 - \frac{1}{1+e^{l}}</annotation></semantics></math>. Valores: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>5</mn><mo>↔</mo><mi>l</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">P = 0{,}5 \leftrightarrow l = 0</annotation></semantics></math>; <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>9</mn><mo>→</mo><mn>2</mn><mo>,</mo><mn>19</mn></mrow><annotation encoding="application/x-tex">0{,}9 \to 2{,}19</annotation></semantics></math>; <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>3</mn><mo>→</mo><mi>−</mi><mn>0</mn><mo>,</mo><mn>85</mn></mrow><annotation encoding="application/x-tex">0{,}3 \to -0{,}85</annotation></semantics></math>.</li>
+</ul>
+<p><strong>Las ideas:</strong></p>
+<ol type="1">
+<li>Mapping = estimar el mapa <strong>con las poses conocidas</strong>. No hay modelo de movimiento.</li>
+<li>Landmarks: disperso, para sensores que identifican. Rejilla: denso, para sensores de haces. Topológico: grafo de lugares. Semántico: regiones con significado.</li>
+<li>Mínimos cuadrados = MLE con ruido gaussiano. Lineal: fórmula cerrada. No lineal: <strong>Gauss-Newton</strong>.</li>
+<li>Fusionar medidas independientes <strong>reduce siempre la varianza</strong>; la estimación queda <strong>más cerca de la medida más precisa</strong>.</li>
+<li>EKF de mapping: <strong>sin predicción</strong> (mapa estático), landmarks <strong>independientes</strong>, covarianza <strong>diagonal por bloques</strong>. Un landmark nuevo <strong>amplía</strong> el estado y la covarianza sin correlaciones cruzadas. Re-observar <strong>reduce</strong> la incertidumbre.</li>
+<li>Rejilla: celdas <strong>binarias e independientes</strong>; prior 0,5 = <strong>no observado</strong>; el <strong>modelo inverso</strong> reparte la evidencia de un haz (libre antes, ocupada en el extremo, nada después).</li>
+<li>Log odds: los factores de escala se cancelan, actualizar es <strong>sumar</strong> y <strong>no se satura</strong>.</li>
+<li>Una rejilla distingue <strong>libre de no observado</strong>; un mapa de puntos, no.</li>
+</ol>
+<hr />
+</section>
+<section id="9-trampas-típicas-del-test" class="level2">
+<h2>9. Trampas típicas del test</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Afirmación</th>
+<th>¿Correcta?</th>
+<th>Por qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>«En el EKF de mapping, la predicción aumenta la incertidumbre del mapa»</td>
+<td><strong>No</strong></td>
+<td>No hay predicción: el mapa es estático y <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>P</mi><mo accent="true">‾</mo></mover><mo>=</mo><mi>P</mi></mrow><annotation encoding="application/x-tex">\bar P = P</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>«El vector de estado del EKF de mapping tiene tamaño fijo»</td>
+<td><strong>No</strong></td>
+<td>Crece 2 componentes con cada landmark nuevo</td>
+</tr>
+<tr>
+<td>«La covarianza de un mapa 2D de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> landmarks es <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>×</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">n \times n</annotation></semantics></math>»</td>
+<td><strong>No</strong></td>
+<td>Es <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>n</mi><mo>×</mo><mn>2</mn><mi>n</mi></mrow><annotation encoding="application/x-tex">2n \times 2n</annotation></semantics></math> (2 coordenadas por landmark)</td>
+</tr>
+<tr>
+<td>«Cuando solo se ven landmarks ya conocidos, la covarianza no cambia»</td>
+<td><strong>No</strong></td>
+<td>Cambia: la corrección la reduce</td>
+</tr>
+<tr>
+<td>«La incertidumbre de un landmark siempre es ≥ la del sensor»</td>
+<td><strong>No</strong></td>
+<td>Con varias observaciones baja de la del sensor</td>
+</tr>
+<tr>
+<td>«Al actualizar un landmark, su media puede tener más error»</td>
+<td><strong>Sí</strong></td>
+<td>Una medida mala puede desplazarlo; la covarianza baja igualmente</td>
+</tr>
+<tr>
+<td>«Un sensor muy ruidoso nunca da un mapa preciso»</td>
+<td><strong>No</strong></td>
+<td>Con suficientes observaciones, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>σ</mi><mn>2</mn></msup><mi>/</mi><mi>N</mi></mrow><annotation encoding="application/x-tex">\sigma^2/N</annotation></semantics></math> se hace pequeño</td>
+</tr>
+<tr>
+<td>«Las celdas de la rejilla empiezan ocupadas»</td>
+<td><strong>No</strong></td>
+<td>Empiezan con <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">P = 0{,}5</annotation></semantics></math>: no observadas</td>
+</tr>
+<tr>
+<td>«Una celda con <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">ocupada</mtext><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">P(\text{ocupada}) = 0</annotation></semantics></math> es espacio desconocido»</td>
+<td><strong>No</strong></td>
+<td>Es espacio <strong>libre</strong>. Desconocido es <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">P = 0{,}5</annotation></semantics></math> (gris)</td>
+</tr>
+<tr>
+<td>«Las celdas más allá del impacto se marcan como libres»</td>
+<td><strong>No</strong></td>
+<td>No reciben información (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\tau = 0</annotation></semantics></math>)</td>
+</tr>
+<tr>
+<td>«El log odds se usa porque es más preciso que la probabilidad»</td>
+<td><strong>No exactamente</strong></td>
+<td>Se usa porque cancela los factores de escala, convierte la actualización en una suma y no se satura</td>
+</tr>
+<tr>
+<td>«Un mapa de puntos distingue libre de no observado»</td>
+<td><strong>No</strong></td>
+<td>Solo la rejilla lo distingue</td>
+</tr>
+<tr>
+<td>«Mínimos cuadrados es recursivo»</td>
+<td><strong>No</strong></td>
+<td>Es por lotes; el recursivo es el (E)KF</td>
+</tr>
+<tr>
+<td>«Con 3 observaciones range-bearing, el error de LS tiene dimensión 3»</td>
+<td><strong>No</strong></td>
+<td>Tiene dimensión 6 (2 por observación); sería 3 con un sensor solo de bearing</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+</article><section class="related"><span class="overline">APLICA LO APRENDIDO</span><h2>Guías de prácticas</h2><p>El test incluye preguntas de estas prácticas. Aquí puedes estudiar el procedimiento completo.</p><div class="related-grid"><a class="related-card" href="P6.3_Occupancy_grid_mapping.html"><span>P6.3 · PRÁCTICA</span><strong>Rejilla de ocupación</strong><small>Leer guía web <span aria-hidden="true">↗</span></small></a></div></section><div class="end-link"><span>Fin de esta guía</span><div class="end-actions"><button type="button" class="button subtle study-check" data-roadmap-key="robotica-ruta-parcial3-v1" data-step="study:L6" aria-pressed="false">Marcar como estudiado</button><a href="index.html?lesson=L6#filters">Ahora, ponte a prueba <span aria-hidden="true">→</span></a></div></div></div></div>
+    </div>
+  </main>
+  <footer><div class="wrap"><span>ROBO<span>TEST</span> / L6</span><span>Apuntes completos · Fórmulas en MathML · Funcionamiento sin conexión</span></div></footer>
+  <a class="back-top" href="#hero-title" aria-label="Volver arriba">↑</a>
+</body>
+</html>

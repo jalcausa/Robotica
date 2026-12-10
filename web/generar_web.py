@@ -159,6 +159,42 @@ PARCIALES = [
             },
         ],
     },
+    {
+        "key": "parcial3",
+        "label": "Parcial 3",
+        "exams_query": "source=past",
+        "quiz_by_page": True,
+        "roadmap": True,
+        "lessons": [
+            {
+                "key": "L6",
+                "source": TEORIA / "Parcial-3/L6-Mapping/Resumen_L6_Mapping.md",
+                "title": "Construcción de mapas",
+                "subtitle": "Tipos de mapas, mapas de landmarks con mínimos cuadrados y EKF, y rejillas de ocupación con log odds.",
+            },
+            {
+                "key": "L7",
+                "source": TEORIA / "Parcial-3/L7-SLAM/Resumen_L7_SLAM.md",
+                "title": "SLAM",
+                "subtitle": "Full y Online SLAM, EKF-SLAM, grafos de factores y de poses, cierres de bucle y outliers.",
+            },
+            {
+                "key": "L8",
+                "source": TEORIA / "Parcial-3/L8-Motion-planning/Resumen_L8_Planificacion_Movimiento.md",
+                "title": "Planificación del movimiento",
+                "subtitle": "C-space, planificación global (visibilidad, Voronoi, celdas, PRM, A*) y local (campos potenciales, rollout, DWA).",
+            },
+        ],
+        "guides": [
+            {
+                "key": "P6.3",
+                "lesson": "L6",
+                "source": TEORIA / "Parcial-3/Guias_practicas/P6.3_Occupancy_grid_mapping.md",
+                "title": "Rejilla de ocupación",
+                "subtitle": "Práctica 6.3: extremos de los haces, Bresenham, modelo inverso y log odds, ejercicio a ejercicio.",
+            },
+        ],
+    },
 ]
 
 

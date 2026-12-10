@@ -1,0 +1,961 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>L8 · Planificación del movimiento | RoboTest</title>
+  <link rel="stylesheet" href="../assets/robotest.css?v=83d15755">
+  <link rel="stylesheet" href="../assets/resumenes.css?v=cd58c869">
+  <link rel="stylesheet" href="../assets/nav.css?v=18b8bd23">
+  <script src="../assets/resumenes.js?v=5ba61f92" defer></script>
+  <script src="../assets/nav.js?v=bd1b1ac3" defer></script>
+</head>
+<body>
+  <div id="reading-progress" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="RoboTest, volver al inicio"><span class="brand-mark">R<span></span></span> ROBO<span>TEST</span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Menú <span aria-hidden="true">☰</span></button><nav id="main-nav" aria-label="Navegación principal"><a href="../../index.html">Inicio</a><a href="index.html#ruta">Ruta</a><a href="index.html#guia">Qué estudiar</a><a href="Resumen_L6_Mapping.html">L6</a><a href="Resumen_L7_SLAM.html">L7</a><a href="Resumen_L8_Planificacion_Movimiento.html" aria-current=page>L8</a><details class="nav-drop"><summary>Prácticas</summary><div class="nav-drop-menu"><a href="P6.3_Occupancy_grid_mapping.html"><b>P6.3</b>Rejilla de ocupación</a></div></details><a href="index.html?source=past#filters">Exámenes anteriores</a><a href="index.html#filters">Test</a></nav>
+  </header>
+  <main>
+    <section class="hero lesson-hero" aria-labelledby="hero-title">
+      <div class="hero-inner">
+        <div class="eyebrow"><span class="status-dot"></span> PARCIAL 3 · L8 · RESUMEN DE LA LECCIÓN</div>
+        <h1 id="hero-title">Planificación del movimiento<span class="hero-period">.</span></h1>
+        <p>C-space, planificación global (visibilidad, Voronoi, celdas, PRM, A*) y local (campos potenciales, rollout, DWA).</p>
+        <div class="hero-actions"><a class="button primary" href="#apuntes">Empezar a leer <span aria-hidden="true">↘</span></a><button type="button" class="button subtle study-check" data-roadmap-key="robotica-ruta-parcial3-v1" data-step="study:L8" aria-pressed="false">Marcar como estudiado</button><a class="button subtle" href="index.html?lesson=L8#filters">Practicar el tema</a></div>
+        <div class="lesson-facts"><span>8 bloques de lectura</span><span>138 fórmulas renderizadas</span><span>Sin conexión</span></div>
+      </div>
+      <div class="hero-art" aria-hidden="true"><div class="grid-plane"></div><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="robot-icon"><span class="eye"></span><span class="eye"></span></div><div class="beacon beacon-a"></div><div class="beacon beacon-b"></div><span class="art-label label-a">SENSE</span><span class="art-label label-b">PLAN</span><span class="art-label label-c">ACT</span></div>
+    </section>
+    <div class="reading-wrap" id="apuntes">
+      <section id="study-tracker" class="study-tracker" aria-label="Tu progreso" data-roadmap-key="robotica-ruta-parcial3-v1" data-page="L8" data-minutes="55" data-route-url="index.html#ruta" data-companions-title="Prácticas de L8" data-companions="[]"></section>
+      <div class="reading-intro"><div><span class="overline">L8 / LECTURA</span><h2>Todo el contenido, mejor organizado.</h2><p>Índice navegable, secciones cortas y fórmulas legibles. El contenido del apunte original se mantiene íntegro.</p></div><a class="original-link" href="../../Teoria/Parcial-3/L8-Motion-planning/Resumen_L8_Planificacion_Movimiento.md">Ver Markdown original ↗</a></div>
+      <details class="mobile-toc"><summary>Índice de contenidos <span aria-hidden="true">⌄</span></summary><nav class="toc-items" aria-label="Apartados de la página"><details class="toc-chapter" open><summary><span class="toc-number">·</span><span>Contenidos de la lección</span></summary><div class="toc-links"><a href="#contenidos-de-la-lección">Ir al bloque</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">01</span><span>Introducción</span></summary><div class="toc-links"><a href="#1-introducción">Ir al bloque</a><a href="#11-qué-falta">1.1. Qué falta</a><a href="#12-camino-trayectoria-y-control">1.2. Camino, trayectoria y control</a><a href="#13-el-problema-de-planificación">1.3. El problema de planificación</a><a href="#14-la-arquitectura-de-navegación">1.4. La arquitectura de navegación</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">02</span><span>El espacio de configuraciones (C-space)</span></summary><div class="toc-links"><a href="#2-el-espacio-de-configuraciones-c-space">Ir al bloque</a><a href="#21-por-qué-no-basta-con-el-espacio-de-trabajo">2.1. Por qué no basta con el espacio de trabajo</a><a href="#22-definición">2.2. Definición</a><a href="#23-robot-puntual-y-robot-circular">2.3. Robot puntual y robot circular</a><a href="#24-libre-de-colisiones-no-significa-factible">2.4. Libre de colisiones no significa factible</a><a href="#25-robot-poligonal-la-suma-de-minkowski">2.5. Robot poligonal: la suma de Minkowski</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">03</span><span>Planificación global: el espacio de búsqueda</span></summary><div class="toc-links"><a href="#3-planificación-global-el-espacio-de-búsqueda">Ir al bloque</a><a href="#31-el-proceso-típico">3.1. El proceso típico</a><a href="#32-tres-formas-de-representar-el-espacio">3.2. Tres formas de representar el espacio</a><a href="#33-grafo-de-visibilidad-geometría">3.3. Grafo de visibilidad (geometría)</a><a href="#34-diagrama-de-voronoi-generalizado-geometría">3.4. Diagrama de Voronoi generalizado (geometría)</a><a href="#35-descomposición-en-celdas-rejilla">3.5. Descomposición en celdas (rejilla)</a><a href="#36-mapas-de-carreteras-probabilísticos-prm-muestreo">3.6. Mapas de carreteras probabilísticos, PRM (muestreo)</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">04</span><span>Planificación global: búsqueda del camino óptimo</span></summary><div class="toc-links"><a href="#4-planificación-global-búsqueda-del-camino-óptimo">Ir al bloque</a><a href="#41-el-problema-en-un-grafo">4.1. El problema en un grafo</a><a href="#42-a">4.2. A*</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">05</span><span>Planificación local y navegación reactiva</span></summary><div class="toc-links"><a href="#5-planificación-local-y-navegación-reactiva">Ir al bloque</a><a href="#51-global-frente-a-local">5.1. Global frente a local</a><a href="#52-campos-potenciales-reactivo">5.2. Campos potenciales (reactivo)</a><a href="#53-limitaciones-de-los-campos-potenciales">5.3. Limitaciones de los campos potenciales</a><a href="#54-trajectory-rollout-predictivo">5.4. Trajectory rollout (predictivo)</a><a href="#55-dynamic-window-approach-dwa-predictivo">5.5. Dynamic Window Approach, DWA (predictivo)</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">06</span><span>Conclusiones</span></summary><div class="toc-links"><a href="#6-conclusiones">Ir al bloque</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">07</span><span>Ideas clave</span></summary><div class="toc-links"><a href="#7-ideas-clave">Ir al bloque</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">08</span><span>Trampas típicas del test</span></summary><div class="toc-links"><a href="#8-trampas-típicas-del-test">Ir al bloque</a></div></details></nav></details>
+      <div class="reading-columns"><aside class="toc-sidebar"><div class="toc-box"><span class="overline">EN ESTA PÁGINA</span><p>L8 · 9 bloques</p><nav class="toc-items" aria-label="Apartados de la página"><details class="toc-chapter" open><summary><span class="toc-number">·</span><span>Contenidos de la lección</span></summary><div class="toc-links"><a href="#contenidos-de-la-lección">Ir al bloque</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">01</span><span>Introducción</span></summary><div class="toc-links"><a href="#1-introducción">Ir al bloque</a><a href="#11-qué-falta">1.1. Qué falta</a><a href="#12-camino-trayectoria-y-control">1.2. Camino, trayectoria y control</a><a href="#13-el-problema-de-planificación">1.3. El problema de planificación</a><a href="#14-la-arquitectura-de-navegación">1.4. La arquitectura de navegación</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">02</span><span>El espacio de configuraciones (C-space)</span></summary><div class="toc-links"><a href="#2-el-espacio-de-configuraciones-c-space">Ir al bloque</a><a href="#21-por-qué-no-basta-con-el-espacio-de-trabajo">2.1. Por qué no basta con el espacio de trabajo</a><a href="#22-definición">2.2. Definición</a><a href="#23-robot-puntual-y-robot-circular">2.3. Robot puntual y robot circular</a><a href="#24-libre-de-colisiones-no-significa-factible">2.4. Libre de colisiones no significa factible</a><a href="#25-robot-poligonal-la-suma-de-minkowski">2.5. Robot poligonal: la suma de Minkowski</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">03</span><span>Planificación global: el espacio de búsqueda</span></summary><div class="toc-links"><a href="#3-planificación-global-el-espacio-de-búsqueda">Ir al bloque</a><a href="#31-el-proceso-típico">3.1. El proceso típico</a><a href="#32-tres-formas-de-representar-el-espacio">3.2. Tres formas de representar el espacio</a><a href="#33-grafo-de-visibilidad-geometría">3.3. Grafo de visibilidad (geometría)</a><a href="#34-diagrama-de-voronoi-generalizado-geometría">3.4. Diagrama de Voronoi generalizado (geometría)</a><a href="#35-descomposición-en-celdas-rejilla">3.5. Descomposición en celdas (rejilla)</a><a href="#36-mapas-de-carreteras-probabilísticos-prm-muestreo">3.6. Mapas de carreteras probabilísticos, PRM (muestreo)</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">04</span><span>Planificación global: búsqueda del camino óptimo</span></summary><div class="toc-links"><a href="#4-planificación-global-búsqueda-del-camino-óptimo">Ir al bloque</a><a href="#41-el-problema-en-un-grafo">4.1. El problema en un grafo</a><a href="#42-a">4.2. A*</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">05</span><span>Planificación local y navegación reactiva</span></summary><div class="toc-links"><a href="#5-planificación-local-y-navegación-reactiva">Ir al bloque</a><a href="#51-global-frente-a-local">5.1. Global frente a local</a><a href="#52-campos-potenciales-reactivo">5.2. Campos potenciales (reactivo)</a><a href="#53-limitaciones-de-los-campos-potenciales">5.3. Limitaciones de los campos potenciales</a><a href="#54-trajectory-rollout-predictivo">5.4. Trajectory rollout (predictivo)</a><a href="#55-dynamic-window-approach-dwa-predictivo">5.5. Dynamic Window Approach, DWA (predictivo)</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">06</span><span>Conclusiones</span></summary><div class="toc-links"><a href="#6-conclusiones">Ir al bloque</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">07</span><span>Ideas clave</span></summary><div class="toc-links"><a href="#7-ideas-clave">Ir al bloque</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">08</span><span>Trampas típicas del test</span></summary><div class="toc-links"><a href="#8-trampas-típicas-del-test">Ir al bloque</a></div></details></nav><a class="toc-practice" href="index.html?lesson=L8#filters">Practicar preguntas ↗</a></div></aside><div class="reading-main"><article class="notes-body"><section id="l8--planificación-del-movimiento-motion-planning" class="level1">
+<h1>L8 — Planificación del movimiento (Motion planning)</h1>
+<blockquote>
+<p><strong>Notación usada en estos apuntes:</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐪</mi><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>θ</mi><msup><mo stretchy="false" form="postfix">]</mo><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf{q} = [x, y, \theta]^T</annotation></semantics></math> es una <strong>configuración</strong> (pose) del robot; <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐪</mi><mtext mathvariant="normal">start</mtext></msub><annotation encoding="application/x-tex">\mathbf{q}_{\text{start}}</annotation></semantics></math> y <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐪</mi><mtext mathvariant="normal">goal</mtext></msub><annotation encoding="application/x-tex">\mathbf{q}_{\text{goal}}</annotation></semantics></math>, la inicial y la de destino. <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝒲</mi><annotation encoding="application/x-tex">\mathcal{W}</annotation></semantics></math> es el espacio de trabajo (<em>workspace</em>), <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝒞</mi><annotation encoding="application/x-tex">\mathcal{C}</annotation></semantics></math> el espacio de configuraciones, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝒞</mi><mtext mathvariant="normal">free</mtext></msub><annotation encoding="application/x-tex">\mathcal{C}_{\text{free}}</annotation></semantics></math> la parte libre y <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝒞</mi><mtext mathvariant="normal">obs</mtext></msub><annotation encoding="application/x-tex">\mathcal{C}_{\text{obs}}</annotation></semantics></math> la ocupada. <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>v</mi><mo>,</mo><mi>ω</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(v, \omega)</annotation></semantics></math> son las velocidades lineal y angular que se mandan al robot. <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> es la posición del robot cuando se le trata como un punto (campos potenciales).</p>
+</blockquote>
+<blockquote>
+<p><strong>Cómo estudiar este tema para el examen:</strong> es el tema más <strong>descriptivo</strong> del parcial. Las preguntas de otros años son de este tipo: de qué depende el C-space, qué entra y qué sale de la navegación global y de la local, qué hace un algoritmo reactivo, cómo funcionan los campos potenciales y por qué se atascan, qué diferencia hay entre un grafo de visibilidad y un diagrama de Voronoi, qué hace cada fase de un PRM… Las fórmulas que conviene saber <strong>leer</strong> son <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>g</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>h</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f(n) = g(n) + h(n)</annotation></semantics></math> del A*, las fuerzas de los campos potenciales (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mi>−</mi><mi>∇</mi><mi>U</mi></mrow><annotation encoding="application/x-tex">F = -\nabla U</annotation></semantics></math>) y <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>r</mi></msub><mo>=</mo><msub><mi>V</mi><mi>s</mi></msub><mo>∩</mo><msub><mi>V</mi><mi>a</mi></msub><mo>∩</mo><msub><mi>V</mi><mi>d</mi></msub></mrow><annotation encoding="application/x-tex">V_r = V_s \cap V_a \cap V_d</annotation></semantics></math> del DWA. Al final tienes las <strong>ideas clave</strong> (sección 7) y las <strong>trampas típicas del test</strong> (sección 8).</p>
+</blockquote>
+<blockquote>
+<p><strong>Ruta de estudio recomendada:</strong> lee en orden: primero qué es planificar (1), luego dónde se planifica (el C-space, 2), cómo se busca un camino global (3 y 4) y cómo se sigue localmente (5). Después practica con el <a href="index.html?lesson=L8#filters">test de L8</a>.</p>
+</blockquote>
+<hr />
+<section id="contenidos-de-la-lección" class="level2">
+<h2>Contenidos de la lección</h2>
+<ol type="1">
+<li><strong>Introducción:</strong> planificación de caminos, de trayectorias y control del movimiento; el problema y la arquitectura.</li>
+<li><strong>Espacio de trabajo y espacio de configuraciones (C-space).</strong></li>
+<li><strong>Planificación global: representaciones del espacio de búsqueda:</strong>
+<ul>
+<li>Basadas en geometría: grafo de visibilidad y diagrama de Voronoi.</li>
+<li>Basadas en rejilla: descomposición en celdas.</li>
+<li>Basadas en muestreo: mapas de carreteras probabilísticos (PRM).</li>
+</ul></li>
+<li><strong>Planificación global: búsqueda del camino óptimo (A*).</strong></li>
+<li><strong>Planificación local y navegación reactiva:</strong> campos potenciales, <em>trajectory rollout</em> y <em>Dynamic Window Approach</em> (DWA).</li>
+<li><strong>Conclusiones.</strong></li>
+</ol>
+<hr />
+</section>
+<section id="1-introducción" class="level2">
+<h2>1. Introducción</h2>
+<section id="11-qué-falta" class="level3">
+<h3>1.1. Qué falta</h3>
+<p>Con L6 y L7 el robot ya tiene un <strong>mapa</strong> y sabe <strong>estimar su pose</strong>. ¿Qué le falta?</p>
+<ul>
+<li><strong>Cómo llegar a un destino</strong> → <strong>planificación y navegación</strong> (este tema).</li>
+<li><strong>Cómo integrar y gestionar todas las funciones del robot</strong> (el software) → la <strong>arquitectura de control</strong> (L2).</li>
+</ul>
+</section>
+<section id="12-camino-trayectoria-y-control" class="level3">
+<h3>1.2. Camino, trayectoria y control</h3>
+<figure>
+<img src="../../Teoria/Parcial-3/L8-Motion-planning/img/01_path_vs_trajectory.png" alt="Path planning, trajectory planning y motion control" />
+<figcaption aria-hidden="true">Path planning, trajectory planning y motion control</figcaption>
+</figure>
+<p><strong>Objetivo de la planificación del movimiento:</strong> determinar un movimiento <strong>libre de colisiones</strong> y <strong>factible</strong> para llegar al destino. Se divide en dos niveles, más el control que lo ejecuta:</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th><strong>Planificación de caminos</strong> (<em>path planning</em>)</th>
+<th><strong>Planificación de trayectorias</strong> (<em>trajectory planning</em>)</th>
+<th><strong>Control del movimiento</strong> (<em>motion control</em>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pregunta</td>
+<td><strong>¿Por dónde?</strong></td>
+<td><strong>¿Por dónde y cuándo?</strong></td>
+<td><strong>¿Cómo lo ejecuto?</strong></td>
+</tr>
+<tr>
+<td>Resultado</td>
+<td>Una ruta <strong>geométrica</strong>, sin tiempos</td>
+<td>Un movimiento <strong>con tiempos</strong>, que respeta las restricciones cinemáticas y dinámicas</td>
+<td>Comandos que siguen el camino o la trayectoria usando realimentación</td>
+</tr>
+<tr>
+<td>Forma</td>
+<td>Camino <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐪</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{q}(s)</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">s \in [0, 1]</annotation></semantics></math></td>
+<td>Trayectoria <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐪</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{q}(t)</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mi>T</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">t \in [0, T]</annotation></semantics></math></td>
+<td>Control <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐮</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mi>v</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi>ω</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><msup><mo stretchy="false" form="postfix">]</mo><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf{u}(t) = [v(t), \omega(t)]^T</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table>
+<p>La diferencia clave entre camino y trayectoria: el <strong>camino</strong> se parametriza con un parámetro geométrico <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math> (qué fracción del recorrido llevas); la <strong>trayectoria</strong>, con el <strong>tiempo</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> (dónde debes estar en cada instante).</p>
+</section>
+<section id="13-el-problema-de-planificación" class="level3">
+<h3>1.3. El problema de planificación</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th>Qué es</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Datos: espacio de trabajo</strong> (<em>workspace</em>)</td>
+<td>La <strong>geometría del mundo</strong> y las configuraciones de <strong>inicio y destino</strong></td>
+</tr>
+<tr>
+<td><strong>Datos: modelo del robot</strong></td>
+<td>La <strong>geometría y la cinemática</strong> del robot</td>
+</tr>
+<tr>
+<td><strong>Resultado</strong></td>
+<td>Un camino al destino <strong>libre de colisiones</strong>, <strong>factible</strong> y compatible con la geometría y la cinemática del robot</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="14-la-arquitectura-de-navegación" class="level3">
+<h3>1.4. La arquitectura de navegación</h3>
+<p>El sistema de navegación encadena tres bloques en <strong>lazo cerrado</strong>:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Bloque</th>
+<th>Qué hace</th>
+<th>Entrada → salida</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Planificación del movimiento</strong> (global / local)</td>
+<td>Calcula un movimiento sin colisiones y factible</td>
+<td>Tarea (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐪</mi><mtext mathvariant="normal">start</mtext></msub><mo>,</mo><msub><mi>𝐪</mi><mtext mathvariant="normal">goal</mtext></msub></mrow><annotation encoding="application/x-tex">\mathbf{q}_{\text{start}}, \mathbf{q}_{\text{goal}}</annotation></semantics></math>) y entorno (mapa, obstáculos) → camino <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐪</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{q}(s)</annotation></semantics></math> o trayectoria <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐪</mi><mi>d</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{q}_d(t)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td><strong>Control del movimiento</strong> (seguimiento)</td>
+<td>Genera los comandos para seguir lo planificado</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐪</mi><mi>d</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{q}_d(t)</annotation></semantics></math> → <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐮</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mi>v</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi>ω</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><msup><mo stretchy="false" form="postfix">]</mo><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf{u}(t) = [v(t), \omega(t)]^T</annotation></semantics></math></td>
+</tr>
+<tr>
+<td><strong>Robot</strong></td>
+<td>Ejecuta los comandos y <strong>devuelve su estado actual</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐪</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{q}(t)</annotation></semantics></math> (odometría o localización)</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐮</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{u}(t)</annotation></semantics></math> → <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐪</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{q}(t)</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table>
+<p>Dentro de la planificación hay dos niveles:</p>
+<figure>
+<img src="../../Teoria/Parcial-3/L8-Motion-planning/img/02_arquitectura.png" alt="Arquitectura de planificación: planificador global, planificador local y robot" />
+<figcaption aria-hidden="true">Arquitectura de planificación: planificador global, planificador local y robot</figcaption>
+</figure>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th><strong>Planificador global</strong></th>
+<th><strong>Planificador local / controlador</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qué hace</td>
+<td>Calcula un camino <strong>largo</strong>, hasta el destino, sobre el <strong>mapa global</strong></td>
+<td><strong>Sigue el camino global</strong> esquivando obstáculos cercanos y respetando las restricciones de movimiento</td>
+</tr>
+<tr>
+<td>Entrada</td>
+<td><strong>Mapa global</strong>, pose de destino, pose estimada</td>
+<td>Camino global, <strong>mapa local o datos de los sensores</strong></td>
+</tr>
+<tr>
+<td>Salida</td>
+<td>Camino global</td>
+<td><strong>Comandos <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>v</mi><mo>,</mo><mi>ω</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(v, \omega)</annotation></semantics></math></strong></td>
+</tr>
+<tr>
+<td>Frecuencia</td>
+<td><strong>Baja</strong> (se ejecuta pocas veces; se <strong>replanifica si el camino se bloquea</strong>)</td>
+<td><strong>Alta</strong> (en cada ciclo de control)</td>
+</tr>
+</tbody>
+</table>
+<p>Esta tabla salió en la autoevaluación del campus: <strong>entrada mapa</strong> y <strong>baja frecuencia</strong> → navegación <strong>global</strong>; <strong>entrada observación</strong> y <strong>alta frecuencia</strong> → navegación <strong>local</strong>.</p>
+<hr />
+</section>
+</section>
+<section id="2-el-espacio-de-configuraciones-c-space" class="level2">
+<h2>2. El espacio de configuraciones (C-space)</h2>
+<section id="21-por-qué-no-basta-con-el-espacio-de-trabajo" class="level3">
+<h3>2.1. Por qué no basta con el espacio de trabajo</h3>
+<p>El <strong>espacio de trabajo</strong> (<em>workspace</em>) del robot tiene dos partes:</p>
+<ul>
+<li><strong>Obstáculos:</strong> el espacio ocupado del mundo. El robot no puede tener ahí su destino ni atravesarlos.</li>
+<li><strong>Espacio libre:</strong> el espacio sin obstáculos. Un robot <strong>considerado como un punto</strong> podría pasar por cualquier sitio de él.</li>
+</ul>
+<p><strong>Pero el robot no es un punto.</strong> Un pasillo que deja pasar a un punto puede ser demasiado estrecho para el robot real. Comprobar colisiones con la forma del robot en cada punto del camino es incómodo; la solución es cambiar de espacio.</p>
+</section>
+<section id="22-definición" class="level3">
+<h3>2.2. Definición</h3>
+<ul>
+<li><strong>Espacio de configuraciones</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝒞</mi><annotation encoding="application/x-tex">\mathcal{C}</annotation></semantics></math>: el conjunto de <strong>todas las poses posibles</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐪</mi><annotation encoding="application/x-tex">\mathbf{q}</annotation></semantics></math> del robot.</li>
+<li><strong>C-space libre</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝒞</mi><mtext mathvariant="normal">free</mtext></msub><annotation encoding="application/x-tex">\mathcal{C}_{\text{free}}</annotation></semantics></math>: el conjunto de poses <strong>sin colisión</strong>. Lo determinan <strong>la geometría del robot y los obstáculos del espacio de trabajo</strong>.</li>
+</ul>
+<p>En el C-space <strong>el robot es un punto</strong>, y los obstáculos se «engordan» para compensar (se convierten en <strong>C-obstáculos</strong>). Así, planificar se reduce a buscar un camino de un punto entre <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝒞</mi><mtext mathvariant="normal">free</mtext></msub><annotation encoding="application/x-tex">\mathcal{C}_{\text{free}}</annotation></semantics></math>.</p>
+<p><strong>De qué depende el C-space:</strong> de <strong>la forma del robot</strong> (y de los obstáculos). No depende del tipo de sensor ni de la velocidad del robot. La cinemática (diferencial, tipo coche…) no cambia el C-space, sino <strong>qué caminos dentro de él son factibles</strong> (2.4).</p>
+</section>
+<section id="23-robot-puntual-y-robot-circular" class="level3">
+<h3>2.3. Robot puntual y robot circular</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Robot</th>
+<th>C-space</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Punto</strong> (holonómico, que «vuela» libre)</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝒞</mi><mo>=</mo><mi>𝒲</mi></mrow><annotation encoding="application/x-tex">\mathcal{C} = \mathcal{W}</annotation></semantics></math>: el C-space es el propio espacio de trabajo</td>
+</tr>
+<tr>
+<td><strong>Circular</strong></td>
+<td>Se <strong>expanden los obstáculos con el radio del robot</strong> y el robot se reduce a un punto. <strong>La orientación no importa</strong> (un círculo girado es el mismo círculo), así que el C-space es 2D <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x, y)</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="../../Teoria/Parcial-3/L8-Motion-planning/img/03_cspace_circular.png" alt="Robot circular: expandir los obstáculos con su radio y tratarlo como un punto" />
+<figcaption aria-hidden="true">Robot circular: expandir los obstáculos con su radio y tratarlo como un punto</figcaption>
+</figure>
+<p>En el ejemplo de las diapositivas, al engordar los obstáculos se ve que un hueco que parecía libre <strong>no lo es</strong>, y queda un único camino posible.</p>
+</section>
+<section id="24-libre-de-colisiones-no-significa-factible" class="level3">
+<h3>2.4. Libre de colisiones no significa factible</h3>
+<figure>
+<img src="../../Teoria/Parcial-3/L8-Motion-planning/img/04_no_holonomo.png" alt="Un camino sin colisiones en el C-space que el robot no puede seguir" />
+<figcaption aria-hidden="true">Un camino sin colisiones en el C-space que el robot no puede seguir</figcaption>
+</figure>
+<p><strong>Un camino geométrico libre de colisiones en el C-space no es necesariamente cinemáticamente factible.</strong> Un robot diferencial o tipo coche tiene restricciones <strong>no holonómicas</strong> (no puede moverse de lado): un camino que exige girar en el sitio o desplazarse lateralmente puede no ser ejecutable, aunque no choque con nada.</p>
+</section>
+<section id="25-robot-poligonal-la-suma-de-minkowski" class="level3">
+<h3>2.5. Robot poligonal: la suma de Minkowski</h3>
+<figure>
+<img src="../../Teoria/Parcial-3/L8-Motion-planning/img/05_minkowski.png" alt="Suma de Minkowski: el obstáculo expandido con la forma del robot" />
+<figcaption aria-hidden="true">Suma de Minkowski: el obstáculo expandido con la forma del robot</figcaption>
+</figure>
+<p>Si el robot tiene forma de polígono, los obstáculos se expanden <strong>con la forma del robot</strong>. Esa expansión de una figura plana por otra es la <strong>suma de Minkowski</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>⊕</mo><mi>R</mi></mrow><annotation encoding="application/x-tex">P \oplus R</annotation></semantics></math> (también llamada <strong>dilatación</strong>): se desliza el robot alrededor del obstáculo y se marca todo lo que barre su punto de referencia.</p>
+<p><strong>El problema: depende de la orientación.</strong> Un rectángulo girado 45° barre una forma distinta que uno a 0°. Hay <strong>tantas formas del C-obstáculo como orientaciones</strong>.</p>
+<p><strong>Primera idea: el peor caso.</strong> Expandir el obstáculo con el robot <strong>en todas las orientaciones posibles a la vez</strong> (la unión de todas las expansiones) y luego tratar el robot como un punto. <strong>Problema: es demasiado conservador.</strong> Si el robot controla su orientación, puede haber un camino libre (girándose para pasar por un hueco estrecho) que en el peor caso aparece bloqueado.</p>
+<p><strong>La solución: un C-space 3D.</strong> Se añade la <strong>orientación</strong> a la posición, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐪</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{q} = (x, y, \theta)</annotation></semantics></math>. Cada «rebanada» de altura <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math> contiene el C-obstáculo para esa orientación concreta. Los obstáculos se convierten en <strong>C-obstáculos</strong> cuya forma depende de la orientación, y <strong>el robot vuelve a ser un punto</strong> que se mueve en 3D.</p>
+<figure>
+<img src="../../Teoria/Parcial-3/L8-Motion-planning/img/06_cspace_3d.png" alt="C-space 3D: cada orientación tiene su C-obstáculo" />
+<figcaption aria-hidden="true">C-space 3D: cada orientación tiene su C-obstáculo</figcaption>
+</figure>
+<hr />
+</section>
+</section>
+<section id="3-planificación-global-el-espacio-de-búsqueda" class="level2">
+<h2>3. Planificación global: el espacio de búsqueda</h2>
+<section id="31-el-proceso-típico" class="level3">
+<h3>3.1. El proceso típico</h3>
+<figure>
+<img src="../../Teoria/Parcial-3/L8-Motion-planning/img/07_pipeline.png" alt="Representación del espacio de búsqueda, búsqueda del camino y refinamiento" />
+<figcaption aria-hidden="true">Representación del espacio de búsqueda, búsqueda del camino y refinamiento</figcaption>
+</figure>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Paso</th>
+<th>Qué hace</th>
+<th>Ejemplos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. <strong>Representar el espacio de búsqueda</strong></td>
+<td>Modelar el espacio libre <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝒞</mi><mtext mathvariant="normal">free</mtext></msub><annotation encoding="application/x-tex">\mathcal{C}_{\text{free}}</annotation></semantics></math> de forma que se pueda buscar en él (casi siempre, como un <strong>grafo</strong>)</td>
+<td>Rejillas, grafos de visibilidad, Voronoi, PRM, <em>state lattices</em></td>
+</tr>
+<tr>
+<td>2. <strong>Buscar el camino</strong></td>
+<td>Encontrar un camino (discreto) de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐪</mi><mtext mathvariant="normal">start</mtext></msub><annotation encoding="application/x-tex">\mathbf{q}_{\text{start}}</annotation></semantics></math> a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐪</mi><mtext mathvariant="normal">goal</mtext></msub><annotation encoding="application/x-tex">\mathbf{q}_{\text{goal}}</annotation></semantics></math> en esa representación</td>
+<td>Búsqueda en anchura (BFS), Dijkstra, <strong>A*</strong></td>
+</tr>
+<tr>
+<td>3. <strong>Refinar el camino</strong></td>
+<td>Mejorarlo para poder ejecutarlo</td>
+<td>Suavizado, factibilidad cinemática, generación de trayectoria (con tiempos)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Proceso de planificación:</strong> representación → búsqueda → refinamiento (trayectoria ejecutable).</p>
+</section>
+<section id="32-tres-formas-de-representar-el-espacio" class="level3">
+<h3>3.2. Tres formas de representar el espacio</h3>
+<figure>
+<img src="../../Teoria/Parcial-3/L8-Motion-planning/img/08_tres_representaciones.png" alt="Basadas en geometría, en rejilla y en muestreo" />
+<figcaption aria-hidden="true">Basadas en geometría, en rejilla y en muestreo</figcaption>
+</figure>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Familia</th>
+<th>Idea</th>
+<th>Ejemplos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Basadas en geometría</strong></td>
+<td><strong>Aprovechar la geometría de los obstáculos</strong> (sus vértices, sus bordes)</td>
+<td><strong>Grafos de visibilidad</strong>, <strong>diagramas de Voronoi</strong>, descomposición exacta en celdas</td>
+</tr>
+<tr>
+<td><strong>Basadas en rejilla</strong></td>
+<td><strong>Discretizar</strong> el espacio de búsqueda</td>
+<td><strong>Rejillas de ocupación</strong>, rejillas adaptativas, <em>state lattices</em></td>
+</tr>
+<tr>
+<td><strong>Basadas en muestreo</strong></td>
+<td><strong>Explorar configuraciones muestreadas</strong></td>
+<td><strong>PRM</strong>, RRT, RRT*</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="33-grafo-de-visibilidad-geometría" class="level3">
+<h3>3.3. Grafo de visibilidad (geometría)</h3>
+<figure>
+<img src="../../Teoria/Parcial-3/L8-Motion-planning/img/09_visibilidad.png" alt="Grafo de visibilidad y el camino más corto" />
+<figcaption aria-hidden="true">Grafo de visibilidad y el camino más corto</figcaption>
+</figure>
+<p><strong>Algoritmo:</strong></p>
+<ol type="1">
+<li>Los obstáculos se representan con <strong>polígonos</strong>.</li>
+<li>Los <strong>vértices de los polígonos</strong> (más el inicio y el destino) son los <strong>nodos</strong> del grafo.</li>
+<li>Se unen los vértices que <strong>se ven</strong> entre sí (el segmento que los une no atraviesa ningún obstáculo) → <strong>grafo de visibilidad</strong>.</li>
+</ol>
+<p><strong>Propiedad:</strong> el camino más corto entre dos puntos rodeando polígonos siempre pasa por sus vértices, así que el grafo de visibilidad contiene <strong>el camino más corto</strong>. <strong>Inconveniente:</strong> ese camino <strong>roza los obstáculos</strong> (va de esquina a esquina). En la práctica se combina con un C-space (obstáculos engordados) para no chocar.</p>
+</section>
+<section id="34-diagrama-de-voronoi-generalizado-geometría" class="level3">
+<h3>3.4. Diagrama de Voronoi generalizado (geometría)</h3>
+<figure>
+<img src="../../Teoria/Parcial-3/L8-Motion-planning/img/10_voronoi.png" alt="Diagrama de Voronoi: aristas a igual distancia de los obstáculos" />
+<figcaption aria-hidden="true">Diagrama de Voronoi: aristas a igual distancia de los obstáculos</figcaption>
+</figure>
+<p>El <strong>diagrama de Voronoi</strong> es la partición del espacio en <strong>celdas de Voronoi</strong>: polígonos cuyas <strong>aristas están a igual distancia</strong> de los dos puntos más cercanos.</p>
+<ul>
+<li>Para construirlo se usan <strong>puntos del borde de los obstáculos</strong>.</li>
+<li>Los <strong>nodos</strong> del grafo son los <strong>vértices</strong> de las celdas de Voronoi.</li>
+<li>Las <strong>aristas</strong> del grafo son las <strong>aristas</strong> del diagrama.</li>
+<li><strong>Navegar por esas aristas mantiene la máxima distancia a los obstáculos.</strong></li>
+</ul>
+<p><strong>Visibilidad frente a Voronoi</strong> (comparación típica):</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th>Grafo de visibilidad</th>
+<th>Diagrama de Voronoi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Camino</td>
+<td><strong>El más corto</strong></td>
+<td>Más largo</td>
+</tr>
+<tr>
+<td>Distancia a los obstáculos</td>
+<td><strong>Mínima</strong> (los roza)</td>
+<td><strong>Máxima</strong> (va por el medio)</td>
+</tr>
+<tr>
+<td>Uso</td>
+<td>Cuando importa la longitud</td>
+<td>Cuando importa la <strong>seguridad</strong></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="35-descomposición-en-celdas-rejilla" class="level3">
+<h3>3.5. Descomposición en celdas (rejilla)</h3>
+<figure>
+<img src="../../Teoria/Parcial-3/L8-Motion-planning/img/11_descomposicion_celdas.png" alt="Descomposición en celdas con el mapa de distancias al destino" />
+<figcaption aria-hidden="true">Descomposición en celdas con el mapa de distancias al destino</figcaption>
+</figure>
+<p><strong>Algoritmo:</strong></p>
+<ol type="1">
+<li><strong>Dividir el espacio</strong> en regiones simples y conectadas llamadas <strong>celdas</strong>.</li>
+<li>Determinar qué celdas son <strong>adyacentes</strong> y construir un <strong>grafo de conectividad</strong>, <strong>empezando por el destino</strong>. Cada celda guarda su distancia al destino: es el <strong>mapa de distancias</strong> (<em>distance cell map</em>). El destino vale 0, sus vecinas 1, las vecinas de estas 2, y así sucesivamente.</li>
+<li><strong>Buscar el camino mínimo</strong> en el grafo: desde el inicio, ir siempre a una celda vecina con <strong>menor</strong> distancia hasta llegar a 0.</li>
+</ol>
+<p><strong>Cómo se convierte una rejilla en un grafo:</strong> <strong>cada celda es un nodo</strong> y las <strong>aristas unen celdas adyacentes</strong>. <strong>Las celdas de obstáculo no tienen aristas.</strong></p>
+<figure>
+<img src="../../Teoria/Parcial-3/L8-Motion-planning/img/12_tipos_descomposicion.png" alt="Descomposición exacta, aproximada y adaptativa" />
+<figcaption aria-hidden="true">Descomposición exacta, aproximada y adaptativa</figcaption>
+</figure>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Descomposición</th>
+<th>Idea</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Exacta</strong></td>
+<td>Las celdas siguen exactamente los bordes de los obstáculos (trapecios, por ejemplo)</td>
+</tr>
+<tr>
+<td><strong>Aproximada</strong></td>
+<td>Una rejilla regular, por ejemplo <strong>una rejilla de ocupación</strong> (L6). Una celda parcialmente ocupada se marca como ocupada</td>
+</tr>
+<tr>
+<td><strong>Adaptativa</strong></td>
+<td>Celdas grandes donde todo está libre y celdas pequeñas cerca de los obstáculos (como un <em>quadtree</em>). Ahorra memoria</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="36-mapas-de-carreteras-probabilísticos-prm-muestreo" class="level3">
+<h3>3.6. Mapas de carreteras probabilísticos, PRM (muestreo)</h3>
+<p><strong>La idea de los métodos de muestreo:</strong> elegir poses <strong>válidas</strong> del robot, fijas o aleatorias (los <strong>hitos</strong>, <em>milestones</em>), y unirlas según su <strong>proximidad</strong> para formar un camino navegable. Los hitos se pueden generar:</p>
+<ul>
+<li><strong>A mano</strong> (una persona decide dónde van).</li>
+<li>Por <strong>muestreo probabilístico</strong> (PRM).</li>
+<li>Con <strong>expansión de árboles aleatorios</strong> (RRT, RRT*), que no se ven en este curso.</li>
+</ul>
+<p><strong>PRM</strong> (<em>Probabilistic Road Map</em>): generar <strong>poses aleatorias en el espacio libre</strong> y <strong>conectar</strong> las que forman caminos cortos válidos. La solución depende de:</p>
+<ul>
+<li><strong>Cuántos nodos</strong> (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>) se generan.</li>
+<li><strong>Cuánta conectividad</strong> (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>) se quiere: normalmente los <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> vecinos más cercanos</strong> o todos los vecinos a menos de cierta distancia.</li>
+</ul>
+<p><strong>Tiene dos fases:</strong></p>
+<figure>
+<img src="../../Teoria/Parcial-3/L8-Motion-planning/img/13_prm_construccion.png" alt="Fase de construcción del PRM" />
+<figcaption aria-hidden="true">Fase de construcción del PRM</figcaption>
+</figure>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Fase</th>
+<th>Pasos</th>
+<th>Cuándo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Construcción</strong></td>
+<td>1. <strong>Muestreo aleatorio:</strong> configuraciones sin colisión en <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝒞</mi><mtext mathvariant="normal">free</mtext></msub><annotation encoding="application/x-tex">\mathcal{C}_{\text{free}}</annotation></semantics></math>. 2. <strong>Conectar nodos cercanos</strong> con un planificador local y quedarse <strong>solo con las aristas sin colisión</strong> (las que cortan un obstáculo se descartan)</td>
+<td><strong>Offline</strong>, una vez. El mapa de carreteras sirve para <strong>muchas consultas</strong></td>
+</tr>
+<tr>
+<td><strong>Consulta</strong></td>
+<td>1. <strong>Conectar el inicio y el destino</strong> a nodos cercanos del mapa con conexiones locales sin colisión. 2. <strong>Buscar un camino</strong> en el grafo de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐪</mi><mtext mathvariant="normal">start</mtext></msub><annotation encoding="application/x-tex">\mathbf{q}_{\text{start}}</annotation></semantics></math> a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐪</mi><mtext mathvariant="normal">goal</mtext></msub><annotation encoding="application/x-tex">\mathbf{q}_{\text{goal}}</annotation></semantics></math> (Dijkstra o A*)</td>
+<td><strong>Online</strong>, para cada consulta concreta</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="../../Teoria/Parcial-3/L8-Motion-planning/img/14_prm_consulta.png" alt="Fase de consulta del PRM" />
+<figcaption aria-hidden="true">Fase de consulta del PRM</figcaption>
+</figure>
+<p><strong>Por qué muestrear:</strong> en espacios de muchas dimensiones (por ejemplo, un brazo robótico con 6 articulaciones) una rejilla tendría demasiadas celdas; unas cuantas muestras aleatorias bien conectadas cubren el espacio libre mucho más barato.</p>
+<hr />
+</section>
+</section>
+<section id="4-planificación-global-búsqueda-del-camino-óptimo" class="level2">
+<h2>4. Planificación global: búsqueda del camino óptimo</h2>
+<section id="41-el-problema-en-un-grafo" class="level3">
+<h3>4.1. El problema en un grafo</h3>
+<p>Sea cual sea la representación, al final se tiene un <strong>grafo ponderado</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>V</mi><mo>,</mo><mi>E</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">G = (V, E)</annotation></semantics></math>:</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>: conjunto de <strong>nodos</strong> (configuraciones).</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>E</mi><annotation encoding="application/x-tex">E</annotation></semantics></math>: conjunto de <strong>aristas</strong> con coste <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>n</mi><mi>i</mi></msub><mo>,</mo><msub><mi>n</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">c(n_i, n_j) \geq 0</annotation></semantics></math>.</li>
+</ul>
+<p>El <strong>coste de un camino</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>n</mi><mn>0</mn></msub><mo>,</mo><msub><mi>n</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>n</mi><mi>N</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P = (n_0, n_1, \ldots, n_N)</annotation></semantics></math> es la suma de los costes de sus aristas:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></munderover><mi>c</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>n</mi><mi>i</mi></msub><mo>,</mo><msub><mi>n</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">J(P) = \sum_{i=0}^{N-1} c(n_i, n_{i+1})</annotation></semantics></math></p>
+<p><strong>Objetivo:</strong> encontrar el camino de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>s</mi></msub><annotation encoding="application/x-tex">n_s</annotation></semantics></math> a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>g</mi></msub><annotation encoding="application/x-tex">n_g</annotation></semantics></math> con <strong>mínimo coste acumulado</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">J(P)</annotation></semantics></math>.</p>
+</section>
+<section id="42-a" class="level3">
+<h3>4.2. A*</h3>
+<figure>
+<img src="../../Teoria/Parcial-3/L8-Motion-planning/img/15_a_estrella.png" alt="Algoritmo A*: f = g + h" />
+<figcaption aria-hidden="true">Algoritmo A*: f = g + h</figcaption>
+</figure>
+<p><strong>A*</strong> busca un camino entre dos nodos de un grafo que <strong>minimiza una función de coste</strong>. En cada paso expande el nodo con menor:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>g</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>h</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow></menclose><annotation encoding="application/x-tex">\boxed{f(n) = g(n) + h(n)}</annotation></semantics></math></p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Término</th>
+<th>Qué es</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></td>
+<td>Un nodo del grafo</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">g(n)</annotation></semantics></math></td>
+<td><strong>Coste acumulado</strong> desde el inicio hasta <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>, por el mejor camino encontrado hasta ahora</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">h(n)</annotation></semantics></math></td>
+<td><strong>Heurística</strong>: una estimación de lo que falta hasta el destino. Decide <strong>el orden en que se visitan los nodos</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>A* = Dijkstra cuando <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">h(n) = 0</annotation></semantics></math>.</strong> Sin heurística, A* expande por coste acumulado puro, que es exactamente lo que hace Dijkstra. La heurística (por ejemplo, la distancia en línea recta al destino) <strong>guía la búsqueda hacia el destino</strong> y evita explorar nodos en la dirección contraria. Si la heurística no sobreestima nunca el coste real (es <em>admisible</em>), A* sigue encontrando el camino óptimo.</p>
+<p><strong>Ejemplo de la diapositiva (solo el primer paso).</strong> Desde el inicio hay dos vecinos: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>, con arista de coste 1,5 y <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">h(a) = 4</annotation></semantics></math>, y <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>, con arista de coste 2 y <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo stretchy="false" form="prefix">(</mo><mi>d</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>4</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">h(d) = 4{,}5</annotation></semantics></math>.</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>g</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>h</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn><mo>,</mo><mn>5</mn><mo>+</mo><mn>4</mn><mo>=</mo><mn>5</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">f(a) = g(a) + h(a) = 1{,}5 + 4 = 5{,}5</annotation></semantics></math></li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>d</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>g</mi><mo stretchy="false" form="prefix">(</mo><mi>d</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>h</mi><mo stretchy="false" form="prefix">(</mo><mi>d</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>2</mn><mo>+</mo><mn>4</mn><mo>,</mo><mn>5</mn><mo>=</mo><mn>6</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">f(d) = g(d) + h(d) = 2 + 4{,}5 = 6{,}5</annotation></semantics></math></li>
+</ul>
+<p>Se expande primero <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math></strong>, porque tiene menor <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math>: parece más prometedor teniendo en cuenta lo recorrido y lo que falta.</p>
+<hr />
+</section>
+</section>
+<section id="5-planificación-local-y-navegación-reactiva" class="level2">
+<h2>5. Planificación local y navegación reactiva</h2>
+<section id="51-global-frente-a-local" class="level3">
+<h3>5.1. Global frente a local</h3>
+<p><strong>El planificador global da un camino al destino; la planificación local decide cómo seguirlo con seguridad</strong>, reaccionando a los obstáculos cercanos (que pueden no estar en el mapa: personas, puertas, cajas) y respetando las restricciones de movimiento del robot.</p>
+<figure>
+<img src="../../Teoria/Parcial-3/L8-Motion-planning/img/16_local_planning.png" alt="Navegación reactiva frente a planificación local predictiva" />
+<figcaption aria-hidden="true">Navegación reactiva frente a planificación local predictiva</figcaption>
+</figure>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th><strong>Navegación reactiva</strong></th>
+<th><strong>Planificación local predictiva</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cómo decide</td>
+<td><strong>Respuesta directa</strong> a las observaciones actuales del sensor</td>
+<td>Usa las observaciones actuales, a menudo con un <strong>mapa local</strong> (<em>costmap</em>)</td>
+</tr>
+<tr>
+<td>Predicción</td>
+<td><strong>Normalmente no predice</strong> el movimiento futuro</td>
+<td><strong>Predice y evalúa</strong> movimientos candidatos</td>
+</tr>
+<tr>
+<td>Mapa</td>
+<td><strong>Normalmente no necesita mapa local</strong></td>
+<td>Mapa local</td>
+</tr>
+<tr>
+<td>Salida</td>
+<td>Comandos de velocidad</td>
+<td><strong>El mejor comando de movimiento factible</strong></td>
+</tr>
+<tr>
+<td>Método del tema</td>
+<td><strong>Campos potenciales</strong></td>
+<td><strong><em>Trajectory rollout</em></strong> y <strong>DWA</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Qué hay que saber de un algoritmo reactivo</strong> (pregunta del campus): su salida son <strong>comandos de movimiento</strong> a las ruedas (o velocidades del robot), <strong>no</strong> poses absolutas; <strong>no necesita el mapa</strong> del entorno; y el <strong>campo de visión del sensor sí le afecta</strong>, porque solo reacciona a lo que ve.</p>
+</section>
+<section id="52-campos-potenciales-reactivo" class="level3">
+<h3>5.2. Campos potenciales (reactivo)</h3>
+<p><strong>La idea:</strong></p>
+<ul>
+<li>Se define una <strong>función de potencial (energía)</strong> sobre el espacio libre, con un <strong>mínimo global en el destino</strong> y <strong>máximos en los obstáculos</strong>.</li>
+<li>Un <strong>robot puntual</strong> (sin geometría ni orientación) se mueve hacia configuraciones de <strong>menor energía</strong>, como <strong>una pelota rodando cuesta abajo</strong>.</li>
+<li>Para navegar, el robot aplica una <strong>fuerza proporcional a menos el gradiente</strong> del campo de potencial, que se convierte en un vector de velocidad.</li>
+</ul>
+<p><strong>Algoritmo:</strong></p>
+<ol type="1">
+<li><strong>A partir de la observación (sin mapa)</strong>, se genera la función de potencial <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>U</mi><mrow><mi>a</mi><mi>t</mi><mi>t</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>U</mi><mrow><mi>r</mi><mi>e</mi><mi>p</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">U(p) = U_{att}(p) + U_{rep}(p)</annotation></semantics></math>, donde <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> es la posición del robot.</li>
+<li><strong>Campo de fuerzas:</strong> hay un vector de fuerza en cada posición 2D: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mi>k</mi><mi>∇</mi><mi>U</mi><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mi>k</mi><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>∂</mi><mi>U</mi><mi>/</mi><mi>∂</mi><mi>x</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>∂</mi><mi>U</mi><mi>/</mi><mi>∂</mi><mi>y</mi></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mi>−</mi><mi>k</mi><mi>∇</mi><msub><mi>U</mi><mrow><mi>a</mi><mi>t</mi><mi>t</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>k</mi><mi>∇</mi><msub><mi>U</mi><mrow><mi>r</mi><mi>e</mi><mi>p</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">F(p) = -k\nabla U(p) = -k\begin{bmatrix} \partial U/\partial x \\ \partial U/\partial y \end{bmatrix} = -k\nabla U_{att}(p) - k\nabla U_{rep}(p)</annotation></semantics></math></li>
+<li>Se fija la <strong>velocidad del robot <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>v</mi><mi>x</mi></msub><mo>,</mo><msub><mi>v</mi><mi>y</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(v_x, v_y)</annotation></semantics></math> proporcional a la fuerza</strong> resultante (el robot se trata como un punto que vuela libre).</li>
+<li>Se transforma la velocidad <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>v</mi><mi>x</mi></msub><mo>,</mo><msub><mi>v</mi><mi>y</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(v_x, v_y)</annotation></semantics></math> en <strong>velocidades de las ruedas</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>v</mi><mi>r</mi></msub><mo>,</mo><msub><mi>v</mi><mi>l</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(v_r, v_l)</annotation></semantics></math>. Aquí se tiene en cuenta la <strong>restricción no holonómica</strong>.</li>
+</ol>
+<p><strong>Potencial atractivo:</strong> una función cuadrática de la distancia euclídea al destino.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>U</mi><mrow><mi>a</mi><mi>t</mi><mi>t</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><msub><mi>k</mi><mrow><mi>a</mi><mi>t</mi><mi>t</mi></mrow></msub><mspace width="0.167em"></mspace><msubsup><mi>d</mi><mrow><mi>g</mi><mi>o</mi><mi>a</mi><mi>l</mi></mrow><mn>2</mn></msubsup><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="1.0em"></mspace><msubsup><mi>d</mi><mrow><mi>g</mi><mi>o</mi><mi>a</mi><mi>l</mi></mrow><mn>2</mn></msubsup><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">‖</mo><mi>p</mi><mo>−</mo><msub><mi>p</mi><mrow><mi>g</mi><mi>o</mi><mi>a</mi><mi>l</mi></mrow></msub><mo stretchy="true" form="postfix">‖</mo></mrow><mn>2</mn></msup><mspace width="2.0em"></mspace><mo>⇒</mo><mspace width="2.0em"></mspace><msub><mi>F</mi><mrow><mi>a</mi><mi>t</mi><mi>t</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mi>∇</mi><msub><mi>U</mi><mrow><mi>a</mi><mi>t</mi><mi>t</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><msub><mi>k</mi><mrow><mi>a</mi><mi>t</mi><mi>t</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo>−</mo><msub><mi>p</mi><mrow><mi>g</mi><mi>o</mi><mi>a</mi><mi>l</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">U_{att}(p) = \tfrac{1}{2}k_{att}\, d_{goal}^2(p), \quad d_{goal}^2(p) = \lVert p - p_{goal} \rVert^2 \qquad\Longrightarrow\qquad F_{att}(p) = -\nabla U_{att}(p) = -k_{att}(p - p_{goal})</annotation></semantics></math></p>
+<p>La fuerza atractiva <strong>apunta al destino</strong> y es <strong>proporcional a la distancia</strong>: tira fuerte cuando el robot está lejos y se anula en el destino (converge linealmente hacia <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mrow><mi>g</mi><mi>o</mi><mi>a</mi><mi>l</mi></mrow></msub><annotation encoding="application/x-tex">p_{goal}</annotation></semantics></math>, el mínimo de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>U</mi><mrow><mi>a</mi><mi>t</mi><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">U_{att}</annotation></semantics></math>).</p>
+<p><strong>Potencial repulsivo:</strong> crea una <strong>barrera</strong> alrededor de los obstáculos. <strong>Tiende a infinito</strong> cuando <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> se acerca al obstáculo (es inversamente proporcional a la distancia <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">d(p)</annotation></semantics></math>) y <strong>no influye</strong> si el obstáculo está lejos (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo>&gt;</mo><msub><mi>d</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">d(p) &gt; d_0</annotation></semantics></math>):</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>U</mi><mrow><mi>r</mi><mi>e</mi><mi>p</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><msub><mi>k</mi><mrow><mi>r</mi><mi>e</mi><mi>p</mi></mrow></msub><msup><mrow><mo stretchy="true" form="prefix">(</mo><mstyle displaystyle="true"><mfrac><mn>1</mn><mrow><mi>d</mi><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mstyle><mo>−</mo><mstyle displaystyle="true"><mfrac><mn>1</mn><msub><mi>d</mi><mn>0</mn></msub></mfrac></mstyle><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mtd><mtd columnalign="left" style="text-align: left"><mi>d</mi><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo>≤</mo><msub><mi>d</mi><mn>0</mn></msub></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mn>0</mn></mtd><mtd columnalign="left" style="text-align: left"><mi>d</mi><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo>&gt;</mo><msub><mi>d</mi><mn>0</mn></msub></mtd></mtr></mtable></mrow><mspace width="2.0em"></mspace><msub><mi>F</mi><mrow><mi>r</mi><mi>e</mi><mi>p</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><msub><mi>k</mi><mrow><mi>r</mi><mi>e</mi><mi>p</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mstyle displaystyle="true"><mfrac><mn>1</mn><mrow><mi>d</mi><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mstyle><mo>−</mo><mstyle displaystyle="true"><mfrac><mn>1</mn><msub><mi>d</mi><mn>0</mn></msub></mfrac></mstyle><mo stretchy="true" form="postfix">)</mo></mrow><mstyle displaystyle="true"><mfrac><mn>1</mn><mrow><msup><mi>d</mi><mn>2</mn></msup><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mstyle><mstyle displaystyle="true"><mfrac><mrow><mi>p</mi><mo>−</mo><msub><mi>p</mi><mrow><mi>o</mi><mi>b</mi><mi>j</mi></mrow></msub></mrow><mrow><mi>d</mi><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mstyle></mtd><mtd columnalign="left" style="text-align: left"><mi>d</mi><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo>≤</mo><msub><mi>d</mi><mn>0</mn></msub></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mn>0</mn></mtd><mtd columnalign="left" style="text-align: left"><mi>d</mi><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo>&gt;</mo><msub><mi>d</mi><mn>0</mn></msub></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">U_{rep}(p) = \begin{cases} \tfrac{1}{2}k_{rep}\left(\dfrac{1}{d(p)} - \dfrac{1}{d_0}\right)^2 &amp; d(p) \le d_0 \\ 0 &amp; d(p) &gt; d_0 \end{cases} \qquad F_{rep}(p) = \begin{cases} k_{rep}\left(\dfrac{1}{d(p)} - \dfrac{1}{d_0}\right)\dfrac{1}{d^2(p)}\dfrac{p - p_{obj}}{d(p)} &amp; d(p) \le d_0 \\ 0 &amp; d(p) &gt; d_0 \end{cases}</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">d(p)</annotation></semantics></math> es la distancia al obstáculo (por ejemplo, <strong>cada distancia del escáner láser</strong>). El último factor, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><mrow><mi>p</mi><mo>−</mo><msub><mi>p</mi><mrow><mi>o</mi><mi>b</mi><mi>j</mi></mrow></msub></mrow><mrow><mi>d</mi><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><annotation encoding="application/x-tex">\frac{p - p_{obj}}{d(p)}</annotation></semantics></math>, es un vector unitario que <strong>aleja</strong> del obstáculo.</p>
+<p><strong>Con un escáner láser:</strong> cada haz <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> con distancia <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>i</mi></msub><annotation encoding="application/x-tex">r_i</annotation></semantics></math> aporta una fuerza repulsiva <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mi>i</mi></msub><annotation encoding="application/x-tex">f_i</annotation></semantics></math> (si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>i</mi></msub><mo>&lt;</mo><msub><mi>r</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub></mrow><annotation encoding="application/x-tex">r_i &lt; r_{max}</annotation></semantics></math>), y se suman:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mrow><mi>r</mi><mi>e</mi><mi>p</mi></mrow></msub><mo>=</mo><msub><mi>k</mi><mrow><mi>r</mi><mi>e</mi><mi>p</mi></mrow></msub><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>f</mi><mi>i</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>F</mi><mrow><mi>a</mi><mi>t</mi><mi>t</mi></mrow></msub><mo>=</mo><mi>−</mi><msub><mi>k</mi><mrow><mi>a</mi><mi>t</mi><mi>t</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mi mathvariant="normal">Δ</mi><mrow><mi>g</mi><mi>o</mi><mi>a</mi><mi>l</mi></mrow></msub><mo>,</mo><mspace width="0.278em"></mspace><mspace width="0.278em"></mspace><msub><mi mathvariant="normal">Δ</mi><mrow><mi>g</mi><mi>o</mi><mi>a</mi><mi>l</mi></mrow></msub><mo>=</mo><mi>p</mi><mo>−</mo><msub><mi>p</mi><mrow><mi>g</mi><mi>o</mi><mi>a</mi><mi>l</mi></mrow></msub><mo>,</mo><mspace width="2.0em"></mspace><menclose notation="box"><mrow><msub><mi>F</mi><mrow><mi>t</mi><mi>o</mi><mi>t</mi><mi>a</mi><mi>l</mi></mrow></msub><mo>=</mo><msub><mi>F</mi><mrow><mi>a</mi><mi>t</mi><mi>t</mi></mrow></msub><mo>+</mo><msub><mi>F</mi><mrow><mi>r</mi><mi>e</mi><mi>p</mi></mrow></msub></mrow></menclose></mrow><annotation encoding="application/x-tex">F_{rep} = k_{rep}\sum_i f_i, \qquad F_{att} = -k_{att}\,\Delta_{goal}, \;\;\Delta_{goal} = p - p_{goal}, \qquad \boxed{F_{total} = F_{att} + F_{rep}}</annotation></semantics></math></p>
+<figure>
+<img src="../../Teoria/Parcial-3/L8-Motion-planning/img/17_campos_laser.png" alt="Campos potenciales con un escáner láser" />
+<figcaption aria-hidden="true">Campos potenciales con un escáner láser</figcaption>
+</figure>
+</section>
+<section id="53-limitaciones-de-los-campos-potenciales" class="level3">
+<h3>5.3. Limitaciones de los campos potenciales</h3>
+<figure>
+<img src="../../Teoria/Parcial-3/L8-Motion-planning/img/18_limitaciones_campos.png" alt="Robot puntual, mínimos locales y oscilaciones" />
+<figcaption aria-hidden="true">Robot puntual, mínimos locales y oscilaciones</figcaption>
+</figure>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Limitación</th>
+<th>Qué pasa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. Suponer un robot puntual</strong></td>
+<td>La formulación básica trata el robot como un punto que vuela libre e <strong>ignora su forma</strong> (<em>footprint</em>) <strong>y sus restricciones cinemáticas</strong> (un robot diferencial no puede moverse de lado)</td>
+</tr>
+<tr>
+<td><strong>2. Mínimos locales</strong></td>
+<td>Las fuerzas atractiva y repulsiva <strong>se cancelan</strong> antes de llegar al destino: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F = 0</annotation></semantics></math> y el robot <strong>se queda atrapado</strong>. Ejemplo típico: un obstáculo en forma de U entre el robot y el destino</td>
+</tr>
+<tr>
+<td><strong>3. Oscilaciones en pasillos estrechos</strong></td>
+<td>El robot <strong>oscila</strong> entre los dos obstáculos cercanos (las repulsiones lo empujan de una pared a la otra) en vez de avanzar suavemente</td>
+</tr>
+</tbody>
+</table>
+<p>Por eso es <strong>falso</strong> que «la suma de los campos atractivo y repulsivo nunca puede ser cero»: es justo el problema de los mínimos locales. Y el campo atractivo lo genera <strong>el destino</strong>, no el espacio libre.</p>
+</section>
+<section id="54-trajectory-rollout-predictivo" class="level3">
+<h3>5.4. <em>Trajectory rollout</em> (predictivo)</h3>
+<figure>
+<img src="../../Teoria/Parcial-3/L8-Motion-planning/img/19_trajectory_rollout.png" alt="Trajectory rollout: propagar comandos candidatos y elegir el mejor" />
+<figcaption aria-hidden="true">Trajectory rollout: propagar comandos candidatos y elegir el mejor</figcaption>
+</figure>
+<p><strong>Prueba distintos movimientos (predictivos) del robot y se queda con el mejor.</strong> Cada comando candidato <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>v</mi><mo>,</mo><mi>ω</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(v, \omega)</annotation></semantics></math> se propaga con el <strong>modelo de movimiento determinista</strong> (el modelo de velocidad de L3):</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>x</mi><mn>0</mn></msub><mo>+</mo><mfrac><mi>v</mi><mi>ω</mi></mfrac><mrow><mo stretchy="true" form="prefix">[</mo><mi mathvariant="normal">sin</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>θ</mi><mn>0</mn></msub><mo>+</mo><mi>ω</mi><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi mathvariant="normal">sin</mi><msub><mi>θ</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><mi>y</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>y</mi><mn>0</mn></msub><mo>+</mo><mfrac><mi>v</mi><mi>ω</mi></mfrac><mrow><mo stretchy="true" form="prefix">[</mo><mi mathvariant="normal">cos</mi><msub><mi>θ</mi><mn>0</mn></msub><mo>−</mo><mi mathvariant="normal">cos</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>θ</mi><mn>0</mn></msub><mo>+</mo><mi>ω</mi><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><mi>θ</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>θ</mi><mn>0</mn></msub><mo>+</mo><mi>ω</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">x(t) = x_0 + \frac{v}{\omega}\left[\sin(\theta_0 + \omega t) - \sin\theta_0\right], \quad y(t) = y_0 + \frac{v}{\omega}\left[\cos\theta_0 - \cos(\theta_0 + \omega t)\right], \quad \theta(t) = \theta_0 + \omega t</annotation></semantics></math></p>
+<ul>
+<li><strong>Horizonte deslizante</strong> (<em>receding horizon</em>): se <strong>predice</strong> el movimiento sobre un horizonte (por ejemplo, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\Delta t = 2</annotation></semantics></math> s), pero el comando elegido <strong>solo se ejecuta hasta el siguiente ciclo</strong> de planificación (por ejemplo, 0,1 s). Después se vuelve a planificar con información nueva.</li>
+<li><strong>Evaluación de las trayectorias:</strong> cada candidata se puntúa según la <strong>cercanía al destino</strong>, el <strong>seguimiento del camino</strong> global, la <strong>distancia a los obstáculos</strong>…</li>
+</ul>
+</section>
+<section id="55-dynamic-window-approach-dwa-predictivo" class="level3">
+<h3>5.5. <em>Dynamic Window Approach</em>, DWA (predictivo)</h3>
+<figure>
+<img src="../../Teoria/Parcial-3/L8-Motion-planning/img/20_dwa.png" alt="DWA: el espacio de velocidades y el ciclo de control" />
+<figcaption aria-hidden="true">DWA: el espacio de velocidades y el ciclo de control</figcaption>
+</figure>
+<p><strong>Idea clave:</strong> en cada ciclo de control se evalúan comandos candidatos <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>v</mi><mo>,</mo><mi>ω</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(v, \omega)</annotation></semantics></math> <strong>solo dentro del conjunto de velocidades factibles</strong>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>V</mi><mi>r</mi></msub><mo>=</mo><msub><mi>V</mi><mi>s</mi></msub><mo>∩</mo><msub><mi>V</mi><mi>a</mi></msub><mo>∩</mo><msub><mi>V</mi><mi>d</mi></msub></mrow></menclose><annotation encoding="application/x-tex">\boxed{V_r = V_s \cap V_a \cap V_d}</annotation></semantics></math></p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Conjunto</th>
+<th>Qué contiene</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mi>s</mi></msub><annotation encoding="application/x-tex">V_s</annotation></semantics></math></td>
+<td>Velocidades <strong>permitidas</strong> por los límites del robot</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mi>a</mi></msub><annotation encoding="application/x-tex">V_a</annotation></semantics></math></td>
+<td>Velocidades <strong>seguras</strong>: desde ellas el robot puede <strong>frenar antes de chocar</strong> (restricción de frenado)</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mi>d</mi></msub><annotation encoding="application/x-tex">V_d</annotation></semantics></math></td>
+<td><strong>Ventana dinámica</strong>: velocidades <strong>alcanzables</strong> desde la velocidad actual <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>v</mi><mn>0</mn></msub><mo>,</mo><msub><mi>ω</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(v_0, \omega_0)</annotation></semantics></math> en un periodo de control (por los límites de <strong>aceleración</strong>)</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mi>r</mi></msub><annotation encoding="application/x-tex">V_r</annotation></semantics></math></td>
+<td><strong>Región de búsqueda</strong>: la intersección de las tres</td>
+</tr>
+</tbody>
+</table>
+<p>Se elige el mejor comando con una puntuación que equilibra <strong>tres objetivos</strong>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo stretchy="false" form="prefix">(</mo><mi>v</mi><mo>,</mo><mi>ω</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>α</mi><mspace width="0.167em"></mspace><msub><mi>G</mi><mi>h</mi></msub><mo>+</mo><mi>β</mi><mspace width="0.167em"></mspace><msub><mi>G</mi><mi>c</mi></msub><mo>+</mo><mi>γ</mi><mspace width="0.167em"></mspace><msub><mi>G</mi><mi>v</mi></msub></mrow><annotation encoding="application/x-tex">G(v, \omega) = \alpha\, G_h + \beta\, G_c + \gamma\, G_v</annotation></semantics></math></p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Término</th>
+<th>Objetivo</th>
+<th>Ejemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>G</mi><mi>h</mi></msub><annotation encoding="application/x-tex">G_h</annotation></semantics></math> (<em>heading</em>)</td>
+<td><strong>Orientación</strong> hacia el destino</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mi>h</mi></msub><mo>=</mo><mrow><mi mathvariant="normal">cos</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>θ</mi><mi>g</mi></msub><mo>−</mo><msub><mi>θ</mi><mrow><mi>p</mi><mi>r</mi><mi>e</mi><mi>d</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">G_h = \cos(\theta_g - \theta_{pred})</annotation></semantics></math></td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>G</mi><mi>c</mi></msub><annotation encoding="application/x-tex">G_c</annotation></semantics></math> (<em>clearance</em>)</td>
+<td><strong>Distancia</strong> al obstáculo más cercano a lo largo de la trayectoria predicha</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mi>c</mi></msub><mo>=</mo><msub><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mi>t</mi></msub><msub><mi>d</mi><mrow><mi>o</mi><mi>b</mi><mi>s</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">G_c = \min_t d_{obs}(t)</annotation></semantics></math></td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>G</mi><mi>v</mi></msub><annotation encoding="application/x-tex">G_v</annotation></semantics></math> (<em>velocity</em>)</td>
+<td>Preferencia por <strong>ir más rápido</strong> (progresar)</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mi>v</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">|</mo><mi>v</mi><mo stretchy="false" form="postfix">|</mo></mrow><annotation encoding="application/x-tex">G_v = \lvert v \rvert</annotation></semantics></math> o <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mi>/</mi><msub><mi>v</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub></mrow><annotation encoding="application/x-tex">v/v_{max}</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Ciclo de control:</strong> 1) construir <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mi>r</mi></msub><annotation encoding="application/x-tex">V_r</annotation></semantics></math>; 2) muestrear comandos dentro de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mi>r</mi></msub><annotation encoding="application/x-tex">V_r</annotation></semantics></math> (por ejemplo, una rejilla en el plano <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ω</mi><annotation encoding="application/x-tex">\omega</annotation></semantics></math>); 3) para cada candidato, predecir la trayectoria corta y calcular su puntuación; 4) elegir <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msup><mi>v</mi><mo>*</mo></msup><mo>,</mo><msup><mi>ω</mi><mo>*</mo></msup><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mi>G</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>v</mi><mi>i</mi></msub><mo>,</mo><msub><mi>ω</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(v^*, \omega^*) = \arg\max G(v_i, \omega_i)</annotation></semantics></math>. <strong>Se replanifica en cada ciclo.</strong></p>
+<p><strong>DWA frente a <em>trajectory rollout</em>:</strong> los dos predicen y puntúan trayectorias. DWA <strong>busca en el espacio de velocidades</strong> y restringe los candidatos a los <strong>alcanzables</strong> con la aceleración del robot y a los que permiten <strong>frenar a tiempo</strong>.</p>
+<hr />
+</section>
+</section>
+<section id="6-conclusiones" class="level2">
+<h2>6. Conclusiones</h2>
+<figure>
+<img src="../../Teoria/Parcial-3/L8-Motion-planning/img/21_conclusiones.png" alt="Resumen: C-space, planificación global y planificación local" />
+<figcaption aria-hidden="true">Resumen: C-space, planificación global y planificación local</figcaption>
+</figure>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Bloque</th>
+<th>Lo esencial</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>C-space</strong></td>
+<td>Representar los movimientos en el C-space <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝒞</mi><annotation encoding="application/x-tex">\mathcal{C}</annotation></semantics></math> (pose <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐪</mi><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>θ</mi><msup><mo stretchy="false" form="postfix">]</mo><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf{q} = [x, y, \theta]^T</annotation></semantics></math>). <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝒞</mi><mtext mathvariant="normal">free</mtext></msub><annotation encoding="application/x-tex">\mathcal{C}_{\text{free}}</annotation></semantics></math> tiene en cuenta la <strong>forma y la orientación</strong> del robot. <strong>Sin colisiones ≠ cinemáticamente factible</strong></td>
+</tr>
+<tr>
+<td><strong>Planificación global</strong></td>
+<td>Camino sin colisiones de inicio a destino. Representaciones: <strong>geometría</strong> (visibilidad, Voronoi), <strong>rejilla</strong> (descomposición en celdas), <strong>muestreo</strong> (PRM). Búsqueda en grafo: <strong>Dijkstra, A*</strong>. Refinamiento opcional (suavizado)</td>
+</tr>
+<tr>
+<td><strong>Planificación local</strong></td>
+<td>Movimiento seguro y factible con las observaciones actuales (local y reactivo). <strong>Reactivo:</strong> campos potenciales (sencillo y eficiente, pero con mínimos locales y la limitación del robot puntual). <strong>Predictivo:</strong> <em>trajectory rollout</em> y <strong>DWA</strong> (búsqueda en una ventana dinámica de velocidades alcanzables y frenado seguro)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>El lazo de navegación:</strong> mapa + pose estimada + destino → <strong>planificador global</strong> → camino global → <strong>planificador local / controlador</strong> → <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>v</mi><mo>,</mo><mi>ω</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(v, \omega)</annotation></semantics></math> → <strong>robot</strong> → localización y observaciones de los sensores realimentan los dos planificadores (se replanifica si hace falta).</p>
+<p><strong>Idea principal: planificar globalmente, adaptarse localmente y ejecutar con realimentación.</strong></p>
+<hr />
+</section>
+<section id="7-ideas-clave" class="level2">
+<h2>7. Ideas clave</h2>
+<ol type="1">
+<li><strong>Camino</strong> = <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐪</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{q}(s)</annotation></semantics></math>, solo geometría (¿por dónde?). <strong>Trayectoria</strong> = <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐪</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{q}(t)</annotation></semantics></math>, con tiempos (¿por dónde y cuándo?). <strong>Control</strong> = <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐮</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mi>v</mi><mo>,</mo><mi>ω</mi><msup><mo stretchy="false" form="postfix">]</mo><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf{u}(t) = [v, \omega]^T</annotation></semantics></math> (¿cómo lo ejecuto?).</li>
+<li><strong>Global:</strong> entrada el <strong>mapa</strong>, baja frecuencia, da el camino. <strong>Local:</strong> entrada las <strong>observaciones</strong>, alta frecuencia, da los comandos <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>v</mi><mo>,</mo><mi>ω</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(v, \omega)</annotation></semantics></math>.</li>
+<li><strong>C-space:</strong> todas las poses del robot; en él el robot es un punto y los obstáculos se engordan. Depende de la <strong>forma</strong> del robot. Robot circular → 2D (la orientación no importa). Robot poligonal → <strong>3D</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x, y, \theta)</annotation></semantics></math>, con la suma de Minkowski para cada orientación.</li>
+<li><strong>Sin colisiones no es factible:</strong> las restricciones no holonómicas pueden impedir seguir un camino.</li>
+<li><strong>Visibilidad:</strong> vértices de los polígonos; camino <strong>más corto</strong>, pero roza los obstáculos. <strong>Voronoi:</strong> aristas equidistantes; <strong>máxima distancia</strong> a los obstáculos.</li>
+<li><strong>Descomposición en celdas:</strong> celdas = nodos, adyacencias = aristas, obstáculos sin aristas; mapa de distancias desde el destino. Exacta, aproximada (rejilla de ocupación) o adaptativa.</li>
+<li><strong>PRM:</strong> construcción <strong>offline</strong> (muestrear en <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝒞</mi><mtext mathvariant="normal">free</mtext></msub><annotation encoding="application/x-tex">\mathcal{C}_{\text{free}}</annotation></semantics></math> y conectar con aristas sin colisión) y consulta <strong>online</strong> (conectar inicio y destino y buscar con Dijkstra o A*). Depende de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> y <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>.</li>
+<li><strong>A*:</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo>=</mo><mi>g</mi><mo>+</mo><mi>h</mi></mrow><annotation encoding="application/x-tex">f = g + h</annotation></semantics></math>. <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math> = coste acumulado; <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math> = heurística. <strong>Con <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">h = 0</annotation></semantics></math> es Dijkstra.</strong></li>
+<li><strong>Campos potenciales:</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mi>−</mi><mi>∇</mi><mi>U</mi></mrow><annotation encoding="application/x-tex">F = -\nabla U</annotation></semantics></math>; atractivo cuadrático (fuerza lineal hacia el destino), repulsivo que crece al acercarse y es 0 más allá de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mn>0</mn></msub><annotation encoding="application/x-tex">d_0</annotation></semantics></math>. Reactivo y <strong>sin mapa</strong>. Problemas: <strong>robot puntual, mínimos locales (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F = 0</annotation></semantics></math>) y oscilaciones</strong>.</li>
+<li><strong><em>Trajectory rollout</em>:</strong> simular comandos <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>v</mi><mo>,</mo><mi>ω</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(v, \omega)</annotation></semantics></math> con el modelo de velocidad, puntuar y ejecutar solo un ciclo (horizonte deslizante).</li>
+<li><strong>DWA:</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>r</mi></msub><mo>=</mo><msub><mi>V</mi><mi>s</mi></msub><mo>∩</mo><msub><mi>V</mi><mi>a</mi></msub><mo>∩</mo><msub><mi>V</mi><mi>d</mi></msub></mrow><annotation encoding="application/x-tex">V_r = V_s \cap V_a \cap V_d</annotation></semantics></math> (permitidas, que pueden frenar, alcanzables); <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>=</mo><mi>α</mi><msub><mi>G</mi><mi>h</mi></msub><mo>+</mo><mi>β</mi><msub><mi>G</mi><mi>c</mi></msub><mo>+</mo><mi>γ</mi><msub><mi>G</mi><mi>v</mi></msub></mrow><annotation encoding="application/x-tex">G = \alpha G_h + \beta G_c + \gamma G_v</annotation></semantics></math>.</li>
+</ol>
+<hr />
+</section>
+<section id="8-trampas-típicas-del-test" class="level2">
+<h2>8. Trampas típicas del test</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Afirmación</th>
+<th>¿Correcta?</th>
+<th>Por qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>«El C-space depende del tipo de sensor del robot»</td>
+<td><strong>No</strong></td>
+<td>Depende de la <strong>forma</strong> del robot (y de los obstáculos)</td>
+</tr>
+<tr>
+<td>«El C-space depende de la velocidad del robot»</td>
+<td><strong>No</strong></td>
+<td>La velocidad no cambia qué poses chocan</td>
+</tr>
+<tr>
+<td>«Para un robot circular el C-space es 3D»</td>
+<td><strong>No</strong></td>
+<td>Es 2D: la orientación no cambia su forma</td>
+</tr>
+<tr>
+<td>«Un camino libre de colisiones en el C-space siempre es ejecutable»</td>
+<td><strong>No</strong></td>
+<td>Puede violar las restricciones no holonómicas</td>
+</tr>
+<tr>
+<td>«Expandir con el robot en todas las orientaciones es la mejor solución»</td>
+<td><strong>No</strong></td>
+<td>Es demasiado conservador; la solución es el C-space 3D</td>
+</tr>
+<tr>
+<td>«La navegación local tiene como entrada el mapa y se ejecuta a baja frecuencia»</td>
+<td><strong>No</strong></td>
+<td>Eso es la global. La local usa observaciones y alta frecuencia</td>
+</tr>
+<tr>
+<td>«Un algoritmo reactivo necesita el mapa del entorno»</td>
+<td><strong>No</strong></td>
+<td>Reacciona a las observaciones actuales</td>
+</tr>
+<tr>
+<td>«La salida de un algoritmo reactivo son poses absolutas»</td>
+<td><strong>No</strong></td>
+<td>Son comandos de velocidad (o a las ruedas)</td>
+</tr>
+<tr>
+<td>«El campo de visión del sensor no afecta al algoritmo reactivo»</td>
+<td><strong>No</strong></td>
+<td>Solo reacciona a lo que el sensor ve</td>
+</tr>
+<tr>
+<td>«El campo atractivo lo genera el espacio libre»</td>
+<td><strong>No</strong></td>
+<td>Lo genera el <strong>destino</strong></td>
+</tr>
+<tr>
+<td>«La suma de los campos atractivo y repulsivo nunca puede ser cero»</td>
+<td><strong>No</strong></td>
+<td>Puede serlo: es un <strong>mínimo local</strong></td>
+</tr>
+<tr>
+<td>«Las fuerzas empujan al robot hacia el potencial mínimo»</td>
+<td><strong>Sí</strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mi>−</mi><mi>∇</mi><mi>U</mi></mrow><annotation encoding="application/x-tex">F = -\nabla U</annotation></semantics></math> apunta cuesta abajo</td>
+</tr>
+<tr>
+<td>«El grafo de visibilidad maximiza la distancia a los obstáculos»</td>
+<td><strong>No</strong></td>
+<td>Eso es Voronoi; visibilidad da el camino más corto</td>
+</tr>
+<tr>
+<td>«En un PRM, la fase de construcción se repite en cada consulta»</td>
+<td><strong>No</strong></td>
+<td>Se hace una vez (offline) y se reutiliza</td>
+</tr>
+<tr>
+<td>«A* con <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">h = 0</annotation></semantics></math> es una búsqueda en anchura»</td>
+<td><strong>No</strong></td>
+<td>Es <strong>Dijkstra</strong></td>
+</tr>
+<tr>
+<td>«El DWA busca en todo el espacio de velocidades del robot»</td>
+<td><strong>No</strong></td>
+<td>Solo en <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>r</mi></msub><mo>=</mo><msub><mi>V</mi><mi>s</mi></msub><mo>∩</mo><msub><mi>V</mi><mi>a</mi></msub><mo>∩</mo><msub><mi>V</mi><mi>d</mi></msub></mrow><annotation encoding="application/x-tex">V_r = V_s \cap V_a \cap V_d</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>«En <em>trajectory rollout</em> se ejecuta la trayectoria predicha completa»</td>
+<td><strong>No</strong></td>
+<td>Solo hasta el siguiente ciclo de planificación</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+</article><div class="end-link"><span>Fin de esta guía</span><div class="end-actions"><button type="button" class="button subtle study-check" data-roadmap-key="robotica-ruta-parcial3-v1" data-step="study:L8" aria-pressed="false">Marcar como estudiado</button><a href="index.html?lesson=L8#filters">Ahora, ponte a prueba <span aria-hidden="true">→</span></a></div></div></div></div>
+    </div>
+  </main>
+  <footer><div class="wrap"><span>ROBO<span>TEST</span> / L8</span><span>Apuntes completos · Fórmulas en MathML · Funcionamiento sin conexión</span></div></footer>
+  <a class="back-top" href="#hero-title" aria-label="Volver arriba">↑</a>
+</body>
+</html>
