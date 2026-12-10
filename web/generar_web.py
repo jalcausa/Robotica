@@ -193,6 +193,13 @@ PARCIALES = [
                 "title": "Rejilla de ocupación",
                 "subtitle": "Práctica 6.3: extremos de los haces, Bresenham, modelo inverso y log odds, ejercicio a ejercicio.",
             },
+            {
+                "key": "P7.3",
+                "lesson": "L7",
+                "source": TEORIA / "Parcial-3/Guias_practicas/P7.3_Pose_Graph_SLAM.md",
+                "title": "Pose Graph SLAM",
+                "subtitle": "Práctica 7.3: mínimos cuadrados, factores, grafo de poses, error total y simulación del robot, ejercicio a ejercicio.",
+            },
         ],
     },
 ]

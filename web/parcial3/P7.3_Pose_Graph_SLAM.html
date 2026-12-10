@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>P7.3 · Pose Graph SLAM | RoboTest</title>
+  <link rel="stylesheet" href="../assets/robotest.css?v=83d15755">
+  <link rel="stylesheet" href="../assets/resumenes.css?v=cd58c869">
+  <link rel="stylesheet" href="../assets/nav.css?v=18b8bd23">
+  <script src="../assets/resumenes.js?v=5ba61f92" defer></script>
+  <script src="../assets/nav.js?v=bd1b1ac3" defer></script>
+</head>
+<body>
+  <div id="reading-progress" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="RoboTest, volver al inicio"><span class="brand-mark">R<span></span></span> ROBO<span>TEST</span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Menú <span aria-hidden="true">☰</span></button><nav id="main-nav" aria-label="Navegación principal"><a href="../../index.html">Inicio</a><a href="index.html#ruta">Ruta</a><a href="index.html#guia">Qué estudiar</a><a href="Resumen_L6_Mapping.html">L6</a><a href="Resumen_L7_SLAM.html">L7</a><a href="Resumen_L8_Planificacion_Movimiento.html">L8</a><details class="nav-drop is-current"><summary>Prácticas</summary><div class="nav-drop-menu"><a href="P6.3_Occupancy_grid_mapping.html"><b>P6.3</b>Rejilla de ocupación</a><a href="P7.3_Pose_Graph_SLAM.html" aria-current=page><b>P7.3</b>Pose Graph SLAM</a></div></details><a href="index.html?source=past#filters">Exámenes anteriores</a><a href="index.html#filters">Test</a></nav>
+  </header>
+  <main>
+    <section class="hero lesson-hero" aria-labelledby="hero-title">
+      <div class="hero-inner">
+        <div class="eyebrow"><span class="status-dot"></span> PARCIAL 3 · L7 · GUÍA DE PRÁCTICAS</div>
+        <h1 id="hero-title">Pose Graph SLAM<span class="hero-period">.</span></h1>
+        <p>Práctica 7.3: mínimos cuadrados, factores, grafo de poses, error total y simulación del robot, ejercicio a ejercicio.</p>
+        <div class="hero-actions"><a class="button primary" href="#apuntes">Empezar a leer <span aria-hidden="true">↘</span></a><button type="button" class="button subtle study-check" data-roadmap-key="robotica-ruta-parcial3-v1" data-step="study:P7.3" aria-pressed="false">Marcar como estudiado</button><a class="button subtle" href="index.html?lesson=P7.3#filters">Practicar el tema</a></div>
+        <div class="lesson-facts"><span>7 bloques de lectura</span><span>90 fórmulas renderizadas</span><span>Sin conexión</span></div>
+      </div>
+      <div class="hero-art" aria-hidden="true"><div class="grid-plane"></div><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="robot-icon"><span class="eye"></span><span class="eye"></span></div><div class="beacon beacon-a"></div><div class="beacon beacon-b"></div><span class="art-label label-a">SENSE</span><span class="art-label label-b">PLAN</span><span class="art-label label-c">ACT</span></div>
+    </section>
+    <div class="reading-wrap" id="apuntes">
+      <section id="study-tracker" class="study-tracker" aria-label="Tu progreso" data-roadmap-key="robotica-ruta-parcial3-v1" data-page="P7.3" data-minutes="30" data-route-url="index.html#ruta" data-companions-title="Resto del tema L7" data-companions="[{&quot;key&quot;: &quot;L7&quot;, &quot;title&quot;: &quot;SLAM&quot;, &quot;href&quot;: &quot;Resumen_L7_SLAM.html&quot;, &quot;lesson&quot;: true}]"></section>
+      <div class="reading-intro"><div><span class="overline">P7.3 / LECTURA</span><h2>Todo el contenido, mejor organizado.</h2><p>Índice navegable, secciones cortas y fórmulas legibles. El contenido del apunte original se mantiene íntegro.</p></div><a class="original-link" href="../../Teoria/Parcial-3/Guias_practicas/P7.3_Pose_Graph_SLAM.md">Ver Markdown original ↗</a></div>
+      <details class="mobile-toc"><summary>Índice de contenidos <span aria-hidden="true">⌄</span></summary><nav class="toc-items" aria-label="Apartados de la página"><details class="toc-chapter" open><summary><span class="toc-number">·</span><span>Índice</span></summary><div class="toc-links"><a href="#índice">Ir al bloque</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">01</span><span>Qué es un grafo de poses</span></summary><div class="toc-links"><a href="#1-qué-es-un-grafo-de-poses">Ir al bloque</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">02</span><span>Mínimos cuadrados: lineal, ponderado y no lineal</span></summary><div class="toc-links"><a href="#2-mínimos-cuadrados-lineal-ponderado-y-no-lineal">Ir al bloque</a><a href="#21-lineal">2.1. Lineal</a><a href="#22-ponderado">2.2. Ponderado</a><a href="#23-no-lineal">2.3. No lineal</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">03</span><span>El proceso completo: front-end y back-end</span></summary><div class="toc-links"><a href="#3-el-proceso-completo-front-end-y-back-end">Ir al bloque</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">04</span><span>El notebook, ejercicio a ejercicio</span></summary><div class="toc-links"><a href="#4-el-notebook-ejercicio-a-ejercicio">Ir al bloque</a><a href="#41-assignment-1-mínimos-cuadrados-en-el-pasillo-celda-10">4.1. ASSIGNMENT 1: mínimos cuadrados en el pasillo (celda 10)</a><a href="#42-assignment-2-mínimos-cuadrados-ponderados-celda-14">4.2. ASSIGNMENT 2: mínimos cuadrados ponderados (celda 14)</a><a href="#43-assignment-3-la-clase-factor-celda-25">4.3. ASSIGNMENT 3: la clase Factor (celda 25)</a><a href="#44-assignment-4-conectar-los-nodos-en-un-grafo-celda-32">4.4. ASSIGNMENT 4: conectar los nodos en un grafo (celda 32)</a><a href="#45-assignment-5-el-error-total-celda-37">4.5. ASSIGNMENT 5: el error total (celda 37)</a><a href="#46-run_solver-celda-43-viene-hecha">4.6. run_solver() (celda 43, viene hecha)</a><a href="#47-assignment-6-el-robot-celda-49">4.7. ASSIGNMENT 6: el robot (celda 49)</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">05</span><span>Qué se observa al ejecutarlo</span></summary><div class="toc-links"><a href="#5-qué-se-observa-al-ejecutarlo">Ir al bloque</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">06</span><span>Preguntas de repaso (con solución)</span></summary><div class="toc-links"><a href="#6-preguntas-de-repaso-con-solución">Ir al bloque</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">07</span><span>Ideas esenciales para recordar</span></summary><div class="toc-links"><a href="#7-ideas-esenciales-para-recordar">Ir al bloque</a></div></details></nav></details>
+      <div class="reading-columns"><aside class="toc-sidebar"><div class="toc-box"><span class="overline">EN ESTA PÁGINA</span><p>L7 · 8 bloques</p><nav class="toc-items" aria-label="Apartados de la página"><details class="toc-chapter" open><summary><span class="toc-number">·</span><span>Índice</span></summary><div class="toc-links"><a href="#índice">Ir al bloque</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">01</span><span>Qué es un grafo de poses</span></summary><div class="toc-links"><a href="#1-qué-es-un-grafo-de-poses">Ir al bloque</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">02</span><span>Mínimos cuadrados: lineal, ponderado y no lineal</span></summary><div class="toc-links"><a href="#2-mínimos-cuadrados-lineal-ponderado-y-no-lineal">Ir al bloque</a><a href="#21-lineal">2.1. Lineal</a><a href="#22-ponderado">2.2. Ponderado</a><a href="#23-no-lineal">2.3. No lineal</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">03</span><span>El proceso completo: front-end y back-end</span></summary><div class="toc-links"><a href="#3-el-proceso-completo-front-end-y-back-end">Ir al bloque</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">04</span><span>El notebook, ejercicio a ejercicio</span></summary><div class="toc-links"><a href="#4-el-notebook-ejercicio-a-ejercicio">Ir al bloque</a><a href="#41-assignment-1-mínimos-cuadrados-en-el-pasillo-celda-10">4.1. ASSIGNMENT 1: mínimos cuadrados en el pasillo (celda 10)</a><a href="#42-assignment-2-mínimos-cuadrados-ponderados-celda-14">4.2. ASSIGNMENT 2: mínimos cuadrados ponderados (celda 14)</a><a href="#43-assignment-3-la-clase-factor-celda-25">4.3. ASSIGNMENT 3: la clase Factor (celda 25)</a><a href="#44-assignment-4-conectar-los-nodos-en-un-grafo-celda-32">4.4. ASSIGNMENT 4: conectar los nodos en un grafo (celda 32)</a><a href="#45-assignment-5-el-error-total-celda-37">4.5. ASSIGNMENT 5: el error total (celda 37)</a><a href="#46-run_solver-celda-43-viene-hecha">4.6. run_solver() (celda 43, viene hecha)</a><a href="#47-assignment-6-el-robot-celda-49">4.7. ASSIGNMENT 6: el robot (celda 49)</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">05</span><span>Qué se observa al ejecutarlo</span></summary><div class="toc-links"><a href="#5-qué-se-observa-al-ejecutarlo">Ir al bloque</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">06</span><span>Preguntas de repaso (con solución)</span></summary><div class="toc-links"><a href="#6-preguntas-de-repaso-con-solución">Ir al bloque</a></div></details><details class="toc-chapter" ><summary><span class="toc-number">07</span><span>Ideas esenciales para recordar</span></summary><div class="toc-links"><a href="#7-ideas-esenciales-para-recordar">Ir al bloque</a></div></details></nav><a class="toc-practice" href="index.html?lesson=P7.3#filters">Practicar preguntas ↗</a></div></aside><div class="reading-main"><article class="notes-body"><section id="73-pose-graph-slam" class="level1">
+<h1>7.3 Pose Graph SLAM</h1>
+<p>Guía de estudio del notebook <a href="../../Practicas/uma_robotics_2027/Chapter%2007.%20SLAM/7.3%20Pose%20Graph%20SLAM.ipynb">7.3 Pose Graph SLAM</a>. La resolución y sus salidas están en <a href="../../Practicas/uma_robotics_2027/Chapter%2007.%20SLAM/7.3%20Resoluci%C3%B3n%20y%20gu%C3%ADa%20de%20entrega.md">7.3 Resolución y guía de entrega</a>. La teoría está en el <a href="Resumen_L7_SLAM.html">resumen de L7</a>, sobre todo en las secciones 3 y 4, y el mapa final se construye con la rejilla de ocupación de la <a href="P6.3_Occupancy_grid_mapping.html">práctica 6.3</a>.</p>
+<p><strong>Cómo está organizada.</strong> Primero las ideas (apartados 1–3). Después, ejercicio a ejercicio, <strong>qué pide el enunciado, cómo se resuelve, para qué sirve cada bloque del código</strong> y lo que debe salir (apartado 4). Al final, qué se observa, preguntas de repaso e ideas esenciales. Para entrenar las preguntas de examen sobre el código (encontrar la línea con el error, rellenar huecos y elegir qué rellena un hueco), usa el <a href="index.html?lesson=P7.3#filters">test de la práctica 7.3</a>.</p>
+<section id="índice" class="level2">
+<h2>Índice</h2>
+<ol type="1">
+<li><a href="#1-qué-es-un-grafo-de-poses">Qué es un grafo de poses</a></li>
+<li><a href="#2-mínimos-cuadrados-lineal-ponderado-y-no-lineal">Mínimos cuadrados: lineal, ponderado y no lineal</a></li>
+<li><a href="#3-el-proceso-completo-front-end-y-back-end">El proceso completo: front-end y back-end</a></li>
+<li><a href="#4-el-notebook-ejercicio-a-ejercicio">El notebook, ejercicio a ejercicio</a></li>
+<li><a href="#5-qué-se-observa-al-ejecutarlo">Qué se observa al ejecutarlo</a></li>
+<li><a href="#6-preguntas-de-repaso-con-solución">Preguntas de repaso (con solución)</a></li>
+<li><a href="#7-ideas-esenciales-para-recordar">Ideas esenciales para recordar</a></li>
+</ol>
+</section>
+<section id="1-qué-es-un-grafo-de-poses" class="level2">
+<h2>1. Qué es un grafo de poses</h2>
+<p>El SLAM es un problema del huevo y la gallina: para hacer el mapa hace falta saber desde dónde se tomó cada scan, y para localizarse hace falta el mapa. El <strong>Pose Graph SLAM</strong> lo resuelve así: primero estima la <strong>trayectoria</strong> (la secuencia de poses) y, con ella ya corregida, construye el mapa con mapping normal, igual que en la 6.3.</p>
+<p>La trayectoria se representa con un <strong>grafo</strong>:</p>
+<ul>
+<li>Cada <strong>nodo</strong> es una pose del robot, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐱</mi><mi>i</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">[</mo><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><msub><mi>y</mi><mi>i</mi></msub><mo>,</mo><msub><mi>θ</mi><mi>i</mi></msub><msup><mo stretchy="false" form="postfix">]</mo><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf{x}_i = [x_i, y_i, \theta_i]^T</annotation></semantics></math>.</li>
+<li>Cada <strong>arco</strong> (factor o restricción) es una <strong>medida de la pose relativa</strong> entre dos nodos:</li>
+</ul>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐳</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>≈</mo><msub><mi>𝐱</mi><mi>j</mi></msub><mo>⊖</mo><msub><mi>𝐱</mi><mi>i</mi></msub><mo>=</mo><mi>⊖</mi><msub><mi>𝐱</mi><mi>i</mi></msub><mo>⊕</mo><msub><mi>𝐱</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">
+\mathbf{z}_{ij} \approx \mathbf{x}_j \ominus \mathbf{x}_i = \ominus\mathbf{x}_i \oplus \mathbf{x}_j
+</annotation></semantics></math></p>
+<p>es decir, la pose <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mi>j</mi></msub><annotation encoding="application/x-tex">\mathbf{x}_j</annotation></semantics></math> vista desde el sistema de referencia de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\mathbf{x}_i</annotation></semantics></math>. Se escribe <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>≈</mo><annotation encoding="application/x-tex">\approx</annotation></semantics></math> porque las medidas tienen ruido.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Factor</th>
+<th>Une</th>
+<th>De dónde sale</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Odometría</strong></td>
+<td>Poses consecutivas, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐱</mi><mi>i</mi></msub><mo>→</mo><msub><mi>𝐱</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">\mathbf{x}_i \to \mathbf{x}_{i+1}</annotation></semantics></math></td>
+<td>La lectura de odometría <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐮</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>𝐳</mi><mrow><mi>i</mi><mo>,</mo><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">\mathbf{u}_{i+1} = \mathbf{z}_{i,i+1}</annotation></semantics></math></td>
+</tr>
+<tr>
+<td><strong>Cierre de bucle</strong></td>
+<td>Dos poses <strong>no consecutivas</strong></td>
+<td>Re-observar landmarks ya vistos o alinear (ICP) el scan actual con uno antiguo</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Por qué hacen falta los cierres de bucle.</strong> Con solo odometría hay tantas ecuaciones como incógnitas: la única solución es la propia trayectoria de la odometría, con toda su deriva. Un cierre de bucle añade una ecuación más, que normalmente <strong>contradice</strong> a la odometría acumulada. El sistema pasa a ser <strong>sobredeterminado</strong> (más ecuaciones que incógnitas) y ya no tiene solución exacta: se busca la que mejor cumple todas, por mínimos cuadrados. Así la inconsistencia se reparte por toda la trayectoria.</p>
+<p>Dos detalles del enunciado que conviene recordar:</p>
+<ul>
+<li>El robot <strong>no necesita volver a la misma pose</strong> para cerrar un bucle: basta con reconocer un lugar o unos landmarks ya vistos.</li>
+<li>Con landmarks puntuales hacen falta <strong>al menos dos</strong>: uno solo con distancia y marcación da 2 ecuaciones, y una pose relativa tiene 3 incógnitas (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">\Delta x</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>y</mi></mrow><annotation encoding="application/x-tex">\Delta y</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>θ</mi></mrow><annotation encoding="application/x-tex">\Delta\theta</annotation></semantics></math>). Con uno solo, el robot podría estar en cualquier punto de un círculo alrededor del landmark. Un marcador con orientación propia (un ArUco) sí basta.</li>
+</ul>
+</section>
+<section id="2-mínimos-cuadrados-lineal-ponderado-y-no-lineal" class="level2">
+<h2>2. Mínimos cuadrados: lineal, ponderado y no lineal</h2>
+<section id="21-lineal" class="level3">
+<h3>2.1. Lineal</h3>
+<p>Si cada medida es una combinación lineal de las incógnitas, el sistema se escribe <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐳</mi><mo>=</mo><mi>H</mi><mi>𝐱</mi><mo>+</mo><mi>𝐰</mi></mrow><annotation encoding="application/x-tex">\mathbf{z} = H\mathbf{x} + \mathbf{w}</annotation></semantics></math>, con una fila por medida y una columna por incógnita. Si hay más medidas que incógnitas, la solución de mínimos cuadrados (la que minimiza <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>𝐫</mi><mi>T</mi></msup><mi>𝐫</mi></mrow><annotation encoding="application/x-tex">\mathbf{r}^T\mathbf{r}</annotation></semantics></math>, con <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐫</mi><mo>=</mo><mi>𝐳</mi><mo>−</mo><mi>H</mi><mi>𝐱</mi></mrow><annotation encoding="application/x-tex">\mathbf{r} = \mathbf{z} - H\mathbf{x}</annotation></semantics></math>) es la <strong>pseudoinversa</strong>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>𝐱</mi><mo accent="true">̂</mo></mover><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msup><mi>H</mi><mi>T</mi></msup><mi>H</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup><msup><mi>H</mi><mi>T</mi></msup><mi>𝐳</mi></mrow><annotation encoding="application/x-tex">
+\hat{\mathbf{x}} = (H^T H)^{-1} H^T \mathbf{z}
+</annotation></semantics></math></p>
+<p><strong>Ejemplo: grafo de poses en 1D.</strong> Odometría <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mn>01</mn></msub><mo>=</mo><mn>1</mn><mo>,</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">z_{01} = 1{,}0</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mn>12</mn></msub><mo>=</mo><mn>1</mn><mo>,</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">z_{12} = 1{,}1</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mn>23</mn></msub><mo>=</mo><mn>0</mn><mo>,</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">z_{23} = 0{,}9</annotation></semantics></math> y cierre de bucle <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mn>03</mn></msub><mo>=</mo><mn>2</mn><mo>,</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">z_{03} = 2{,}8</annotation></semantics></math>, con <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>0</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x_0 = 0</annotation></semantics></math> fijo. Cada medida es una resta <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>j</mi></msub><mo>−</mo><msub><mi>x</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">x_j - x_i</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1.0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1.1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0.9</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>2.8</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>1</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>2</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>3</mn></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mo>+</mo><mi>𝐰</mi></mrow><annotation encoding="application/x-tex">
+\begin{bmatrix} 1.0 \\ 1.1 \\ 0.9 \\ 2.8 \end{bmatrix} =
+\begin{bmatrix} 1 &amp; 0 &amp; 0 \\ -1 &amp; 1 &amp; 0 \\ 0 &amp; -1 &amp; 1 \\ 0 &amp; 0 &amp; 1 \end{bmatrix}
+\begin{bmatrix} x_1 \\ x_2 \\ x_3 \end{bmatrix} + \mathbf{w}
+</annotation></semantics></math></p>
+<p>La odometría da <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>2</mn><mo>,</mo><mn>1</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>3</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[1{,}0;\; 2{,}1;\; 3{,}0]</annotation></semantics></math>, pero el cierre dice <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>3</mn></msub><mo>=</mo><mn>2</mn><mo>,</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">x_3 = 2{,}8</annotation></semantics></math>. La pseudoinversa da <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>95</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>2</mn><mo>,</mo><mn>00</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>2</mn><mo>,</mo><mn>85</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0{,}95;\; 2{,}00;\; 2{,}85]</annotation></semantics></math>: los 0,2 de discrepancia se reparten entre las cuatro medidas (cada una queda con un residuo de 0,05).</p>
+</section>
+<section id="22-ponderado" class="level3">
+<h3>2.2. Ponderado</h3>
+<p>Si las medidas no son igual de fiables, cada residuo se pondera con la <strong>matriz de información</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Ω</mi><mo>=</mo><msup><mi mathvariant="normal">Σ</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\Omega = \Sigma^{-1}</annotation></semantics></math> (la inversa de la covarianza):</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>𝐱</mi><mo accent="true">̂</mo></mover><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msup><mi>H</mi><mi>T</mi></msup><mi mathvariant="normal">Ω</mi><mi>H</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup><msup><mi>H</mi><mi>T</mi></msup><mi mathvariant="normal">Ω</mi><mspace width="0.167em"></mspace><mi>𝐳</mi><mspace width="2.0em"></mspace><msub><mi mathvariant="normal">Σ</mi><mover><mi>𝐱</mi><mo accent="true">̂</mo></mover></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msup><mi>H</mi><mi>T</mi></msup><mi mathvariant="normal">Ω</mi><mi>H</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">
+\hat{\mathbf{x}} = (H^T \Omega H)^{-1} H^T \Omega\, \mathbf{z} \qquad \Sigma_{\hat{\mathbf{x}}} = (H^T \Omega H)^{-1}
+</annotation></semantics></math></p>
+<p>Si los errores son independientes, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Ω</mi><annotation encoding="application/x-tex">\Omega</annotation></semantics></math> es diagonal con <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msubsup><mi>σ</mi><mi>i</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">1/\sigma_i^2</annotation></semantics></math>: cuanto mayor la varianza, menos pesa la medida. Con errores gaussianos, esto es la estimación de <strong>máxima verosimilitud</strong>.</p>
+</section>
+<section id="23-no-lineal" class="level3">
+<h3>2.3. No lineal</h3>
+<p>En 2D, la predicción <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐱</mi><mi>j</mi></msub><mo>⊖</mo><msub><mi>𝐱</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{x}_j \ominus \mathbf{x}_i</annotation></semantics></math> usa senos y cosenos de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\theta_i</annotation></semantics></math>: el problema es <strong>no lineal</strong> y no hay fórmula cerrada. Se minimiza</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo stretchy="false" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munder><mo>∑</mo><mrow><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo></mrow></munder><msub><mi>𝐫</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>𝐱</mi><msup><mo stretchy="false" form="postfix">)</mo><mi>T</mi></msup><msub><mi mathvariant="normal">Ω</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mi>𝐫</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>𝐫</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><msub><mi>𝐳</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>⊖</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>𝐱</mi><mi>j</mi></msub><mo>⊖</mo><msub><mi>𝐱</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+E(\mathbf{x}) = \sum_{(i,j)} \mathbf{r}_{ij}(\mathbf{x})^T \Omega_{ij}\, \mathbf{r}_{ij}(\mathbf{x}), \qquad \mathbf{r}_{ij} = \mathbf{z}_{ij} \ominus (\mathbf{x}_j \ominus \mathbf{x}_i)
+</annotation></semantics></math></p>
+<p>partiendo de una estimación inicial (la odometría) y mejorándola iterativamente. Lo habitual es Gauss-Newton; <strong>el notebook no lo programa</strong>: usa un optimizador genérico de SciPy (<code>scipy.optimize.minimize</code> con el método <code>Powell</code>), al que solo hay que darle la función de error. Como cualquier método iterativo, puede quedarse en un <strong>mínimo local</strong>.</p>
+</section>
+</section>
+<section id="3-el-proceso-completo-front-end-y-back-end" class="level2">
+<h2>3. El proceso completo: front-end y back-end</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Parte</th>
+<th>Qué hace</th>
+<th>Dónde está en el notebook</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Front-end</strong></td>
+<td>Construye el grafo: un nodo y un factor de odometría por movimiento, y un factor por cada cierre de bucle</td>
+<td><code>Robot.move_and_observe()</code>, <code>Robot.simulate_sensor_correspondence()</code>, <code>add_odom_factor()</code>, <code>add_loop_closure_factor()</code></td>
+</tr>
+<tr>
+<td><strong>Back-end</strong></td>
+<td>Optimiza el grafo: busca las poses que minimizan <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo stretchy="false" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">E(\mathbf{x})</annotation></semantics></math></td>
+<td><code>Factor.evaluate_error()</code>, <code>evaluate_total_error()</code>, <code>run_solver()</code></td>
+</tr>
+<tr>
+<td><strong>Mapa</strong></td>
+<td>Con las poses corregidas, construye la rejilla de ocupación</td>
+<td><code>build_map_corrected()</code> (con <code>process_new_observation()</code> de la 6.3)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Se fija <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\mathbf{x}_0</annotation></semantics></math></strong> (<code>is_fixed=True</code>): como todos los factores son relativos, el grafo entero podría trasladarse o girarse sin cambiar el error. En el solver se hace con unos límites (<code>bounds</code>) en los que el mínimo y el máximo de esas tres variables son su propio valor.</p>
+</section>
+<section id="4-el-notebook-ejercicio-a-ejercicio" class="level2">
+<h2>4. El notebook, ejercicio a ejercicio</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Parte</th>
+<th>Qué se pide</th>
+<th>Qué se programa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Assignment 1</td>
+<td>Posición del robot en un pasillo a partir de 5 lecturas</td>
+<td>Mínimos cuadrados con la pseudoinversa</td>
+</tr>
+<tr>
+<td>Assignment 2</td>
+<td>Lo mismo, con un láser cuya varianza crece con la distancia</td>
+<td>Mínimos cuadrados ponderados</td>
+</tr>
+<tr>
+<td>Assignment 3</td>
+<td>El arco del grafo y su error</td>
+<td>Clase <code>Factor</code></td>
+</tr>
+<tr>
+<td>Assignment 4</td>
+<td>Añadir nodos y factores al grafo</td>
+<td><code>add_odom_factor()</code> y <code>add_loop_closure_factor()</code></td>
+</tr>
+<tr>
+<td>Assignment 5</td>
+<td>El error de todo el grafo</td>
+<td><code>evaluate_total_error()</code></td>
+</tr>
+<tr>
+<td>Assignment 6</td>
+<td>Simular la odometría y los cierres de bucle con ruido</td>
+<td><code>Robot.move_and_observe()</code> y <code>simulate_sensor_correspondence()</code></td>
+</tr>
+<tr>
+<td>Final</td>
+<td>Recorrer el salón, optimizar y construir el mapa</td>
+<td>Nada: viene dado</td>
+</tr>
+</tbody>
+</table>
+<section id="41-assignment-1-mínimos-cuadrados-en-el-pasillo-celda-10" class="level3">
+<h3>4.1. ASSIGNMENT 1: mínimos cuadrados en el pasillo (celda 10)</h3>
+<p><strong>Qué se pide.</strong> Un robot mira una puerta en el origen y toma 5 lecturas de distancia, <code>z = [3.7, 2.9, 3.6, 2.5, 3.5]</code>. Hay que estimar su posición <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>.</p>
+<p><strong>Cómo se resuelve.</strong> Cada lectura mide directamente <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>, así que cada fila de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math> es un 1: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math> es una columna de 5 unos. La pseudoinversa da la solución.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Bloque</th>
+<th>Para qué sirve</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>z</code> (5×1) y <code>H</code> (5×1)</td>
+<td>Medidas y modelo: una fila por lectura, una columna por incógnita</td>
+</tr>
+<tr>
+<td><code>H.T @ H</code> (1×1)</td>
+<td>La matriz que se invierte: siempre de incógnitas × incógnitas</td>
+</tr>
+<tr>
+<td><code>x</code> (1×1)</td>
+<td>La estimación</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> np.linalg.<span class="fu">inv</span>(H.T <span class="op">@</span> H) <span class="op">@</span> H.T <span class="op">@</span> z</span></code></pre></div>
+<p>Debe salir <code>x = [3.24]</code>. Con una columna de unos, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msup><mi>H</mi><mi>T</mi></msup><mi>H</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup><msup><mi>H</mi><mi>T</mi></msup><mi>𝐳</mi></mrow><annotation encoding="application/x-tex">(H^TH)^{-1}H^T\mathbf{z}</annotation></semantics></math> es la <strong>media</strong> de las lecturas: 16,2/5 = 3,24.</p>
+<ul>
+<li>Se invierte <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>H</mi><mi>T</mi></msup><mi>H</mi></mrow><annotation encoding="application/x-tex">H^TH</annotation></semantics></math> (1×1), no <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math> (5×1, que no es cuadrada) ni <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><msup><mi>H</mi><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">HH^T</annotation></semantics></math> (5×5).</li>
+<li>El operador <code>@</code> es el producto matricial; <code>*</code> multiplicaría elemento a elemento.</li>
+</ul>
+</section>
+<section id="42-assignment-2-mínimos-cuadrados-ponderados-celda-14" class="level3">
+<h3>4.2. ASSIGNMENT 2: mínimos cuadrados ponderados (celda 14)</h3>
+<p><strong>Qué se pide.</strong> El láser es menos preciso a distancias grandes: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>σ</mi><msub><mi>z</mi><mi>i</mi></msub><mn>2</mn></msubsup><mo>=</mo><msup><mi>e</mi><msub><mi>z</mi><mi>i</mi></msub></msup></mrow><annotation encoding="application/x-tex">\sigma_{z_i}^2 = e^{z_i}</annotation></semantics></math>. Hay que comparar la estimación normal con la ponderada.</p>
+<p><strong>Cómo se resuelve.</strong> <code>Sigma</code> ya viene dada, con <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><msub><mi>z</mi><mi>i</mi></msub></msup><annotation encoding="application/x-tex">e^{z_i}</annotation></semantics></math> en la diagonal. Se invierte para obtener la matriz de información y se aplica la fórmula ponderada.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Bloque</th>
+<th>Para qué sirve</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Sigma = np.eye(5)*np.exp(z)</code></td>
+<td>Covarianza: diagonal, porque los errores son independientes</td>
+</tr>
+<tr>
+<td><code>Omega = np.linalg.inv(Sigma)</code></td>
+<td>Información: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msubsup><mi>σ</mi><mi>i</mi><mn>2</mn></msubsup><mo>=</mo><msup><mi>e</mi><mrow><mi>−</mi><msub><mi>z</mi><mi>i</mi></msub></mrow></msup></mrow><annotation encoding="application/x-tex">1/\sigma_i^2 = e^{-z_i}</annotation></semantics></math>, el peso de cada lectura</td>
+</tr>
+<tr>
+<td><code>x_w</code></td>
+<td>Estimación ponderada</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> np.linalg.<span class="fu">inv</span>(H.T <span class="op">@</span> H) <span class="op">@</span> H.T <span class="op">@</span> z</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>Omega <span class="op">=</span> np.linalg.<span class="fu">inv</span>(Sigma)  <span class="co"># information matrix</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>x_w <span class="op">=</span> np.linalg.<span class="fu">inv</span>(H.T <span class="op">@</span> Omega <span class="op">@</span> H) <span class="op">@</span> H.T <span class="op">@</span> Omega <span class="op">@</span> z</span></code></pre></div>
+<p>Debe salir <code>LS: [3.24]</code> y <code>Weighted-LS: [3.01]</code>. La lectura de 2,5 m pesa un 37 % y la de 3,7 m, un 11 %: la estimación se acerca a las lecturas cortas, que son las fiables.</p>
+<ul>
+<li>El peso es <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Ω</mi><mo>=</mo><msup><mi mathvariant="normal">Σ</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\Omega = \Sigma^{-1}</annotation></semantics></math>. Usar <code>Sigma</code> directamente haría pesar más a las lecturas <strong>peores</strong>.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Ω</mi><annotation encoding="application/x-tex">\Omega</annotation></semantics></math> aparece <strong>dos veces</strong>: en <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>H</mi><mi>T</mi></msup><mi mathvariant="normal">Ω</mi><mi>H</mi></mrow><annotation encoding="application/x-tex">H^T\Omega H</annotation></semantics></math> y en <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>H</mi><mi>T</mi></msup><mi mathvariant="normal">Ω</mi><mi>𝐳</mi></mrow><annotation encoding="application/x-tex">H^T\Omega\mathbf{z}</annotation></semantics></math>.</li>
+</ul>
+</section>
+<section id="43-assignment-3-la-clase-factor-celda-25" class="level3">
+<h3>4.3. ASSIGNMENT 3: la clase <code>Factor</code> (celda 25)</h3>
+<p><strong>Qué se pide.</strong> Completar el arco del grafo: guardar su matriz de información y calcular su error para unas poses dadas.</p>
+<p><strong>Cómo se resuelve.</strong> El error de un factor es su residuo al cuadrado, ponderado: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><msubsup><mi>𝐫</mi><mrow><mi>i</mi><mi>j</mi></mrow><mi>T</mi></msubsup><msub><mi mathvariant="normal">Ω</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>𝐫</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">e_{ij} = \mathbf{r}_{ij}^T\Omega_{ij}\mathbf{r}_{ij}</annotation></semantics></math>, con <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐫</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><msub><mi>𝐳</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>⊖</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>𝐱</mi><mi>j</mi></msub><mo>⊖</mo><msub><mi>𝐱</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{r}_{ij} = \mathbf{z}_{ij} \ominus (\mathbf{x}_j \ominus \mathbf{x}_i)</annotation></semantics></math>. La composición inversa está en <code>inv_tcomp(a, b)</code>, que devuelve <strong><code>b</code> vista desde <code>a</code></strong> (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐛</mi><mo>⊖</mo><mi>𝐚</mi></mrow><annotation encoding="application/x-tex">\mathbf{b} \ominus \mathbf{a}</annotation></semantics></math>) y normaliza el ángulo.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Bloque</th>
+<th>Para qué sirve</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>node1_ind</code>, <code>node2_ind</code></td>
+<td>Índices <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> y <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> de los nodos que une (posiciones en <code>graph.nodes</code>)</td>
+</tr>
+<tr>
+<td><code>measurement</code></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐳</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">\mathbf{z}_{ij}</annotation></semantics></math>: la pose relativa medida</td>
+</tr>
+<tr>
+<td><code>information</code></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">Ω</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><msubsup><mi mathvariant="normal">Σ</mi><mrow><mi>i</mi><mi>j</mi></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msubsup></mrow><annotation encoding="application/x-tex">\Omega_{ij} = \Sigma_{ij}^{-1}</annotation></semantics></math>: el peso del factor</td>
+</tr>
+<tr>
+<td><code>predicted</code></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐱</mi><mi>j</mi></msub><mo>⊖</mo><msub><mi>𝐱</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{x}_j \ominus \mathbf{x}_i</annotation></semantics></math>: la pose relativa que predicen las poses actuales</td>
+</tr>
+<tr>
+<td><code>residual</code></td>
+<td>Diferencia entre medida y predicción</td>
+</tr>
+<tr>
+<td><code>error</code></td>
+<td>Un número: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>𝐫</mi><mi>T</mi></msup><mi mathvariant="normal">Ω</mi><mspace width="0.167em"></mspace><mi>𝐫</mi></mrow><annotation encoding="application/x-tex">\mathbf{r}^T\Omega\,\mathbf{r}</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="va">self</span>.information <span class="op">=</span> np.linalg.<span class="fu">inv</span>(covariance)  <span class="co"># Omega_ij</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>predicted <span class="op">=</span> <span class="fu">inv_tcomp</span>(pose1, pose2)                    <span class="co"># x_j (-) x_i</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>residual <span class="op">=</span> <span class="fu">inv_tcomp</span>(predicted, <span class="va">self</span>.measurement)      <span class="co"># z_ij (-) predicted</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>error <span class="op">=</span> (residual.T <span class="op">@</span> <span class="va">self</span>.information <span class="op">@</span> residual).<span class="fu">item</span>()</span></code></pre></div>
+<p>Con la prueba de la celda 27 (medida <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[1, 0, 0]</annotation></semantics></math>, poses <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0, 0, 0]</annotation></semantics></math> y <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>1</mn><mo>;</mo><mspace width="0.167em"></mspace><mn>0</mn><mo>,</mo><mn>1</mn><mo>;</mo><mspace width="0.167em"></mspace><mn>0</mn><mo>,</mo><mn>05</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[1;\, 0{,}1;\, 0{,}05]</annotation></semantics></math>, covarianza <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>1</mn><mspace width="0.167em"></mspace><mi>I</mi></mrow><annotation encoding="application/x-tex">0{,}1\,I</annotation></semantics></math>) debe salir <code>Error: 0.1250</code>: el residuo es de unos 0,1 en <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> y 0,05 en <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>, y <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Ω</mi><mo>=</mo><mn>10</mn><mspace width="0.167em"></mspace><mi>I</mi></mrow><annotation encoding="application/x-tex">\Omega = 10\,I</annotation></semantics></math>, así que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>01</mn><mo>+</mo><mn>0</mn><mo>,</mo><mn>0025</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0</mn><mo>,</mo><mn>125</mn></mrow><annotation encoding="application/x-tex">10 \cdot (0{,}01 + 0{,}0025) = 0{,}125</annotation></semantics></math>.</p>
+<ul>
+<li><code>inv_tcomp(pose1, pose2)</code> es «<code>pose2</code> vista desde <code>pose1</code>». Al revés daría <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐱</mi><mi>i</mi></msub><mo>⊖</mo><msub><mi>𝐱</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{x}_i \ominus \mathbf{x}_j</annotation></semantics></math>.</li>
+<li><code>r.T @ Ω @ r</code> es una matriz <strong>1×1</strong>; <code>.item()</code> la convierte en número para poder sumarla.</li>
+<li>Restar las poses directamente (<code>pose2 - pose1</code>) no sirve en 2D: no tiene en cuenta la orientación de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\mathbf{x}_i</annotation></semantics></math> ni normaliza el ángulo.</li>
+</ul>
+</section>
+<section id="44-assignment-4-conectar-los-nodos-en-un-grafo-celda-32" class="level3">
+<h3>4.4. ASSIGNMENT 4: conectar los nodos en un grafo (celda 32)</h3>
+<p><strong>Qué se pide.</strong> Dos funciones para poblar el grafo: una que añade la pose nueva con su factor de odometría y otra que añade un factor de cierre de bucle entre dos nodos cualesquiera.</p>
+<p><strong>Cómo se resuelve.</strong> La pose nueva se guarda en un <code>Node</code> al final de la lista; el factor de odometría une el nodo anterior con el nuevo. El cierre de bucle solo añade un <code>Factor</code>.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Bloque</th>
+<th>Para qué sirve</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>node_count = len(graph.nodes)</code></td>
+<td>Índice que tendrá el nodo nuevo (el tamaño <strong>antes</strong> de añadirlo)</td>
+</tr>
+<tr>
+<td><code>most_recent_node_ind = node_count-1</code></td>
+<td>Índice del último nodo que ya estaba</td>
+</tr>
+<tr>
+<td><code>graph.nodes.append(Node(new_pose))</code></td>
+<td>El nodo nuevo, no fijo</td>
+</tr>
+<tr>
+<td><code>Factor(most_recent_node_ind, node_count, …)</code></td>
+<td>Odometría: del anterior al nuevo</td>
+</tr>
+<tr>
+<td><code>Factor(pose1_ind, pose2_ind, …)</code></td>
+<td>Cierre de bucle entre dos nodos que ya existen</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> <span class="fu">add_odom_factor</span>(graph: PoseGraph, new_pose, odometry_transform, odom_covariance):</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    node_count <span class="op">=</span> <span class="bu">len</span>(graph.nodes)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    most_recent_node_ind <span class="op">=</span> node_count<span class="op">-</span><span class="dv">1</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    graph.nodes.<span class="fu">append</span>(<span class="fu">Node</span>(new_pose))</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    graph.factors.<span class="fu">append</span>(<span class="fu">Factor</span>(most_recent_node_ind, node_count, odometry_transform, odom_covariance))</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> <span class="fu">add_loop_closure_factor</span>(graph: PoseGraph, pose1_ind, pose2_ind, relative_transform, loop_covariance):</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    graph.factors.<span class="fu">append</span>(<span class="fu">Factor</span>(pose1_ind, pose2_ind, relative_transform, loop_covariance))</span></code></pre></div>
+<p>La prueba de la celda 34 debe imprimir cuatro factores <code>Pose k -&gt; Pose k+1</code> con <code>[0.1, 0, 0.2]</code> y el cierre <code>Pose 4 -&gt; Pose 2</code> con <code>[3, 3, 0]</code>.</p>
+<ul>
+<li>El factor de odometría va <strong>del anterior al nuevo</strong>: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐳</mi><mrow><mi>i</mi><mo>,</mo><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>𝐮</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">\mathbf{z}_{i,i+1} = \mathbf{u}_{i+1}</annotation></semantics></math> es la pose nueva vista desde la anterior.</li>
+<li>El cierre de bucle <strong>no crea nodos</strong>: une dos que ya están en el grafo.</li>
+<li>Solo el primer nodo es fijo (<code>is_fixed=True</code>, en el constructor del robot); los demás los mueve el solver.</li>
+</ul>
+</section>
+<section id="45-assignment-5-el-error-total-celda-37" class="level3">
+<h3>4.5. ASSIGNMENT 5: el error total (celda 37)</h3>
+<p><strong>Qué se pide.</strong> La función que minimiza el solver: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo stretchy="false" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo>∑</mo><msubsup><mi>𝐫</mi><mrow><mi>i</mi><mi>j</mi></mrow><mi>T</mi></msubsup><msub><mi mathvariant="normal">Ω</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>𝐫</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">E(\mathbf{x}) = \sum \mathbf{r}_{ij}^T\Omega_{ij}\mathbf{r}_{ij}</annotation></semantics></math>, para una solución candidata dada como vector aplanado <code>[x_0, y_0, θ_0, x_1, y_1, θ_1, …]</code>.</p>
+<p><strong>Cómo se resuelve.</strong> El código ya saca las poses de los dos nodos de cada factor del vector aplanado (el nodo <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> ocupa las posiciones <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>k</mi></mrow><annotation encoding="application/x-tex">3k</annotation></semantics></math> a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>k</mi><mo>+</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">3k+2</annotation></semantics></math>). Solo falta sumar el error de cada factor.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> <span class="fu">evaluate_total_error</span>(graph: PoseGraph, flattened_poses):</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    total <span class="op">=</span> <span class="fl">0.</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> factor <span class="kw">in</span> graph.factors:</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>        pose1 <span class="op">=</span> np.<span class="fu">vstack</span>(flattened_poses[factor.node1_ind<span class="op">*</span><span class="dv">3</span> : factor.node1_ind<span class="op">*</span><span class="dv">3</span><span class="op">+</span><span class="dv">3</span>])</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>        pose2 <span class="op">=</span> np.<span class="fu">vstack</span>(flattened_poses[factor.node2_ind<span class="op">*</span><span class="dv">3</span> : factor.node2_ind<span class="op">*</span><span class="dv">3</span><span class="op">+</span><span class="dv">3</span>])</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>        total <span class="op">+=</span> factor.<span class="fu">evaluate_error</span>(pose1, pose2)</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> total</span></code></pre></div>
+<p>La prueba de la celda 39 debe dar <code>Total error: 1.00</code>. Las poses cumplen la odometría (residuos 0) y el cierre de bucle mide <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn><mo>,</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">-1{,}9</annotation></semantics></math> cuando las poses dan <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">-2</annotation></semantics></math>: residuo de 0,1 con <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Ω</mi><mo>=</mo><mn>100</mn><mspace width="0.167em"></mspace><mi>I</mi></mrow><annotation encoding="application/x-tex">\Omega = 100\,I</annotation></semantics></math>, así que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mo>⋅</mo><mn>0</mn><mo>,</mo><msup><mn>1</mn><mn>2</mn></msup><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">100 \cdot 0{,}1^2 = 1</annotation></semantics></math>.</p>
+<ul>
+<li>Las poses salen de <code>flattened_poses</code> (lo que propone el solver), <strong>no</strong> de <code>graph.nodes</code>. Si se usaran los nodos, el error no cambiaría al probar soluciones distintas y el solver no avanzaría.</li>
+<li><code>np.vstack</code> convierte las 3 componentes en un vector columna 3×1, que es lo que espera <code>inv_tcomp</code>.</li>
+</ul>
+</section>
+<section id="46-run_solver-celda-43-viene-hecha" class="level3">
+<h3>4.6. <code>run_solver()</code> (celda 43, viene hecha)</h3>
+<p><strong>Para qué sirve.</strong> Toma la estimación inicial (la odometría), convierte <code>evaluate_total_error()</code> en una función solo de las poses con <code>functools.partial</code>, y llama a <code>scipy.optimize.minimize</code>:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Argumento</th>
+<th>Para qué sirve</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>error_func</code></td>
+<td>La función a minimizar (una función, no un valor)</td>
+</tr>
+<tr>
+<td><code>x0 = initial_guess</code></td>
+<td>Desde dónde empieza: la trayectoria de la odometría</td>
+</tr>
+<tr>
+<td><code>bounds</code></td>
+<td>Mantener fijo <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\mathbf{x}_0</annotation></semantics></math></td>
+</tr>
+<tr>
+<td><code>method='Powell'</code></td>
+<td>El algoritmo de optimización</td>
+</tr>
+<tr>
+<td><code>callback=graph.draw_intermediates</code></td>
+<td>Dibuja las poses y guarda el error en cada iteración</td>
+</tr>
+</tbody>
+</table>
+<p>Al terminar copia la solución en los nodos (<code>set_flattened_poses</code>) y dibuja la convergencia.</p>
+</section>
+<section id="47-assignment-6-el-robot-celda-49" class="level3">
+<h3>4.7. ASSIGNMENT 6: el robot (celda 49)</h3>
+<p><strong>Qué se pide.</strong> Completar el front-end: cada movimiento añade un nodo y un factor de odometría, y <code>simulate_sensor_correspondence()</code> simula un cierre de bucle con ruido.</p>
+<p><strong>Cómo se resuelve.</strong> Se simula una teleoperación: la pose <strong>real</strong> se mueve con el movimiento exacto, y la odometría es una muestra ruidosa de ese movimiento, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝒩</mi><mo stretchy="false" form="prefix">(</mo><mi>𝐮</mi><mo>,</mo><msub><mi mathvariant="normal">Σ</mi><mi>𝐮</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{N}(\mathbf{u}, \Sigma_{\mathbf{u}})</annotation></semantics></math>, que se compone con la pose <strong>estimada</strong>. Al grafo va lo que sabe el robot: la pose estimada y la lectura ruidosa.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Bloque</th>
+<th>Para qué sirve</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>odom = …rvs()</code></td>
+<td>Lectura de odometría con ruido</td>
+</tr>
+<tr>
+<td><code>true_pose = tcomp(true_pose, movement)</code></td>
+<td>Pose real, con el movimiento exacto</td>
+</tr>
+<tr>
+<td><code>estimated_pose = tcomp(estimated_pose, odom)</code></td>
+<td>Pose estimada, con la lectura ruidosa: acumula deriva</td>
+</tr>
+<tr>
+<td><code>add_odom_factor(...)</code></td>
+<td>Nodo nuevo y factor de odometría</td>
+</tr>
+<tr>
+<td><code>noisy_transformation = …rvs()</code></td>
+<td>Cierre de bucle: pose relativa real más ruido</td>
+</tr>
+<tr>
+<td><code>add_loop_closure_factor(...)</code></td>
+<td>Factor entre las dos poses</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> <span class="fu">move_and_observe</span>(<span class="va">self</span>, movement, odom_cov):</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    odom <span class="op">=</span> np.<span class="fu">vstack</span>(stats.<span class="fu">multivariate_normal</span>(movement.<span class="fu">flatten</span>(), odom_cov).<span class="fu">rvs</span>())</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="va">self</span>.true_pose <span class="op">=</span> <span class="fu">tcomp</span>(<span class="va">self</span>.true_pose, movement)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="va">self</span>.estimated_pose <span class="op">=</span> <span class="fu">tcomp</span>(<span class="va">self</span>.estimated_pose, odom)</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">add_odom_factor</span>(<span class="va">self</span>.factor_graph, <span class="va">self</span>.estimated_pose, odom, odom_cov)</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="va">self</span>.<span class="fu">take_observation</span>()</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="co"># en simulate_sensor_correspondence():</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>noisy_transformation <span class="op">=</span> np.<span class="fu">vstack</span>(stats.<span class="fu">multivariate_normal</span>(ideal_transformation.<span class="fu">flatten</span>(),</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>                                                           measurement_covariance).<span class="fu">rvs</span>())</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="fu">add_loop_closure_factor</span>(<span class="va">self</span>.factor_graph, pose1_index, pose2_index,</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>                        noisy_transformation, measurement_covariance)</span></code></pre></div>
+<ul>
+<li><code>multivariate_normal</code> quiere la media como vector <strong>1D</strong> (<code>flatten()</code>); <code>rvs()</code> devuelve un array 1D y <code>np.vstack</code> lo vuelve a poner como columna 3×1.</li>
+<li>El movimiento es un incremento en el marco del robot: se <strong>compone</strong> con <code>tcomp</code>, no se suma.</li>
+<li>Al grafo va <code>odom</code> (lo que mide el robot), <strong>no</strong> <code>movement</code> (que el robot no conoce). Si se metiera el movimiento exacto, no habría deriva que corregir.</li>
+<li>En el recorrido, cada <code>LoopClosure()</code> une la última pose (índice por defecto <code>len(history_poses) − 1</code>) con la inicial (<code>pose2_index=0</code>), con una covarianza pequeña: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">diag</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>005</mn><mo>;</mo><mspace width="0.167em"></mspace><mn>0</mn><mo>,</mo><mn>005</mn><mo>;</mo><mspace width="0.167em"></mspace><mn>0</mn><mo>,</mo><mn>002</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{diag}(0{,}005;\, 0{,}005;\, 0{,}002)</annotation></semantics></math>.</li>
+</ul>
+</section>
+</section>
+<section id="5-qué-se-observa-al-ejecutarlo" class="level2">
+<h2>5. Qué se observa al ejecutarlo</h2>
+<p>El robot rodea el sofá una vez con 16 movimientos, en cuatro tramos de cuatro movimientos que acaban con un giro de 90°. Al final de cada tramo se simula un cierre de bucle con la pose inicial: el enunciado lo llama «completar una vuelta». La optimización termina en <strong>15 iteraciones</strong> y baja el error total de unos 7518 a 13,8.</p>
+<figure>
+<img src="../../Practicas/uma_robotics_2027/Chapter%2007.%20SLAM/img/7.3_captura_trayectoria.png" alt="Trayectoria real, odometría y optimizada" />
+<figcaption aria-hidden="true">Trayectoria real, odometría y optimizada</figcaption>
+</figure>
+<ul>
+<li><strong>Rojo</strong>: poses reales. <strong>Azul</strong>: odometría, que se va alejando (acaba por debajo del mueble de la TV). <strong>Verde</strong>: poses optimizadas, casi encima de las reales.</li>
+<li>El error inicial es enorme porque los cierres de bucle tienen una covarianza muy pequeña (pesan mucho) y la odometría acumulada los incumple con creces.</li>
+</ul>
+<figure>
+<img src="../../Practicas/uma_robotics_2027/Chapter%2007.%20SLAM/img/7.3_captura_convergencia.png" alt="Convergencia del solver" />
+<figcaption aria-hidden="true">Convergencia del solver</figcaption>
+</figure>
+<p>Con la odometría, el mapa sale deformado; con las poses optimizadas, se reconocen las paredes y el sofá:</p>
+<figure>
+<img src="../../Practicas/uma_robotics_2027/Chapter%2007.%20SLAM/img/7.3_captura_mapa_odometria.png" alt="Mapa con la odometría" />
+<figcaption aria-hidden="true">Mapa con la odometría</figcaption>
+</figure>
+<figure>
+<img src="../../Practicas/uma_robotics_2027/Chapter%2007.%20SLAM/img/7.3_captura_mapa_optimizado.png" alt="Mapa con las poses optimizadas" />
+<figcaption aria-hidden="true">Mapa con las poses optimizadas</figcaption>
+</figure>
+</section>
+<section id="6-preguntas-de-repaso-con-solución" class="level2">
+<h2>6. Preguntas de repaso (con solución)</h2>
+<ol type="1">
+<li><strong>¿Qué hace que el problema del grafo de poses sea no lineal?</strong> La composición de poses: predecir <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐱</mi><mi>j</mi></msub><mo>⊖</mo><msub><mi>𝐱</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{x}_j \ominus \mathbf{x}_i</annotation></semantics></math> requiere girar con <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">cos</mi><mo>&#8289;</mo></mrow><msub><mi>θ</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\cos\theta_i</annotation></semantics></math> y <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">sin</mi><mo>&#8289;</mo></mrow><msub><mi>θ</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\sin\theta_i</annotation></semantics></math>. En 1D, sin rotaciones, es lineal.</li>
+<li><strong>¿Por qué con solo odometría no se corrige nada?</strong> Porque hay tantas ecuaciones como incógnitas y la solución exacta es la propia odometría. Los cierres de bucle añaden ecuaciones y el sistema pasa a ser sobredeterminado.</li>
+<li><strong>¿Qué pasa si se da a los cierres de bucle una covarianza muy pequeña?</strong> Pesan mucho más que la odometría: la solución los cumple casi exactamente y el error se reparte por los tramos de odometría. Si un cierre está mal, deforma todo el mapa.</li>
+<li><strong>¿Por qué se fija <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\mathbf{x}_0</annotation></semantics></math>?</strong> Porque todos los factores son relativos: sin una referencia fija, el grafo entero podría moverse sin cambiar el error.</li>
+<li><strong>¿Cómo se haría el mapa «simultáneo»?</strong> Integrando cada scan con la pose estimada en ese momento y re-optimizando (y rehaciendo el mapa, o los submapas afectados) cada vez que se detecta un cierre de bucle.</li>
+<li><strong>¿Por qué hacen falta al menos dos landmarks puntuales para un cierre de bucle?</strong> Uno da 2 ecuaciones (distancia y marcación) y la pose relativa tiene 3 incógnitas.</li>
+</ol>
+</section>
+<section id="7-ideas-esenciales-para-recordar" class="level2">
+<h2>7. Ideas esenciales para recordar</h2>
+<ul>
+<li><strong>Nodo</strong> = pose; <strong>factor</strong> = pose relativa medida, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐳</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>≈</mo><msub><mi>𝐱</mi><mi>j</mi></msub><mo>⊖</mo><msub><mi>𝐱</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{z}_{ij} \approx \mathbf{x}_j \ominus \mathbf{x}_i</annotation></semantics></math>.</li>
+<li><strong>Odometría</strong> une poses consecutivas; <strong>cierre de bucle</strong> une poses no consecutivas y hace el sistema sobredeterminado.</li>
+<li>Mínimos cuadrados: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msup><mi>H</mi><mi>T</mi></msup><mi>H</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup><msup><mi>H</mi><mi>T</mi></msup><mi>𝐳</mi></mrow><annotation encoding="application/x-tex">(H^TH)^{-1}H^T\mathbf{z}</annotation></semantics></math>; ponderados: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msup><mi>H</mi><mi>T</mi></msup><mi mathvariant="normal">Ω</mi><mi>H</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup><msup><mi>H</mi><mi>T</mi></msup><mi mathvariant="normal">Ω</mi><mi>𝐳</mi></mrow><annotation encoding="application/x-tex">(H^T\Omega H)^{-1}H^T\Omega\mathbf{z}</annotation></semantics></math>, con <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Ω</mi><mo>=</mo><msup><mi mathvariant="normal">Σ</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\Omega = \Sigma^{-1}</annotation></semantics></math>.</li>
+<li><strong>Residuo</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐫</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><msub><mi>𝐳</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>⊖</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>𝐱</mi><mi>j</mi></msub><mo>⊖</mo><msub><mi>𝐱</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{r}_{ij} = \mathbf{z}_{ij} \ominus (\mathbf{x}_j \ominus \mathbf{x}_i)</annotation></semantics></math> con <code>inv_tcomp(predicted, measurement)</code>; <strong>error</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>𝐫</mi><mi>T</mi></msup><mi mathvariant="normal">Ω</mi><mspace width="0.167em"></mspace><mi>𝐫</mi></mrow><annotation encoding="application/x-tex">\mathbf{r}^T\Omega\,\mathbf{r}</annotation></semantics></math> con <code>.item()</code>.</li>
+<li><strong>Error total</strong> = suma de los errores de los factores, con las poses del vector que propone el solver.</li>
+<li><strong>Front-end</strong>: el robot añade nodos y factores con la odometría ruidosa. <strong>Back-end</strong>: <code>scipy.optimize.minimize</code> con <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\mathbf{x}_0</annotation></semantics></math> fijo.</li>
+<li>Con las poses optimizadas, el mapa se construye con la rejilla de ocupación de la 6.3.</li>
+</ul>
+</section>
+</section>
+</article><section class="related"><span class="overline">SIGUE ESTUDIANDO</span><h2>Más material del bloque</h2><div class="related-grid"><a class="related-card" href="Resumen_L7_SLAM.html"><span>L7 · TEORÍA</span><strong>SLAM</strong><small>Volver al resumen ↗</small></a></div></section><div class="end-link"><span>Fin de esta guía</span><div class="end-actions"><button type="button" class="button subtle study-check" data-roadmap-key="robotica-ruta-parcial3-v1" data-step="study:P7.3" aria-pressed="false">Marcar como estudiado</button><a href="index.html?lesson=P7.3#filters">Ahora, ponte a prueba <span aria-hidden="true">→</span></a></div></div></div></div>
+    </div>
+  </main>
+  <footer><div class="wrap"><span>ROBO<span>TEST</span> / P7.3</span><span>Apuntes completos · Fórmulas en MathML · Funcionamiento sin conexión</span></div></footer>
+  <a class="back-top" href="#hero-title" aria-label="Volver arriba">↑</a>
+</body>
+</html>
